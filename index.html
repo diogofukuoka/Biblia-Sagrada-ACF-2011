@@ -1568,6 +1568,99 @@
       transition: background-color 0.2s, color 0.2s;
       opacity: 0.8;
     }
+    .btn-split-notes {
+      position: absolute;
+      top: 12px;
+      right: 48px;
+      z-index: 10;
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+      opacity: 0.8;
+    }
+    .btn-split-notes:hover {
+      background-color: var(--border);
+      color: var(--text-primary);
+      opacity: 1;
+    }
+    #notes-editors-container {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    #note-editor-secondary-wrapper {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+    }
+    
+    /* Quando o modo de divisão estiver ativo no body */
+    body.is-split-notes-mode .reader-container {
+      display: none !important;
+    }
+    body.is-split-notes-mode .notes-sidebar {
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: 1;
+    }
+    body.is-split-notes-mode .notes-resizer {
+      display: none !important;
+    }
+    body.is-split-notes-mode #notes-secondary-panel {
+      display: flex !important;
+    }
+    
+    body.is-split-notes-mode #header-janela-1 {
+      display: flex !important;
+    }
+    
+    /* Desktop e Tablet (Landscape e Default) */
+    @media (min-width: 769px) {
+      body.is-split-notes-mode #notes-split-container {
+        flex-direction: row !important;
+      }
+      body.is-split-notes-mode #notes-primary-panel {
+        border-right: 1px solid var(--border);
+        border-bottom: none;
+      }
+    }
+    
+    /* Tablet (Portrait) */
+    @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+      body.is-split-notes-mode #notes-split-container {
+        flex-direction: column !important;
+      }
+      body.is-split-notes-mode #notes-primary-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+    
+    /* Mobile (Celular) - Ocultar a funcionalidade e garantir 1 janela */
+    @media (max-width: 768px) {
+      .btn-split-notes {
+        display: none !important;
+      }
+      body.is-split-notes-mode #notes-secondary-panel {
+        display: none !important;
+      }
+      body.is-split-notes-mode .reader-container {
+        display: flex !important;
+      }
+    }
     .btn-close-notes:hover {
       background-color: var(--border);
       color: var(--text-primary);
@@ -2027,11 +2120,17 @@
         <!-- POPOVER SEQUENCIAL ACOPLADO AO CAMPO NO TOPO -->
         <div class="top-picker-dropdown" id="top-picker-dropdown" role="dialog" aria-modal="true" aria-label="Seletor Bíblico Sequencial">
           
-          <div class="picker-app-header">
-            <button type="button" class="btn-app-back" id="btn-app-back" aria-label="Voltar">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            </button>
-            <h2 class="app-header-title" id="app-header-title">Selecionar Livro</h2>
+          <div class="picker-app-header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button type="button" class="btn-app-back" id="btn-app-back" aria-label="Voltar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              </button>
+              <h2 class="app-header-title" id="app-header-title">Selecionar Livro</h2>
+            </div>
+            <select id="target-window-select" title="Escolha qual janela receberá o versículo" style="border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--ui-bg); color: var(--text-primary); padding: 0 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; outline: none; height: 32px;">
+              <option value="primary">Janela 1</option>
+              <option value="secondary">Janela 2</option>
+            </select>
           </div>
 
           <!-- Corpo do Seletor -->
@@ -2177,16 +2276,32 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
 
+          <button class="btn-split-notes" id="btn-split-notes" aria-label="Dividir Janela" title="Abrir janela auxiliar (rascunho) lado a lado">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          </button>
           <div class="notes-editor-wrapper">
-            <div id="note-editor" 
-                 class="notes-editor" 
-                 contenteditable="true" 
-                 role="textbox" 
-                 aria-multiline="true" 
-                 data-placeholder="Cole aqui seu comentário ou estudo, ex:&#10;[ Vinde ] → O Maior Convite (Ação de Fé)&#10;Ele será formatado automaticamente com itálico e negrito." 
-                 spellcheck="false"></div>
-            <textarea id="note-textarea" class="notes-textarea" placeholder="Escreva seu comentário ou estudo sobre este versículo..."></textarea>
-            <div id="mobile-notes-feed" class="mobile-notes-feed"></div>
+            <div id="notes-split-container" style="display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 0;">
+                <div id="notes-primary-panel" style="flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; position: relative;">
+                    <div id="header-janela-1" style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); padding: 8px 16px; background: var(--ui-bg); border-bottom: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; z-index: 10;">
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">Janela 1</span>
+                        </div>
+                    </div>
+                    <div id="note-editor" class="notes-editor" contenteditable="true" style="display:none;"></div>
+                    <textarea id="note-textarea" class="notes-textarea" style="display:none;"></textarea>
+                    <div id="mobile-notes-feed" class="mobile-notes-feed" style="display: block; width: 100%; height: 100%;"></div>
+                </div>
+                
+                <div id="notes-secondary-panel" style="flex: 1; display: none; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; position: relative;">
+                    <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); padding: 8px 16px; background: var(--ui-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 10;">
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">Janela 2</span>
+                        </div>
+                        <button id="btn-close-secondary" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem; line-height: 1; padding: 0 4px;" title="Fechar visão dupla">&times;</button>
+                    </div>
+                    <div id="mobile-notes-feed-secondary" class="mobile-notes-feed" style="display: block; width: 100%; height: 100%;"></div>
+                </div>
+            </div>
           </div>
           
           <div class="notes-actions">
@@ -2911,6 +3026,398 @@
       
       const elNotesSidebar = document.getElementById("notes-sidebar");
       const elBtnCloseNotes = document.getElementById("btn-close-notes");
+      const elBtnSplitNotes = document.getElementById("btn-split-notes");
+      const elBtnCloseSecondary = document.getElementById("btn-close-secondary");
+      const elNotesEditorsContainer = document.getElementById("notes-editors-container");
+      const elNoteEditorSecondary = document.getElementById("note-editor-secondary");
+      
+
+      
+      // Variáveis para a rolagem infinita do painel secundário
+      let secChapterObserver = null;
+      let notesScrollObserverSec = null;
+      let loadedChaptersSec = new Set();
+      let isFetchingSecNext = false;
+      let isFetchingSecPrev = false;
+
+      // Funções auxiliares para o painel secundário
+      async function buildSecChapterBlock(book, chapter, updateSelect = false) {
+        try {
+          const verses = await loadChapterVerses(book, chapter, true);
+          if (!verses || Object.keys(verses).length === 0) return null;
+          
+          const wrap = document.createElement("div");
+          wrap.className = "notes-chapter-wrapper";
+          wrap.dataset.chapter = chapter;
+          wrap.id = `sec-chap-wrap-${chapter}`;
+          
+          const secVerseSelect = document.getElementById("sec-verse-select");
+          if (updateSelect && secVerseSelect) {
+             secVerseSelect.innerHTML = '<option value="">Versículo...</option>';
+             secVerseSelect.style.display = "inline-block";
+          }
+          
+          Object.values(verses).forEach((vText, index) => {
+            const vNum = index + 1;
+            const vKey = `${book}_${chapter}_${vNum}`;
+            
+            if (updateSelect && secVerseSelect) {
+               const opt = document.createElement("option");
+               opt.value = vNum;
+               opt.textContent = "v. " + vNum;
+               secVerseSelect.appendChild(opt);
+            }
+            const vNote = userNotes[vKey] || getLocalNote(vKey) || "";
+            
+            const item = document.createElement("div");
+            item.className = "mobile-feed-item";
+            item.id = `mobile-feed-item-sec-${chapter}-${vNum}`;
+            item.innerHTML = `
+              <div class="mobile-feed-header" data-chapter="${chapter}" data-scroll-to="${vNum}" title="Rolar texto bíblico até este versículo">${book} ${chapter}:${vNum}</div>
+              <div class="mobile-feed-text">${escapeHtml(vText)}</div>
+              <div class="mobile-feed-editor" contenteditable="${isAdmin ? 'true' : 'false'}" data-chapter="${chapter}" data-verse="${vNum}" ${isAdmin ? 'data-placeholder="Escreva seu comentário ou cole sua análise..."' : ''}>${vNote}</div>
+            `;
+            
+            // Evento clique no header
+            item.querySelector(".mobile-feed-header").addEventListener("click", () => {
+              const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
+              
+              // Se tiver na view normal, apenas scroll para o elemento da DOM se ele existir
+              const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
+              if (targetVEl && document.querySelector('main.reader-container').offsetParent !== null) {
+                safeScrollTo(targetVEl, true);
+                document.querySelectorAll('.active-note-verse').forEach(el => el.classList.remove('active-note-verse'));
+                targetVEl.classList.add("active-note-verse");
+                if (window.innerWidth <= 768) closeNotesSidebar();
+              } else {
+                // Se a janela principal de leitura tiver escondida, precisamos setar a aba principal 
+                // para exibir esse livro/cap/verso ao voltar.
+                const bookObj = getBookInfo(book);
+                if (bookObj) {
+                  state.targetVerse = parseInt(vNum, 10);
+                  state.openNoteForTarget = true;
+                  updateActiveChapterState(bookObj, parseInt(chapter, 10), parseInt(vNum, 10));
+                  document.body.classList.remove("is-split-notes-mode");
+                }
+              }
+            });
+
+            const editor = item.querySelector(".mobile-feed-editor");
+            editor.addEventListener("paste", (e) => {
+              const clipboardData = e.clipboardData || window.clipboardData;
+              if (!clipboardData) return;
+              const pastedText = clipboardData.getData("text/plain");
+              if (!pastedText) return;
+              e.preventDefault();
+              
+              const isAllSelected = document.getSelection().toString() === editor.innerText;
+              const currentText = editor.innerText;
+              
+              const formattedHtml = typeof formatCommentToHtml === 'function' ? formatCommentToHtml(pastedText) : pastedText.replace(/\n/g, "<br>");
+              
+              if (!currentText || isAllSelected) {
+                editor.innerHTML = formattedHtml;
+              } else {
+                document.execCommand("insertHTML", false, formattedHtml);
+              }
+              editor.dispatchEvent(new Event('blur'));
+            });
+            
+            editor.addEventListener("blur", (e) => {
+               const noteHtml = editor.innerHTML.trim() === "<br>" ? "" : editor.innerHTML;
+               if (noteHtml !== (userNotes[vKey] || "")) {
+                 saveLocalNote(vKey, noteHtml);
+                 userNotes[vKey] = noteHtml;
+                 if (typeof updateVerseNoteIndicators === 'function') updateVerseNoteIndicators();
+                 if (isAdmin && window.firebaseApp && noteHtml) {
+                    const { db, doc, setDoc } = window.firebaseApp;
+                    setDoc(doc(db, "comments", vKey), { text: noteHtml, updatedAt: Date.now() });
+                 } else if (isAdmin && window.firebaseApp && !noteHtml) {
+                    const { db, doc, deleteDoc } = window.firebaseApp;
+                    deleteDoc(doc(db, "comments", vKey));
+                 }
+               }
+            });
+            
+            editor.addEventListener("focus", () => {
+               currentNoteContext = { book, chapter, verse: vNum, text: vText };
+            });
+            
+            wrap.appendChild(item);
+          });
+          
+          return wrap;
+        } catch(e) {
+          console.error(e);
+          return null;
+        }
+      }
+
+      async function loadAndRenderSecondaryChapter(book, chapter, verseToScrollTo = null) {
+        state.secondaryBook = book;
+        state.secondaryChapter = chapter;
+        const mobileFeed2 = document.getElementById("mobile-notes-feed-secondary");
+        if (!mobileFeed2) return;
+        
+        mobileFeed2.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">Carregando versículos...</div>';
+        
+        const wrap = await buildSecChapterBlock(book, chapter, true);
+        if (wrap) {
+           mobileFeed2.innerHTML = `
+              <div id="notes-sentinel-top-2" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
+           `;
+           mobileFeed2.appendChild(wrap);
+           if (secChapterObserver) secChapterObserver.observe(wrap);
+           
+           const bottomSent = document.createElement("div");
+           bottomSent.id = "notes-sentinel-bottom-2";
+           bottomSent.className = "scroll-sentinel";
+           bottomSent.style.cssText = "height: 1px; width: 100%;";
+           mobileFeed2.appendChild(bottomSent);
+           
+           loadedChaptersSec.clear();
+           loadedChaptersSec.add(chapter);
+           
+           setTimeout(() => {
+               initSecScrollObserver();
+               if (verseToScrollTo) {
+                   setTimeout(() => {
+                       const targetVEl = document.getElementById(`mobile-feed-item-sec-${chapter}-${verseToScrollTo}`);
+                       if (targetVEl) {
+                           safeScrollTo(targetVEl, true, '#mobile-notes-feed-secondary', 10);
+                           
+                           targetVEl.style.transition = "background-color 0.5s";
+                           targetVEl.style.backgroundColor = "var(--accent-alpha)";
+                           setTimeout(() => { targetVEl.style.backgroundColor = "transparent"; }, 1500);
+                       } else {
+                           mobileFeed2.scrollTop = 0;
+                       }
+                   }, 500); 
+               } else {
+                   mobileFeed2.scrollTop = 0;
+               }
+           }, 50);
+        } else {
+           mobileFeed2.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">Sem versículos.</div>';
+        }
+      }
+      
+      function initSecScrollObserver() {
+          const mobileFeed2 = document.getElementById("mobile-notes-feed-secondary");
+          if (!mobileFeed2) return;
+          
+          mobileFeed2.onscroll = () => {
+              if (mobileFeed2.scrollTop <= 50) {
+                  loadSecPrevChapterScroll();
+              }
+              if (mobileFeed2.scrollTop + mobileFeed2.clientHeight >= mobileFeed2.scrollHeight - 100) {
+                  loadSecNextChapterScroll();
+              }
+          };
+          
+          if (secChapterObserver) secChapterObserver.disconnect();
+          secChapterObserver = new IntersectionObserver((entries) => {
+              let visibleChapters = [];
+              entries.forEach(entry => {
+                 if (entry.isIntersecting) {
+                    visibleChapters.push(entry);
+                 }
+              });
+              
+              if (visibleChapters.length > 0) {
+                  const best = visibleChapters.reduce((prev, curr) => (curr.intersectionRatio > prev.intersectionRatio) ? curr : prev);
+                  const chap = parseInt(best.target.dataset.chapter, 10);
+                  const secChapSelect = document.getElementById("sec-chapter-select");
+                  if (chap && secChapSelect && parseInt(secChapSelect.value, 10) !== chap) {
+                      secChapSelect.value = chap;
+                  }
+              }
+          }, { root: mobileFeed2, rootMargin: "-40% 0px -40% 0px", threshold: [0, 0.1, 0.5, 0.9, 1] });
+      }
+      
+      async function loadSecNextChapterScroll() {
+          if (isFetchingSecNext) return;
+          if (!state.secondaryBook) return;
+          
+          const bookObj = getBookInfo(state.secondaryBook);
+          if (!bookObj) return;
+          
+          const maxRendered = Math.max(...Array.from(loadedChaptersSec));
+          if (maxRendered >= bookObj.chapters) return;
+          
+          const nextChap = maxRendered + 1;
+          isFetchingSecNext = true;
+          
+          try {
+              const wrap = await buildSecChapterBlock(bookObj.name, nextChap, false);
+              if (!wrap) {
+                  setTimeout(() => {
+                      isFetchingSecNext = false;
+                      const bs = document.getElementById("notes-sentinel-bottom-2");
+                      if (notesScrollObserverSec && bs) {
+                          notesScrollObserverSec.unobserve(bs);
+                          notesScrollObserverSec.observe(bs);
+                      }
+                  }, 2000);
+                  return;
+              }
+              loadedChaptersSec.add(nextChap);
+              const mobileFeed2 = document.getElementById("mobile-notes-feed-secondary");
+              const bottomSentinel = document.getElementById("notes-sentinel-bottom-2");
+              if (bottomSentinel) {
+                  mobileFeed2.insertBefore(wrap, bottomSentinel);
+              } else {
+                  mobileFeed2.appendChild(wrap);
+              }
+              if (secChapterObserver) secChapterObserver.observe(wrap);
+              
+              
+          } catch(e) {
+              console.error(e);
+          } finally {
+              isFetchingSecNext = false;
+          }
+      }
+      
+      async function loadSecPrevChapterScroll() {
+          if (isFetchingSecPrev) return;
+          if (!state.secondaryBook) return;
+          
+          const bookObj = getBookInfo(state.secondaryBook);
+          if (!bookObj) return;
+          
+          const minRendered = Math.min(...Array.from(loadedChaptersSec));
+          if (minRendered <= 1) return;
+          
+          const prevChap = minRendered - 1;
+          isFetchingSecPrev = true;
+          
+          try {
+              const wrap = await buildSecChapterBlock(bookObj.name, prevChap, false);
+              if (!wrap) {
+                  setTimeout(() => {
+                      isFetchingSecPrev = false;
+                      const ts = document.getElementById("notes-sentinel-top-2");
+                      if (notesScrollObserverSec && ts) {
+                          notesScrollObserverSec.unobserve(ts);
+                          notesScrollObserverSec.observe(ts);
+                      }
+                  }, 2000);
+                  return;
+              }
+              
+              loadedChaptersSec.add(prevChap);
+              const mobileFeed2 = document.getElementById("mobile-notes-feed-secondary");
+              
+              const oldScrollHeight = mobileFeed2.scrollHeight;
+              const oldScrollTop = mobileFeed2.scrollTop;
+              
+              const topSentinel = document.getElementById("notes-sentinel-top-2");
+              if (topSentinel && topSentinel.nextSibling) {
+                  mobileFeed2.insertBefore(wrap, topSentinel.nextSibling);
+              } else {
+                  mobileFeed2.prepend(wrap);
+              }
+              if (secChapterObserver) secChapterObserver.observe(wrap);
+              
+              
+              
+              const newScrollHeight = mobileFeed2.scrollHeight;
+              const diff = newScrollHeight - oldScrollHeight;
+              mobileFeed2.scrollTo({ top: oldScrollTop + diff, behavior: 'instant' });
+          } catch(e) {
+              console.error(e);
+          } finally {
+              isFetchingSecPrev = false;
+          }
+      }
+
+      function updateSecChapterSelect(bookName, defaultChapter = 1) {
+          const secChapSelect = document.getElementById("sec-chapter-select");
+          if (!secChapSelect) return;
+          
+          const bookObj = getBookInfo(bookName);
+          if (!bookObj) return;
+          
+          secChapSelect.innerHTML = "";
+          for (let i = 1; i <= bookObj.chapters; i++) {
+              const opt = document.createElement("option");
+              opt.value = i;
+              opt.textContent = "Cap. " + i;
+              secChapSelect.appendChild(opt);
+          }
+          secChapSelect.value = defaultChapter;
+          loadAndRenderSecondaryChapter(bookName, defaultChapter);
+      }
+
+      const secBookSelect = document.getElementById("sec-book-select");
+      const secChapSelect = document.getElementById("sec-chapter-select");
+      
+      if (secBookSelect) {
+          secBookSelect.addEventListener("change", (e) => {
+              updateSecChapterSelect(e.target.value, 1);
+          });
+      }
+      
+      if (secChapSelect) {
+          secChapSelect.addEventListener("change", (e) => {
+              const bookName = secBookSelect.value;
+              loadAndRenderSecondaryChapter(bookName, parseInt(e.target.value, 10));
+          });
+      }
+      
+      const secVerseSelect = document.getElementById("sec-verse-select");
+      if (secVerseSelect) {
+          secVerseSelect.addEventListener("change", (e) => {
+              const v = e.target.value;
+              if (!v) return;
+              const chapter = secChapSelect.value;
+              const targetEl = document.getElementById(`mobile-feed-item-sec-${chapter}-${v}`);
+              if (targetEl) {
+                  safeScrollTo(targetEl, true, '#mobile-notes-feed-secondary', 10);
+                  targetEl.style.transition = "background-color 0.5s";
+                  targetEl.style.backgroundColor = "var(--accent-alpha)";
+                  setTimeout(() => { targetEl.style.backgroundColor = "transparent"; }, 1500);
+              }
+          });
+      }
+
+      if (elBtnSplitNotes) {
+        elBtnSplitNotes.addEventListener("click", () => {
+           if (!document.body.classList.contains("is-split-notes-mode")) {
+               document.body.classList.add("is-split-notes-mode");
+               
+               if (secBookSelect && secBookSelect.options.length === 0) {
+                   BIBLE_BOOKS.forEach(b => {
+                       const opt = document.createElement("option");
+                       opt.value = b.name;
+                       opt.textContent = b.name;
+                       secBookSelect.appendChild(opt);
+                   });
+               }
+               
+               if (secBookSelect) {
+                   const startBook = currentNoteContext ? currentNoteContext.book : state.currentBook;
+                   const startChapter = currentNoteContext ? currentNoteContext.chapter : state.currentChapter;
+                   secBookSelect.value = startBook;
+                   updateSecChapterSelect(startBook, startChapter);
+               }
+           }
+        });
+      }
+      // Re-assign button variables since DOM structure changed
+      const btnCloseSec = document.getElementById("btn-close-secondary");
+      if (btnCloseSec) {
+        btnCloseSec.addEventListener("click", () => {
+           document.body.classList.remove("is-split-notes-mode");
+        });
+      }
+      
+      // Quando fechar a sidebar completamente, remover o modo split
+      const originalCloseNotesClick = elBtnCloseNotes.onclick;
+      elBtnCloseNotes.addEventListener("click", () => {
+         document.body.classList.remove("is-split-notes-mode");
+      });
       const elNoteEditor = document.getElementById("note-editor");
       const elNoteTextarea = document.getElementById("note-textarea");
       const elBtnSaveNote = document.getElementById("btn-save-note");
@@ -3386,8 +3893,8 @@
 
 
 
-      function appendNotesChapterToFeed(book, chapter, prepend = false) {
-        const mobileFeed = document.getElementById("mobile-notes-feed");
+      function appendNotesChapterToFeed(book, chapter, prepend = false, containerId = "mobile-notes-feed") {
+        const mobileFeed = document.getElementById(containerId);
         if (!mobileFeed) return;
         
         // Wrap everything for this chapter in a container
@@ -3408,7 +3915,7 @@
             
             const feedItem = document.createElement("div");
             feedItem.className = "mobile-feed-item";
-            feedItem.id = `mobile-feed-item-${chapter}-${vNum}`;
+            feedItem.id = containerId === "mobile-notes-feed" ? `mobile-feed-item-${chapter}-${vNum}` : `mobile-feed-item-sec-${chapter}-${vNum}`;
             feedItem.innerHTML = `
               <div class="mobile-feed-header" data-chapter="${chapter}" data-scroll-to="${vNum}" title="Rolar texto bíblico até este versículo">${book} ${chapter}:${vNum}</div>
               <div class="mobile-feed-text">${escapeHtml(vText)}</div>
@@ -3419,11 +3926,19 @@
             feedItem.querySelector(".mobile-feed-header").addEventListener("click", () => {
               const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
               const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
-              if (targetVEl) {
+              if (targetVEl && document.querySelector('main.reader-container').offsetParent !== null) {
                 safeScrollTo(targetVEl, true);
                 document.querySelectorAll('.active-note-verse').forEach(el => el.classList.remove('active-note-verse'));
                 targetVEl.classList.add("active-note-verse");
                 if (window.innerWidth <= 768) closeNotesSidebar();
+              } else {
+                const bookObj = getBookInfo(book);
+                if (bookObj) {
+                  state.targetVerse = parseInt(vNum, 10);
+                  state.openNoteForTarget = true;
+                  updateActiveChapterState(bookObj, parseInt(chapter, 10), parseInt(vNum, 10));
+                  document.body.classList.remove("is-split-notes-mode");
+                }
               }
             });
             
@@ -3477,8 +3992,9 @@
           });
         }
         
-        const topSentinel = document.getElementById("notes-sentinel-top");
-        const bottomSentinel = document.getElementById("notes-sentinel-bottom");
+        const isSecondary = containerId === "mobile-notes-feed-secondary";
+        const topSentinel = document.getElementById(isSecondary ? "notes-sentinel-top-2" : "notes-sentinel-top");
+        const bottomSentinel = document.getElementById(isSecondary ? "notes-sentinel-bottom-2" : "notes-sentinel-bottom");
         
         if (prepend && topSentinel) {
            mobileFeed.insertBefore(wrap, topSentinel.nextSibling);
@@ -3538,6 +4054,7 @@
         const mobileFeed = document.getElementById("mobile-notes-feed");
         const actionsBox = document.querySelector(".notes-actions");
         
+        const mobileFeed2 = document.getElementById("mobile-notes-feed-secondary");
         if (mobileFeed) {
           if (elNoteEditor) elNoteEditor.style.display = "none";
           if (elNoteTextarea) elNoteTextarea.style.display = "none";
@@ -3548,10 +4065,9 @@
             <div id="notes-sentinel-top" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
             <div id="notes-sentinel-bottom" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
           `;
-          
           const sortedChapters = Array.from(loadedChapters).sort((a,b)=>a-b);
           for(let chap of sortedChapters) {
-             appendNotesChapterToFeed(book, chap, false);
+             appendNotesChapterToFeed(book, chap, false, "mobile-notes-feed");
           }
           
           const topSentinel = document.getElementById("notes-sentinel-top");
@@ -3568,7 +4084,7 @@
                       }
                    }
                 });
-             }, { root: mobileFeed, rootMargin: "200px", threshold: 0 });
+             }, { root: document.getElementById('mobile-notes-feed'), rootMargin: "200px", threshold: 0 });
           }
           window.notesScrollObserver.disconnect();
           if (topSentinel) window.notesScrollObserver.observe(topSentinel);
@@ -3649,6 +4165,8 @@
       }
 
       function saveCurrentNote() {
+        showToast("As anotações são salvas automaticamente ao digitar!");
+        return;
         if (!currentNoteContext) return;
         const key = `${currentNoteContext.book}_${currentNoteContext.chapter}_${currentNoteContext.verse}`;
         const noteHtml = getNoteContent();
@@ -3690,21 +4208,22 @@
         delete userNotes[key];
         removeLocalNote(key);
         updateVerseNoteIndicators();
+        
+        document.querySelectorAll(`.mobile-feed-editor[data-chapter="${currentNoteContext.chapter}"][data-verse="${currentNoteContext.verse}"]`).forEach(ed => {
+           ed.innerHTML = "";
+        });
 
         if (isAdmin && window.firebaseApp) {
           showToast("Apagando...");
           const { db, doc, deleteDoc } = window.firebaseApp;
           deleteDoc(doc(db, "comments", key)).then(() => {
             showToast("Anotação removida.");
-            closeNotesSidebar();
           }).catch(err => {
             console.error("Delete error:", err);
             showToast("Erro ao remover no Firebase: " + err.message);
-            closeNotesSidebar();
           });
         } else {
           showToast("Anotação removida.");
-          closeNotesSidebar();
         }
       }
 
@@ -3883,13 +4402,23 @@
       if (elBtnCopyNote) {
         elBtnCopyNote.addEventListener("click", () => {
           let text = "";
-          if (elNoteEditor && getComputedStyle(elNoteEditor).display !== "none") {
-            text = elNoteEditor.innerText;
-          } else if (elNoteTextarea) {
-            text = elNoteTextarea.value;
-          }
+          
+          const book = currentNoteContext ? currentNoteContext.book : state.currentBook;
+          const chapter = currentNoteContext ? currentNoteContext.chapter : state.currentChapter;
+          
+          // Pegar de todos os editores do capítulo ativo
+          const editors = document.querySelectorAll(`.mobile-feed-editor[data-chapter="${chapter}"]`);
+          
+          editors.forEach(ed => {
+             const vNum = ed.dataset.verse;
+             const content = (ed.innerText || "").trim();
+             if (content && content !== "") {
+                text += `v.${vNum}: ${content}\n\n`;
+             }
+          });
+          
           if (!text || text.trim() === "") {
-             showToast("Nada para copiar.");
+             showToast("Nenhuma anotação para copiar neste capítulo.");
              return;
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3921,14 +4450,22 @@
       if (elBtnExportDocs) {
         elBtnExportDocs.addEventListener("click", () => {
           let htmlText = "";
-          if (elNoteEditor && getComputedStyle(elNoteEditor).display !== "none") {
-            htmlText = elNoteEditor.innerHTML;
-          } else if (elNoteTextarea) {
-            htmlText = elNoteTextarea.value;
-          }
+          
+          const book = currentNoteContext ? currentNoteContext.book : state.currentBook;
+          const chapter = currentNoteContext ? currentNoteContext.chapter : state.currentChapter;
+          
+          const editors = document.querySelectorAll(`.mobile-feed-editor[data-chapter="${chapter}"]`);
+          
+          editors.forEach(ed => {
+             const vNum = ed.dataset.verse;
+             const content = ed.innerHTML.trim();
+             if (content && content !== "<br>" && content !== "") {
+                htmlText += `<h3>v.${vNum}</h3><div>${content}</div><br/>`;
+             }
+          });
           
           if (!htmlText || htmlText.trim() === "") {
-             showToast("Nada para exportar.");
+             showToast("Nenhuma anotação para exportar neste capítulo.");
              return;
           }
           
@@ -4375,7 +4912,7 @@
           }
           
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
-            appendNotesChapterToFeed(bookObj.name, nextChap, false);
+            appendNotesChapterToFeed(bookObj.name, nextChap, false, "mobile-notes-feed");
           }
         } catch (e) {
           console.error("Erro ao carregar próximo capítulo:", e);
@@ -4434,7 +4971,7 @@
           scrollContainer.scrollTo({ top: oldScrollTop + diff, behavior: 'instant' });
           
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
-            appendNotesChapterToFeed(bookObj.name, prevChap, true);
+            appendNotesChapterToFeed(bookObj.name, prevChap, true, "mobile-notes-feed");
           }
         } catch (e) {
           console.error("Erro ao carregar capítulo anterior:", e);
@@ -4887,6 +5424,28 @@
 
       function applySelectionAndNavigate(bookName, chapterNum, verseNum) {
         closeTopPicker();
+        
+        const targetSelect = document.getElementById("target-window-select");
+        if (targetSelect && targetSelect.value === "secondary") {
+           state.secondaryBook = bookName;
+           state.secondaryChapter = chapterNum;
+           state.secondaryVerse = verseNum || 1;
+           
+           if (!document.body.classList.contains("is-split-notes-mode")) {
+               const elBtnCloseSecondary = document.getElementById("btn-close-secondary");
+               const panel = document.getElementById("notes-secondary-panel");
+               if (panel) {
+                 panel.style.display = "flex";
+                 document.body.classList.add("is-split-notes-mode");
+                 if (elBtnCloseSecondary) elBtnCloseSecondary.style.display = "block";
+               }
+           }
+           
+           loadAndRenderSecondaryChapter(bookName, chapterNum, verseNum || 1);
+           showToast(`Carregando ${bookName} ${chapterNum}:${verseNum || 1} na Janela 2`);
+           return;
+        }
+
         state.currentBook = bookName;
         state.currentChapter = chapterNum;
         state.currentVerse = verseNum || 1;
