@@ -3041,17 +3041,28 @@
       // ------------------------------------------------------------------------
       // 3. ESTADO GLOBAL DA APLICAÇÃO (STATE)
       // ------------------------------------------------------------------------
+      function safeParseStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
       const state = {
         theme: localStorage.getItem("acf_theme") || "claro",
-        fontSize: parseInt(localStorage.getItem("acf_font_size") || "18", 10),
-        lineHeight: parseFloat(localStorage.getItem("acf_line_height") || "1.75"),
+        fontSize: parseInt(localStorage.getItem("acf_font_size") || "18", 10) || 18,
+        lineHeight: parseFloat(localStorage.getItem("acf_line_height") || "1.75") || 1.75,
         fontFamily: localStorage.getItem("acf_font_family") || "serif",
         currentBook: localStorage.getItem("acf_current_book") || "Salmos",
-        currentChapter: parseInt(localStorage.getItem("acf_current_chapter") || "23", 10),
-        currentVerse: parseInt(localStorage.getItem("acf_current_verse") || "1", 10),
-        targetVerse: parseInt(localStorage.getItem("acf_current_verse") || "0", 10),
-        activeBookmark: JSON.parse(localStorage.getItem("acf_bookmark") || '{"book":"Salmos","chapter":23,"verse":1,"text":"O Senhor é o meu pastor..."}'),
-        history: JSON.parse(localStorage.getItem("acf_history") || '[]'),
+        currentChapter: parseInt(localStorage.getItem("acf_current_chapter") || "23", 10) || 23,
+        currentVerse: parseInt(localStorage.getItem("acf_current_verse") || "1", 10) || 1,
+        targetVerse: parseInt(localStorage.getItem("acf_current_verse") || "0", 10) || 0,
+        activeBookmark: safeParseStorage("acf_bookmark", { book: "Salmos", chapter: 23, verse: 1, text: "O Senhor é o meu pastor..." }),
+        history: safeParseStorage("acf_history", []),
         fullBibleData: null, // Caso o usuário carregue o JSON ACF completo
         isFullOffline: false,
         isLoading: false
@@ -3220,6 +3231,70 @@
        * 3) Se for um dos preloaded, usa instantaneamente
        * 4) Faz fetch de API pública (https://bible-api.com/?translation=almeida) e salva no cache
        */
+      let fullBibleFetchPromise = null;
+
+      async function ensureFullBibleLoaded() {
+        if (state.fullBibleData) return state.fullBibleData;
+        if (fullBibleFetchPromise) return fullBibleFetchPromise;
+
+        fullBibleFetchPromise = (async () => {
+          const response = await fetch("/acf.json");
+          if (!response.ok) throw new Error("Falha ao carregar /acf.json");
+          const data = await response.json();
+
+          let normalized = null;
+          if (Array.isArray(data)) {
+            if (data.length > 0 && data[0].livro && data[0].capitulo && data[0].versiculos) {
+              const bookMap = {};
+              normalized = [];
+              for (const entry of data) {
+                if (entry.livro && entry.capitulo && entry.versiculos) {
+                  const abbrev = entry.livro;
+                  if (!bookMap[abbrev]) {
+                    const bInfo = getBookInfo(abbrev);
+                    bookMap[abbrev] = {
+                      name: bInfo ? bInfo.name : abbrev,
+                      abbrev: abbrev,
+                      chapters: []
+                    };
+                    normalized.push(bookMap[abbrev]);
+                  }
+                  const capIdx = entry.capitulo - 1;
+                  while (bookMap[abbrev].chapters.length <= capIdx) {
+                    bookMap[abbrev].chapters.push([]);
+                  }
+                  bookMap[abbrev].chapters[capIdx] = entry.versiculos.map(v => v.replace(/^\d+\s+/, ''));
+                }
+              }
+            } else {
+              normalized = data.map(item => {
+                const bInfo = getBookInfo(item.abbrev || item.name);
+                return {
+                  name: bInfo ? bInfo.name : (item.name || item.abbrev),
+                  abbrev: item.abbrev,
+                  chapters: item.chapters
+                };
+              });
+            }
+          }
+
+          if (normalized && normalized.length > 0) {
+            state.fullBibleData = normalized;
+            state.isFullOffline = true;
+            if (typeof updateDatasourceStatus === 'function') {
+              updateDatasourceStatus(true, "Bíblia ACF 2011 Automática Carregada");
+            }
+            return normalized;
+          }
+          return null;
+        })().catch((err) => {
+          fullBibleFetchPromise = null;
+          throw err;
+        });
+
+        return fullBibleFetchPromise;
+      }
+
       async function loadChapterVerses(bookName, chapterNumber, skipLoadingUI = false) {
         const cacheKey = `${bookName}_${chapterNumber}`;
 
@@ -3243,80 +3318,34 @@
         const cached = await getCachedChapter(cacheKey);
         const bookObjForApi = getBookInfo(bookName);
         const expectedVerses = getVerseCountForChapter(bookObjForApi, chapterNumber);
-        
-        // Proteção contra cache corrompido (bug anterior da API que salvava apenas 1 versículo)
+
         if (cached && Array.isArray(cached) && cached.length > 0) {
-          // Invalida cache se tiver menos versículos que o esperado (margem de tolerância de 1 versículo por causa de diferença de traduções, mas se for muito menor é erro)
           if (cached.length < expectedVerses - 2) {
             console.warn("Cache incompleto detectado (" + cached.length + " vs " + expectedVerses + "), buscando novamente.");
           } else if (cached.length <= 2 && expectedVerses > 2) {
-             console.warn("Cache corrompido detectado, buscando novamente.");
+            console.warn("Cache corrompido detectado, buscando novamente.");
           } else {
             return cached;
           }
         }
 
-        // 4. API Aberta com tradução Almeida (ACF / Almeida)
+        // 4. Carrega JSON completo ACF 2011 (deduplicado)
         if (!skipLoadingUI) {
           state.isLoading = true;
           renderLoadingState();
         }
 
         try {
-          // Baixa a Bíblia ACF 2011 real diretamente do GitHub (substituindo bible-api.com que usava ARC/JFA)
-          const response = await fetch("/acf.json");
-          if (!response.ok) throw new Error("Falha na resposta da API ACF do GitHub");
-          const data = await response.json();
-          
-          let normalized = null;
-          if (Array.isArray(data)) {
-            if (data.length > 0 && data[0].livro && data[0].capitulo && data[0].versiculos) {
-              const bookMap = {};
-              normalized = [];
-              for (const entry of data) {
-                if (entry.livro && entry.capitulo && entry.versiculos) {
-                  const abbrev = entry.livro;
-                  if (!bookMap[abbrev]) {
-                    const bInfo = getBookInfo(abbrev);
-                    bookMap[abbrev] = { 
-                      name: bInfo ? bInfo.name : abbrev, 
-                      abbrev: abbrev, 
-                      chapters: [] 
-                    };
-                    normalized.push(bookMap[abbrev]);
-                  }
-                  const capIdx = entry.capitulo - 1;
-                  while (bookMap[abbrev].chapters.length <= capIdx) {
-                    bookMap[abbrev].chapters.push([]);
-                  }
-                  bookMap[abbrev].chapters[capIdx] = entry.versiculos.map(v => v.replace(/^\d+\s+/, ''));
-                }
-              }
-            } else {
-              normalized = data.map(item => {
-                const bInfo = getBookInfo(item.abbrev || item.name);
-                return {
-                  name: bInfo ? bInfo.name : (item.name || item.abbrev),
-                  abbrev: item.abbrev,
-                  chapters: item.chapters
-                };
-              });
-            }
-          }
-          
+          const normalized = await ensureFullBibleLoaded();
           if (normalized && normalized.length > 0) {
-            state.fullBibleData = normalized;
-            state.isFullOffline = true;
-            if (typeof updateDatasourceStatus === 'function') updateDatasourceStatus(true, `Bíblia ACF 2011 Automática Carregada`);
-            
-            const bookObj = state.fullBibleData.find(b =>
+            const bookObj = normalized.find(b =>
               (b.name && b.name.toLowerCase() === bookName.toLowerCase()) ||
               (b.abbrev && b.abbrev.toLowerCase() === getBookInfo(bookName)?.abbrev)
             );
-            
+
             if (bookObj && bookObj.chapters && bookObj.chapters[chapterNumber - 1]) {
               const versesText = bookObj.chapters[chapterNumber - 1];
-              await setCachedChapter(cacheKey, versesText);
+              setCachedChapter(cacheKey, versesText);
               return versesText;
             }
           }
@@ -3324,7 +3353,6 @@
         } catch (error) {
           console.warn("API de leitura indisponível, usando fallback:", error);
           if (skipLoadingUI) return null;
-          // Fallback gracioso caso esteja offline
           return [
             `Capítulo ${chapterNumber} de ${bookName} (Almeida Corrigida Fiel).`,
             "Você está no modo offline para este capítulo. Para ter a Bíblia 100% offline, utilize o botão 'Carregar JSON ACF Completo' no cabeçalho ou clique em 'Baixar ACF 2011 Completa'."
@@ -3362,7 +3390,9 @@
 
       function isNonEmptyNoteHtml(html) {
         if (!html) return false;
-        const plain = String(html).replace(/<[^>]*>?/gm, "").replace(/&nbsp;/g, " ").trim();
+        const str = String(html);
+        if (str.length > 80) return true;
+        const plain = str.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
         return plain.length > 0;
       }
 
@@ -3829,34 +3859,81 @@
 
       let currentNoteContext = null;
 
-      // Local storage helpers para garantir que o usuário nunca perca suas anotações
+      // Cache em memória das anotações locais (evita JSON.parse/stringify repetitivo que travava a página)
+      let localNotesCache = null;
+      let localNotesFlushTimer = null;
+
       function getLocalNotes() {
+        if (localNotesCache !== null) return localNotesCache;
         try {
-          return JSON.parse(localStorage.getItem("acf_user_notes") || "{}");
+          const raw = localStorage.getItem("acf_user_notes");
+          localNotesCache = raw ? JSON.parse(raw) : {};
+          if (!localNotesCache || typeof localNotesCache !== "object") localNotesCache = {};
         } catch (e) {
-          return {};
+          localNotesCache = {};
+        }
+        return localNotesCache;
+      }
+
+      function flushLocalNotes() {
+        if (!localNotesCache) return;
+        // Persiste assincronamente no IndexedDB (sem limite de 5MB e sem bloquear a interface)
+        try {
+          setCachedChapter("__user_notes_backup__", localNotesCache);
+        } catch (_) {}
+        // Tenta salvar no localStorage uma única vez (protegido contra QuotaExceededError)
+        try {
+          localStorage.setItem("acf_user_notes", JSON.stringify(localNotesCache));
+        } catch (e) {
+          console.warn("LocalStorage cheio, anotações preservadas em memória/IndexedDB/Firebase:", e.message);
         }
       }
+
+      function scheduleFlushLocalNotes() {
+        if (localNotesFlushTimer) clearTimeout(localNotesFlushTimer);
+        localNotesFlushTimer = setTimeout(() => {
+          localNotesFlushTimer = null;
+          flushLocalNotes();
+        }, 350);
+      }
+
       function getLocalNote(key) {
         const notes = getLocalNotes();
         return notes[key] || "";
       }
+
       function saveLocalNote(key, text) {
-        try {
-          const notes = getLocalNotes();
-          notes[key] = text;
-          localStorage.setItem("acf_user_notes", JSON.stringify(notes));
-        } catch (e) {
-          console.warn("Local storage save error:", e);
-        }
+        const notes = getLocalNotes();
+        notes[key] = text;
+        scheduleFlushLocalNotes();
       }
+
       function removeLocalNote(key) {
-        try {
-          const notes = getLocalNotes();
-          delete notes[key];
-          localStorage.setItem("acf_user_notes", JSON.stringify(notes));
-        } catch (e) {}
+        const notes = getLocalNotes();
+        delete notes[key];
+        scheduleFlushLocalNotes();
       }
+
+      function setAllLocalNotes(notesObj) {
+        localNotesCache = Object.assign({}, notesObj || {});
+        scheduleFlushLocalNotes();
+      }
+
+      // Recupera backup de notas do IndexedDB em segundo plano caso o localStorage esteja vazio
+      getCachedChapter("__user_notes_backup__").then((idbNotes) => {
+        if (idbNotes && typeof idbNotes === "object") {
+          let mergedAny = false;
+          for (const [k, v] of Object.entries(idbNotes)) {
+            if (!userNotes[k] && isNonEmptyNoteHtml(v)) {
+              userNotes[k] = v;
+              mergedAny = true;
+            }
+          }
+          if (mergedAny) {
+            updateVerseNoteIndicators();
+          }
+        }
+      }).catch(() => {});
 
       function getValidUserNotesCount() {
         if (!userNotes) return 0;
@@ -4293,18 +4370,23 @@
             }
           });
 
-          // Sincronizar notas do Firestore (Global)
+          // Sincronizar notas do Firestore (Global) em memória sem travar o navegador
           const commentsRef = collection(db, "comments");
           onSnapshot(commentsRef, (snapshot) => {
-            userNotes = Object.assign({}, getLocalNotes());
-            snapshot.forEach(doc => {
-              const cloudText = doc.data().text;
+            const merged = Object.assign({}, getLocalNotes());
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              const cloudText = data && data.text;
               if (isNonEmptyNoteHtml(cloudText)) {
-                userNotes[doc.id] = cloudText;
-                saveLocalNote(doc.id, cloudText);
+                merged[docSnap.id] = cloudText;
               }
             });
+            userNotes = merged;
+            // Salva backup assíncrono em IndexedDB uma única vez fora do loop (sem bloquear a UI)
+            setCachedChapter("__user_notes_backup__", userNotes).catch(() => {});
             updateVerseNoteIndicators();
+          }, (err) => {
+            console.warn("Erro na sincronização Firestore:", err);
           });
         } else {
           setTimeout(initFirebase, 200);
@@ -4906,7 +4988,7 @@
             return;
           }
 
-          const currentLocal = replaceAll ? {} : getLocalNotes();
+          const currentLocal = replaceAll ? {} : Object.assign({}, getLocalNotes());
           if (replaceAll) {
             userNotes = {};
           }
@@ -4925,7 +5007,7 @@
             }
           });
 
-          localStorage.setItem("acf_user_notes", JSON.stringify(currentLocal));
+          setAllLocalNotes(currentLocal);
           updateVerseNoteIndicators();
           updateBackupSummaryUI();
           renderBackupNotesIndex(document.getElementById("backup-index-filter")?.value || "");
@@ -5697,7 +5779,7 @@
               }
             }
           });
-        }, { root: document.getElementById('bible-reader'), rootMargin: "800px" });
+        }, { root: document.getElementById('bible-reader'), rootMargin: "300px" });
 
         chapterObserver = new IntersectionObserver((entries) => {
           let visibleChapters = [];
@@ -5879,40 +5961,35 @@
         // Rolagem suave para versículo alvo caso solicitado
         if (state.targetVerse > 0) {
           requestAnimationFrame(() => {
-          setTimeout(() => {
-            const formattedBook = state.currentBook.toLowerCase().replace(/\s+/g, '-');
-            const targetEl = document.getElementById(`verse-${formattedBook}-${state.currentChapter}-${state.targetVerse}`);
-            if (targetEl) {
-              if (window.innerWidth >= 768) {
-                if (state.openNoteForTarget) {
-                  const textSpan = targetEl.querySelector(".verse-text");
-                  const vText = textSpan ? textSpan.textContent : "";
-                  // Abre a aba no Desktop/Tablet
-                  openNotesSidebar(state.currentBook, state.currentChapter, state.targetVerse, vText);
-                }
-                
-                setTimeout(() => {
-                   targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                   targetEl.classList.add("highlight-target");
-                }, state.openNoteForTarget ? 350 : 50);
-                
-              } else {
-                // No celular, fecha qualquer sidebar que esteja aberta e rola para o topo
-                closeNotesSidebar();
-                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                targetEl.classList.add("highlight-target");
-              }
-            }
-            
-            state.openNoteForTarget = false;
-            // Força o carregamento do próximo capítulo para garantir que "todos os seguintes" existam 
-            // no DOM, evitando que a rolagem trave no rodapé se o versículo for o último do capítulo.
-            setTimeout(loadNextChapterScroll, 300);
+            setTimeout(() => {
+              const formattedBook = state.currentBook.toLowerCase().replace(/\s+/g, '-');
+              const targetEl = document.getElementById(`verse-${formattedBook}-${state.currentChapter}-${state.targetVerse}`);
+              if (targetEl) {
+                if (window.innerWidth >= 768) {
+                  if (state.openNoteForTarget) {
+                    const textSpan = targetEl.querySelector(".verse-text");
+                    const vText = textSpan ? textSpan.textContent : "";
+                    openNotesSidebar(state.currentBook, state.currentChapter, state.targetVerse, vText);
+                  }
 
-            state.targetVerse = 0;
-            setTimeout(updateTopVisibleVerseReference, 350);
+                  setTimeout(() => {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    targetEl.classList.add("highlight-target");
+                  }, state.openNoteForTarget ? 350 : 50);
+                } else {
+                  closeNotesSidebar();
+                  targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  targetEl.classList.add("highlight-target");
+                }
+              }
+
+              state.openNoteForTarget = false;
+              setTimeout(loadNextChapterScroll, 300);
+
+              state.targetVerse = 0;
+              setTimeout(updateTopVisibleVerseReference, 350);
+            }, 120);
           });
-          }, 400);
         } else {
           const scrollContainer = document.getElementById('bible-reader');
           if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior: "smooth" });
