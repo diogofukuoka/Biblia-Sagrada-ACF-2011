@@ -2051,13 +2051,6 @@
       background-color: var(--accent-soft);
       padding-left: 10px;
     }
-    .verse-paragraph.has-note .verse-num::after {
-      content: "✦";
-      font-size: 0.6rem;
-      color: var(--accent);
-      margin-left: 2px;
-      vertical-align: super;
-    }
 
     .reading-active-verse {
       background-color: var(--accent-soft) !important;
@@ -2263,6 +2256,550 @@
       transform: translateY(0) translateX(-50%);
     }
 
+    /* ==========================================================================
+       ABAS PRINCIPAIS DO APLICATIVO (BÍBLIA ACF | HARMONIA DOS EVANGELHOS)
+       ========================================================================== */
+    .app-mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      margin-left: 0.75rem;
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+
+    .app-mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: calc(var(--radius-md) - 2px);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .app-mode-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .app-mode-tab.active {
+      background-color: var(--ui-bg);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .app-mode-tab svg {
+      flex-shrink: 0;
+    }
+
+    .harmonia-tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background-color: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .harmonia-tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .harmonia-iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #f5f1e8;
+    }
+
+    body.mode-harmonia .app-workspace,
+    body.mode-harmonia .app-footer,
+    body.mode-harmonia #top-bible-selector,
+    body.mode-harmonia .header-actions {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .app-mode-tabs {
+        margin-left: 0.35rem;
+        padding: 2px;
+      }
+      .app-mode-tab {
+        height: 28px;
+        padding: 0 8px;
+        font-size: 0.75rem;
+        gap: 4px;
+      }
+      .app-mode-tab .tab-label-long {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       DESTAQUES INTELIGENTES NO TEXTO BÍBLICO (SEÇÃO I: FUNDO | SEÇÃO II: SUBLINHADO)
+       ========================================================================== */
+    :root {
+      /* Paleta intercalada — I. DIAGRAMADOR BÍBLICO (Fundos suaves de alta legibilidade) */
+      --diag-bg-0: rgba(253, 224, 71, 0.36);   /* Âmbar suave */
+      --diag-bg-1: rgba(125, 211, 252, 0.38);  /* Azul celeste */
+      --diag-bg-2: rgba(134, 239, 172, 0.38);  /* Menta esmeralda */
+      --diag-bg-3: rgba(253, 164, 175, 0.34);  /* Rosa pêssego */
+      --diag-bg-4: rgba(196, 181, 253, 0.38);  /* Lavanda */
+      --diag-bg-5: rgba(253, 186, 116, 0.38);  /* Damasco */
+
+      --diag-dot-0: #ca8a04;
+      --diag-dot-1: #0284c7;
+      --diag-dot-2: #16a34a;
+      --diag-dot-3: #e11d48;
+      --diag-dot-4: #7c3aed;
+      --diag-dot-5: #ea580c;
+
+      /* Paleta intercalada — II. ANÁLISE DE FRASEAMENTO (Sublinhados vibrantes distintos) */
+      --phras-ul-0: #2563eb; /* Azul real */
+      --phras-ul-1: #dc2626; /* Carmesim */
+      --phras-ul-2: #059669; /* Esmeralda */
+      --phras-ul-3: #7c3aed; /* Violeta */
+      --phras-ul-4: #d97706; /* Âmbar escuro */
+      --phras-ul-5: #0891b2; /* Petróleo / Ciano */
+    }
+
+    [data-theme="sepia"] {
+      --diag-bg-0: rgba(245, 158, 11, 0.24);
+      --diag-bg-1: rgba(56, 189, 248, 0.24);
+      --diag-bg-2: rgba(34, 197, 94, 0.22);
+      --diag-bg-3: rgba(244, 63, 94, 0.20);
+      --diag-bg-4: rgba(139, 92, 246, 0.22);
+      --diag-bg-5: rgba(249, 115, 22, 0.23);
+
+      --phras-ul-0: #1d4ed8;
+      --phras-ul-1: #b91c1c;
+      --phras-ul-2: #047857;
+      --phras-ul-3: #6d28d9;
+      --phras-ul-4: #b45309;
+      --phras-ul-5: #0e7490;
+    }
+
+    [data-theme="escuro"], .dark-theme {
+      --diag-bg-0: rgba(250, 204, 21, 0.22);
+      --diag-bg-1: rgba(56, 189, 248, 0.24);
+      --diag-bg-2: rgba(52, 211, 153, 0.22);
+      --diag-bg-3: rgba(251, 113, 133, 0.24);
+      --diag-bg-4: rgba(167, 139, 250, 0.25);
+      --diag-bg-5: rgba(251, 146, 60, 0.24);
+
+      --diag-dot-0: #facc15;
+      --diag-dot-1: #38bdf8;
+      --diag-dot-2: #34d399;
+      --diag-dot-3: #fb7185;
+      --diag-dot-4: #a78bfa;
+      --diag-dot-5: #fb923c;
+
+      --phras-ul-0: #60a5fa;
+      --phras-ul-1: #f87171;
+      --phras-ul-2: #34d399;
+      --phras-ul-3: #c084fc;
+      --phras-ul-4: #fbbf24;
+      --phras-ul-5: #22d3ee;
+    }
+
+    /* Suaviza o fundo geral do cartão quando há destaques internos para destacar melhor as cores */
+    .verse-paragraph.has-note.has-study-highlights {
+      background-color: color-mix(in srgb, var(--accent-soft) 42%, transparent);
+    }
+
+    .verse-diag,
+    .verse-phras {
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: filter 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-bottom-width 0.12s ease;
+    }
+
+    /* Seção I — Fundos intercalados (internos, sem interferir no sublinhado contínuo da Seção II) */
+    .verse-diag.diag-hl {
+      padding-top: 1px;
+      padding-bottom: 1px;
+    }
+    .verse-diag.diag-hl.diag-start {
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+      padding-left: 3px;
+    }
+    .verse-diag.diag-hl.diag-end {
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+      padding-right: 3px;
+    }
+    .verse-diag.diag-hl-c0 { background-color: var(--diag-bg-0); }
+    .verse-diag.diag-hl-c1 { background-color: var(--diag-bg-1); }
+    .verse-diag.diag-hl-c2 { background-color: var(--diag-bg-2); }
+    .verse-diag.diag-hl-c3 { background-color: var(--diag-bg-3); }
+    .verse-diag.diag-hl-c4 { background-color: var(--diag-bg-4); }
+    .verse-diag.diag-hl-c5 { background-color: var(--diag-bg-5); }
+
+    /* Seção II — Sublinhado único e 100% contínuo englobando todo o trecho (mesmo com vários colchetes da Seção I dentro) */
+    .verse-phras.phras-ul {
+      padding-bottom: 3px;
+      border-bottom-width: 2.5px;
+      border-bottom-style: solid;
+      border-radius: 0;
+    }
+    .verse-phras.phras-ul-c0 { border-bottom-color: var(--phras-ul-0); }
+    .verse-phras.phras-ul-c1 { border-bottom-color: var(--phras-ul-1); }
+    .verse-phras.phras-ul-c2 { border-bottom-color: var(--phras-ul-2); }
+    .verse-phras.phras-ul-c3 { border-bottom-color: var(--phras-ul-3); }
+    .verse-phras.phras-ul-c4 { border-bottom-color: var(--phras-ul-4); }
+    .verse-phras.phras-ul-c5 { border-bottom-color: var(--phras-ul-5); }
+
+    /* Estados de ocultação pelos controles de camadas */
+    body.hide-diag-highlights .verse-diag.diag-hl {
+      background-color: transparent !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-radius: 0 !important;
+    }
+    body.hide-phras-underlines .verse-phras.phras-ul {
+      border-bottom-color: transparent !important;
+      border-bottom-width: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    /* Realce interativo (hover esquerda <-> direita) */
+    .verse-diag.seg-active,
+    .verse-diag.seg-spotlight {
+      filter: brightness(0.93) saturate(1.28);
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    [data-theme="escuro"] .verse-diag.seg-active,
+    [data-theme="escuro"] .verse-diag.seg-spotlight {
+      filter: brightness(1.25) saturate(1.2);
+    }
+    .verse-phras.seg-active,
+    .verse-phras.seg-spotlight {
+      border-bottom-width: 3.5px;
+    }
+
+    /* Sincronização visual das cores no painel direito (não polui o conteúdo salvo) */
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c0 { border-left-color: var(--diag-dot-0); }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c1 { border-left-color: var(--diag-dot-1); }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c2 { border-left-color: var(--diag-dot-2); }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c3 { border-left-color: var(--diag-dot-3); }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c4 { border-left-color: var(--diag-dot-4); }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c5 { border-left-color: var(--diag-dot-5); }
+
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c0 em { background-color: var(--diag-bg-0); padding: 1px 4px; border-radius: 3px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c1 em { background-color: var(--diag-bg-1); padding: 1px 4px; border-radius: 3px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c2 em { background-color: var(--diag-bg-2); padding: 1px 4px; border-radius: 3px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c3 em { background-color: var(--diag-bg-3); padding: 1px 4px; border-radius: 3px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c4 em { background-color: var(--diag-bg-4); padding: 1px 4px; border-radius: 3px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec1-c5 em { background-color: var(--diag-bg-5); padding: 1px 4px; border-radius: 3px; }
+
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c0 { border-left-color: var(--phras-ul-0); }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c1 { border-left-color: var(--phras-ul-1); }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c2 { border-left-color: var(--phras-ul-2); }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c3 { border-left-color: var(--phras-ul-3); }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c4 { border-left-color: var(--phras-ul-4); }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c5 { border-left-color: var(--phras-ul-5); }
+
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c0 em { border-bottom: 2.5px solid var(--phras-ul-0); padding-bottom: 1px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c1 em { border-bottom: 2.5px solid var(--phras-ul-1); padding-bottom: 1px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c2 em { border-bottom: 2.5px solid var(--phras-ul-2); padding-bottom: 1px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c3 em { border-bottom: 2.5px solid var(--phras-ul-3); padding-bottom: 1px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c4 em { border-bottom: 2.5px solid var(--phras-ul-4); padding-bottom: 1px; }
+    .mobile-feed-editor .note-verse-analysis.note-sec2-c5 em { border-bottom: 2.5px solid var(--phras-ul-5); padding-bottom: 1px; }
+
+    /* Ocultação sincronizada dos grifos e sublinhados também na janela da diagramação */
+    body.hide-diag-highlights .mobile-feed-editor .note-verse-analysis.note-sec1-line {
+      border-left-color: var(--accent);
+    }
+    body.hide-diag-highlights .mobile-feed-editor .note-verse-analysis.note-sec1-line em {
+      background-color: transparent !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+    body.hide-phras-underlines .mobile-feed-editor .note-verse-analysis.note-sec2-line {
+      border-left-color: var(--accent);
+    }
+    body.hide-phras-underlines .mobile-feed-editor .note-verse-analysis.note-sec2-line em {
+      border-bottom: none !important;
+      padding-bottom: 0 !important;
+    }
+
+    .notes-hl-toggles {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .notes-hl-toggles .quick-hl-btn {
+      height: 25px;
+      padding: 0 7px;
+      font-size: 0.71rem;
+      gap: 4px;
+      border-radius: var(--radius-sm);
+    }
+    .notes-hl-toggles .quick-hl-btn .qh-swatch-bg {
+      width: 10px;
+      height: 10px;
+    }
+    .notes-hl-toggles .quick-hl-btn .qh-swatch-ul {
+      font-size: 0.68rem;
+      padding-bottom: 1px;
+      border-bottom-width: 2px;
+    }
+
+    .mobile-feed-editor .note-verse-analysis.note-line-spotlight {
+      box-shadow: 0 0 0 1.5px var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* Tooltip inteligente de Estudo (Seção I + Seção II) */
+    .verse-study-tooltip {
+      position: fixed;
+      z-index: 99998;
+      max-width: 360px;
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 10px 12px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+    }
+    .verse-study-tooltip.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .vst-row + .vst-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .vst-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .vst-swatch-bg {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+    .vst-swatch-ul {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .vst-label {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+    .vst-expl {
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Popover compacto de camadas de destaque */
+    .study-hl-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-icon.hl-active-indicator {
+      color: var(--accent);
+    }
+    .study-hl-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 265px;
+      background-color: var(--ui-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 12px;
+      z-index: 300;
+      font-family: var(--font-ui);
+    }
+    .study-hl-popover.open {
+      display: block;
+    }
+    .study-hl-pop-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .study-hl-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+    .study-hl-option:hover {
+      background-color: var(--bg-surface-elevated);
+    }
+    .study-hl-option input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .study-hl-option-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .study-hl-option-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .study-hl-option-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+    .hl-preview-chip {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--diag-bg-0) 50%, var(--diag-bg-1) 50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .hl-preview-ul {
+      display: inline-block;
+      padding: 0 3px 1px;
+      border-bottom: 2.5px solid var(--phras-ul-0);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Botões rápidos visíveis no cabeçalho para ativar/desativar Grifos e Sublinhados */
+    .quick-hl-toggles {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 4px;
+      padding-right: 8px;
+      border-right: 1px solid var(--border);
+    }
+    .quick-hl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .quick-hl-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .quick-hl-btn.active {
+      background-color: var(--ui-bg);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+    .quick-hl-btn:not(.active) {
+      opacity: 0.68;
+    }
+    .quick-hl-btn .qh-swatch-bg {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--diag-bg-0) 50%, var(--diag-bg-1) 50%);
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+    .quick-hl-btn:not(.active) .qh-swatch-bg {
+      background: transparent;
+      border: 1px dashed var(--text-muted);
+    }
+    .quick-hl-btn .qh-swatch-ul {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      padding-bottom: 2px;
+      border-bottom: 2.5px solid var(--phras-ul-0);
+      color: var(--text-primary);
+    }
+    .quick-hl-btn:not(.active) .qh-swatch-ul {
+      border-bottom-color: transparent;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+    @media (max-width: 1024px) {
+      .quick-hl-toggles {
+        display: none;
+      }
+    }
+
+    body.hide-diag-highlights.hide-phras-underlines .verse-paragraph.has-note.has-study-highlights {
+      background-color: var(--accent-soft);
+    }
+
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2283,6 +2820,18 @@
           <span class="version-badge" title="Versão oficial Almeida Corrigida Fiel 2011">ACF 2011</span>
         </div>
       </div>
+
+      <!-- ABAS PRINCIPAIS DO APLICATIVO -->
+      <nav class="app-mode-tabs" id="app-mode-tabs" role="tablist" aria-label="Módulos do aplicativo">
+        <button type="button" class="app-mode-tab active" id="tab-mode-bible" data-app-tab="bible" role="tab" aria-selected="true" title="Leitor e Diagramador Bíblico ACF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Bíblia</span>
+        </button>
+        <button type="button" class="app-mode-tab" id="tab-mode-harmonia" data-app-tab="harmonia" role="tab" aria-selected="false" title="Abrir A Harmonia dos Evangelhos (ACF)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <span>Harmonia<span class="tab-label-long"> dos Evangelhos</span></span>
+        </button>
+      </nav>
 
       <!-- NOVO CAMPO NO TOPO: ESCOLHA DE LIVRO > CAPÍTULO > VERSÍCULO NO MESMO CAMPO -->
       <div class="top-bible-selector" id="top-bible-selector">
@@ -2346,10 +2895,56 @@
       </div>
 
       <div class="header-actions">
+        <!-- Controles diretos de 1 clique: Grifos (Seção I) e Sublinhados (Seção II) -->
+        <div class="quick-hl-toggles" id="quick-hl-toggles" role="group" aria-label="Visualização de grifos e sublinhados">
+          <button type="button" class="quick-hl-btn active" id="quick-toggle-diag" aria-pressed="true" title="Ativar/desativar grifos de fundo (I. Diagramador Bíblico)">
+            <span class="qh-swatch-bg" aria-hidden="true"></span>
+            <span>Grifos</span>
+          </button>
+          <button type="button" class="quick-hl-btn active" id="quick-toggle-phras" aria-pressed="true" title="Ativar/desativar sublinhados (II. Análise de Fraseamento)">
+            <span class="qh-swatch-ul" aria-hidden="true">S</span>
+            <span>Sublinhados</span>
+          </button>
+        </div>
+
         <!-- Toggle Sync Scroll -->
-        <div class="sync-toggle-container" title="Sincronizar Rolagem" style="margin-right: 8px;">
+        <div class="sync-toggle-container" title="Sincronizar Rolagem" style="margin-right: 4px;">
           <input type="checkbox" id="sync-scroll-toggle" checked style="cursor: pointer; width: 16px; height: 16px;">
           <label for="sync-scroll-toggle" class="sync-toggle-label" style="cursor: pointer;">Sync</label>
+        </div>
+
+        <!-- Controle Inteligente de Destaques (Menu completo - também útil no mobile) -->
+        <div class="study-hl-menu-wrap" id="study-hl-menu-wrap">
+          <button type="button" class="btn-icon hl-active-indicator" id="btn-study-highlights" title="Opções de visualização: Grifos (I. Diagramador), Sublinhados (II. Fraseamento) e Dicas" aria-haspopup="true" aria-expanded="false" aria-label="Configurar grifos e sublinhados">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 11-6 6v3h9l3-3"/>
+              <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+            </svg>
+          </button>
+          <div class="study-hl-popover" id="study-hl-popover" role="dialog" aria-label="Camadas de destaque no texto bíblico">
+            <div class="study-hl-pop-title">Visualização no Texto Bíblico</div>
+            <label class="study-hl-option">
+              <input type="checkbox" id="toggle-diag-highlights" checked>
+              <span class="study-hl-option-text">
+                <span class="study-hl-option-title">Grifos (Fundo) <span class="hl-preview-chip">I</span></span>
+                <span class="study-hl-option-sub">Partes entre colchetes de I. Diagramador Bíblico</span>
+              </span>
+            </label>
+            <label class="study-hl-option">
+              <input type="checkbox" id="toggle-phras-underlines" checked>
+              <span class="study-hl-option-text">
+                <span class="study-hl-option-title">Sublinhados <span class="hl-preview-ul">II</span></span>
+                <span class="study-hl-option-sub">Partes entre colchetes de II. Fraseamento (Phrasing)</span>
+              </span>
+            </label>
+            <label class="study-hl-option">
+              <input type="checkbox" id="toggle-study-tooltips" checked>
+              <span class="study-hl-option-text">
+                <span class="study-hl-option-title">Dica ao passar o mouse</span>
+                <span class="study-hl-option-sub">Exibe rótulos e explicações da análise no verso</span>
+              </span>
+            </label>
+          </div>
         </div>
         
         <!-- Mantido oculto para compatibilidade com seletores JS existentes -->
@@ -2499,15 +3094,27 @@
           <div class="notes-editor-wrapper">
             <div id="notes-split-container" style="display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 0;">
                 <div id="notes-primary-panel" style="flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; position: relative;">
-                    <div id="header-janela-1" class="window-nav-bar" style="display: flex;">
+                    <div id="header-janela-1" class="window-nav-bar" style="display: flex; flex-wrap: wrap;">
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">Janela 1</span>
                             <span id="label-ref-janela-1" style="font-size: 0.75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: var(--radius-sm);">Salmos 23</span>
                         </div>
-                        <button type="button" class="btn-win-pick" id="btn-pick-janela-1" title="Escolher Livro, Capítulo e Versículo para a Janela 1">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                          Ir para...
-                        </button>
+                        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                          <div class="notes-hl-toggles" role="group" aria-label="Ativar ou desativar grifos e sublinhados">
+                            <button type="button" class="quick-hl-btn active" id="notes-toggle-diag" aria-pressed="true" title="Ativar/desativar grifos (I. Diagramador Bíblico)">
+                              <span class="qh-swatch-bg" aria-hidden="true"></span>
+                              <span>Grifos</span>
+                            </button>
+                            <button type="button" class="quick-hl-btn active" id="notes-toggle-phras" aria-pressed="true" title="Ativar/desativar sublinhados (II. Fraseamento)">
+                              <span class="qh-swatch-ul" aria-hidden="true">S</span>
+                              <span>Sublinhados</span>
+                            </button>
+                          </div>
+                          <button type="button" class="btn-win-pick" id="btn-pick-janela-1" title="Escolher Livro, Capítulo e Versículo para a Janela 1">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            Ir para...
+                          </button>
+                        </div>
                     </div>
                     <div id="note-editor" class="notes-editor" contenteditable="true" style="display:none;"></div>
                     <textarea id="note-textarea" class="notes-textarea" style="display:none;"></textarea>
@@ -2566,7 +3173,20 @@
         <span id="footer-notes-counter" style="cursor: pointer; font-weight: 600; color: var(--accent);" title="Clique para abrir a Central de Backup e Diagramações">0 versos diagramados</span>
       </div>
     </footer>
+
+    <!-- PAINEL DA ABA: A HARMONIA DOS EVANGELHOS (PRESERVADO 100% ÍNTEGRO) -->
+    <section class="harmonia-tab-panel" id="harmonia-tab-panel" aria-label="A Harmonia dos Evangelhos" hidden>
+      <iframe
+        id="harmonia-iframe"
+        class="harmonia-iframe"
+        title="A Harmonia dos Evangelhos - ACF"
+        data-src="/assets/aistudio/A_Harmonia_dos_Evangelhos_-_ACF_955a8f3e.html"
+      ></iframe>
+    </section>
   </div>
+
+  <!-- TOOLTIP INTELIGENTE DE ANÁLISE NO TEXTO BÍBLICO -->
+  <div id="verse-study-tooltip" class="verse-study-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <!-- ==========================================================================
        MODAIS E DIÁLOGOS FLUTUANTES
@@ -3447,9 +4067,13 @@
         });
 
         const editor = item.querySelector(".mobile-feed-editor");
+        if (typeof decorateNoteEditorColors === "function") {
+          decorateNoteEditorColors(editor);
+        }
 
         const persistEditorNote = (rawHtml) => {
-          const cleaned = (!rawHtml || rawHtml.trim() === "<br>" || !isNonEmptyNoteHtml(rawHtml)) ? "" : rawHtml.trim();
+          const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(rawHtml) : rawHtml;
+          const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
           const prev = userNotes[vKey] || "";
           if (cleaned !== prev) {
             if (cleaned) {
@@ -3466,10 +4090,14 @@
             }
             // Sincronizar o outro painel se o mesmo versículo estiver aberto nas duas janelas
             document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(book)}"][data-chapter="${chapter}"][data-verse="${vNum}"]`).forEach(otherEd => {
-              if (otherEd !== editor && otherEd.innerHTML !== cleaned) {
-                otherEd.innerHTML = cleaned;
-                const parentCard = otherEd.closest(".mobile-feed-item");
-                if (parentCard) parentCard.classList.toggle("has-saved-note", Boolean(cleaned));
+              if (otherEd !== editor) {
+                const otherClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(otherEd.innerHTML) : otherEd.innerHTML;
+                if (otherClean !== cleaned) {
+                  otherEd.innerHTML = cleaned;
+                  if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(otherEd);
+                  const parentCard = otherEd.closest(".mobile-feed-item");
+                  if (parentCard) parentCard.classList.toggle("has-saved-note", Boolean(cleaned));
+                }
               }
             });
             updateVerseNoteIndicators();
@@ -3480,6 +4108,9 @@
               const { db, doc, deleteDoc } = window.firebaseApp;
               deleteDoc(doc(db, "comments", vKey));
             }
+          }
+          if (typeof decorateNoteEditorColors === "function") {
+            decorateNoteEditorColors(editor);
           }
         };
 
@@ -3493,6 +4124,7 @@
           }
           const formatted = formatCommentToHtml(currentRaw);
           editor.innerHTML = formatted;
+          if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
           persistEditorNote(formatted);
           showToast(`Diagramação formatada em ${book} ${chapter}:${vNum}!`);
         });
@@ -3538,10 +4170,28 @@
           } else {
             document.execCommand("insertHTML", false, formattedHtml);
           }
+          if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
           persistEditorNote(editor.innerHTML);
         });
 
+        // Atualização ao vivo dos destaques no texto bíblico enquanto o usuário digita/edita
+        let liveHighlightTimer = null;
+        editor.addEventListener("input", () => {
+          clearTimeout(liveHighlightTimer);
+          liveHighlightTimer = setTimeout(() => {
+            if (typeof decorateNoteEditorColors === "function") {
+              decorateNoteEditorColors(editor);
+            }
+            const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
+            const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
+            if (targetVEl && typeof applyStudyHighlightsToVerseElement === "function") {
+              applyStudyHighlightsToVerseElement(targetVEl, editor.innerHTML, true);
+            }
+          }, 220);
+        });
+
         editor.addEventListener("blur", () => {
+          clearTimeout(liveHighlightTimer);
           persistEditorNote(editor.innerHTML);
         });
 
@@ -3944,6 +4594,482 @@
         return count;
       }
 
+      // ========================================================================
+      // MOTOR INTELIGENTE DE DESTAQUES NO TEXTO BÍBLICO
+      // Seção I (Diagramador Bíblico): fundos intercalados
+      // Seção II (Análise de Fraseamento / Phrasing): sublinhados intercalados
+      // Suporta sobreposição arbitrária de intervalos, ocorrências repetidas em ordem,
+      // reticências internas, tolerância a acentos/pontuação, tooltips e hover sincronizado.
+      // ========================================================================
+      const STUDY_COLOR_COUNT = 6;
+      const STUDY_HL_PREFS = {
+        showDiag: localStorage.getItem("acf_show_diag_hl") !== "false",
+        showPhras: localStorage.getItem("acf_show_phras_ul") !== "false",
+        showTips: localStorage.getItem("acf_show_study_tips") !== "false"
+      };
+
+      function stripTransientNoteClasses(html) {
+        if (!html) return "";
+        return String(html)
+          .replace(/\s+data-note-(?:sec|idx)="[^"]*"/g, "")
+          .replace(/\b(?:note-sec[12]-line|note-sec[12]-c\d+|note-line-spotlight)\b/g, "")
+          .replace(/class="\s+"/g, 'class=""')
+          .replace(/\s{2,}(?=")/g, "");
+      }
+
+      function detectStudySectionHeader(line) {
+        const t = (line || "").trim();
+        if (!t || t.length > 260) return null;
+        if (/diagramador\s+b[íi]blico|analista\s+de\s+vers[íi]culos/i.test(t)) return "I";
+        if (/an[áa]lise\s+de\s+fraseamento|r[óo]tulos\s+sem[âa]nticos|\bphrasing\b/i.test(t)) return "II";
+        if (/^(?:III|IV|V|VI|VII)\s*[.\-–—)]/i.test(t)) return "OTHER";
+        return null;
+      }
+
+      function extractBracketAnalysisFromLine(rawLine) {
+        const line = (rawLine || "").trim();
+        if (!line || !line.includes("[")) return null;
+
+        // Separa o trecho bíblico (antes da seta/delimitador) da explicação (depois da seta)
+        let leftPart = line;
+        let rightPart = "";
+        const arrowMatch = line.match(/^(.+?\])\s*(?:-->|—>|->|→|—|:)\s*(.*)$/);
+        if (arrowMatch) {
+          leftPart = arrowMatch[1];
+          rightPart = (arrowMatch[2] || "").trim();
+        } else {
+          // Caso o usuário ainda esteja digitando sem seta: aceita linha que começa com [ ... ]
+          const bareBracket = line.match(/^(?:[•\-\*]|\d+[.)])?\s*(\[[^\]]+\])\s*(.*)$/);
+          if (!bareBracket) return null;
+          leftPart = bareBracket[1];
+          rightPart = (bareBracket[2] || "").trim();
+        }
+
+        // Extrai o conteúdo entre colchetes (suporta colchetes duplos [[texto]] e marcadores internos)
+        let snippet = "";
+        const innerDouble = leftPart.match(/\[\s*\[\s*([^\]]+?)\s*\]/);
+        if (innerDouble) {
+          snippet = innerDouble[1];
+        } else {
+          const singleBracket = leftPart.match(/\[\s*([^\]]+?)\s*\]/);
+          if (singleBracket) snippet = singleBracket[1];
+        }
+
+        snippet = (snippet || "")
+          .replace(/^[•\-\*]\s*/, "")
+          .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!snippet || snippet.length < 1) return null;
+
+        // Extrai rótulo (em negrito/antes dos parênteses) e explicação (entre parênteses)
+        let label = "";
+        let explanation = "";
+        if (rightPart) {
+          const cleanedRight = rightPart.replace(/^\s*\]\s*/, "").trim();
+          const parenIdx = cleanedRight.indexOf("(");
+          if (parenIdx >= 0 && cleanedRight.endsWith(")")) {
+            label = cleanedRight.slice(0, parenIdx).replace(/[\s.:\-–—]+$/, "").trim();
+            explanation = cleanedRight.slice(parenIdx + 1, -1).trim();
+          } else {
+            const parenMatch = cleanedRight.match(/^(.*?)\s*\(([^()]+)\)\.?\s*$/);
+            if (parenMatch) {
+              label = parenMatch[1].replace(/[\s.:\-–—]+$/, "").trim();
+              explanation = parenMatch[2].trim();
+            } else {
+              label = cleanedRight.replace(/[\s.]+$/, "").trim();
+            }
+          }
+        }
+
+        return { snippet, label, explanation };
+      }
+
+      function noteHtmlToLogicalLines(noteHtml) {
+        if (!noteHtml) return [];
+        const temp = document.createElement("div");
+        const pre = String(noteHtml)
+          .replace(/<br\s*\/?>/gi, "\n")
+          .replace(/<\/(?:div|p|li|h[1-6]|tr)>/gi, "\n");
+        temp.innerHTML = pre;
+        const text = temp.textContent || "";
+        return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      }
+
+      function parseStudyNoteSegments(noteHtml) {
+        const result = { sectionI: [], sectionII: [] };
+        if (!noteHtml || !isNonEmptyNoteHtml(noteHtml)) return result;
+
+        const lines = noteHtmlToLogicalLines(noteHtml);
+        let currentSection = null;
+        let hasAnyExplicitHeader = false;
+        const preHeaderItems = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const header = detectStudySectionHeader(line);
+          if (header) {
+            currentSection = header;
+            if (header === "I" || header === "II") hasAnyExplicitHeader = true;
+            continue;
+          }
+
+          const parsed = extractBracketAnalysisFromLine(line);
+          if (!parsed) continue;
+
+          if (currentSection === "I") {
+            result.sectionI.push({ ...parsed, itemIndex: result.sectionI.length });
+          } else if (currentSection === "II") {
+            result.sectionII.push({ ...parsed, itemIndex: result.sectionII.length });
+          } else if (currentSection === null) {
+            preHeaderItems.push(parsed);
+          }
+        }
+
+        // Fallback inteligente: se o usuário colou apenas linhas [ trecho ] → rótulo sem cabeçalho I/II
+        if (!hasAnyExplicitHeader && preHeaderItems.length > 0) {
+          preHeaderItems.forEach((it, idx) => {
+            result.sectionI.push({ ...it, itemIndex: idx });
+          });
+        }
+
+        return result;
+      }
+
+      function isWordChar(ch) {
+        return !!ch && /[\p{L}\p{N}]/u.test(ch);
+      }
+
+      function buildNormalizedCharMap(text) {
+        let norm = "";
+        const origStart = [];
+        const origEnd = [];
+        let i = 0;
+        while (i < text.length) {
+          const ch = text[i];
+          if (/\s/.test(ch)) {
+            const wsStart = i;
+            while (i < text.length && /\s/.test(text[i])) i++;
+            if (norm.length > 0 && norm[norm.length - 1] !== " ") {
+              norm += " ";
+              origStart.push(wsStart);
+              origEnd.push(i);
+            }
+          } else {
+            let mapped = ch.toLowerCase();
+            if (mapped === "’" || mapped === "‘") mapped = "'";
+            else if (mapped === "“" || mapped === "”") mapped = '"';
+            else if (mapped === "–" || mapped === "—") mapped = "-";
+            norm += mapped;
+            origStart.push(i);
+            origEnd.push(i + 1);
+            i++;
+          }
+        }
+        return { norm, origStart, origEnd };
+      }
+
+      function tokenizeVerseWords(text) {
+        const tokens = [];
+        const re = /[\p{L}\p{N}]+/gu;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const normWord = m[0]
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+          tokens.push({
+            word: normWord,
+            start: m.index,
+            end: m.index + m[0].length
+          });
+        }
+        return tokens;
+      }
+
+      function hasRangeOverlap(claimed, start, end) {
+        for (let i = start; i < end; i++) {
+          if (claimed[i]) return true;
+        }
+        return false;
+      }
+
+      function findSingleSubPartRange(verseText, normMap, verseWords, subPart, cursor, claimed) {
+        const cleanSub = (subPart || "").trim();
+        if (!cleanSub) return null;
+
+        // 1) Passagem exata (case-insensitive, espaços normalizados) com respeito a fronteira de palavra
+        const subNorm = buildNormalizedCharMap(cleanSub).norm.trim();
+        if (subNorm) {
+          const candidates = [];
+          let searchFrom = 0;
+          while (searchFrom <= normMap.norm.length - subNorm.length) {
+            const foundIdx = normMap.norm.indexOf(subNorm, searchFrom);
+            if (foundIdx === -1) break;
+            const oStart = normMap.origStart[foundIdx];
+            const oEnd = normMap.origEnd[foundIdx + subNorm.length - 1];
+            const leftOk = !isWordChar(verseText[oStart]) || oStart === 0 || !isWordChar(verseText[oStart - 1]);
+            const rightOk = !isWordChar(verseText[oEnd - 1]) || oEnd >= verseText.length || !isWordChar(verseText[oEnd]);
+            if (leftOk && rightOk) {
+              candidates.push({ start: oStart, end: oEnd });
+            }
+            searchFrom = foundIdx + 1;
+          }
+
+          if (candidates.length > 0) {
+            const best =
+              candidates.find(c => c.start >= cursor && !hasRangeOverlap(claimed, c.start, c.end)) ||
+              candidates.find(c => c.start >= cursor) ||
+              candidates.find(c => !hasRangeOverlap(claimed, c.start, c.end)) ||
+              candidates[0];
+            return best;
+          }
+        }
+
+        // 2) Passagem inteligente por sequência de palavras (tolera acentos, pontuação e hífens)
+        const targetWords = tokenizeVerseWords(cleanSub).map(t => t.word);
+        if (targetWords.length === 0 || verseWords.length < targetWords.length) return null;
+
+        const trailingPunctMatch = cleanSub.match(/([,.;:?!]+)\s*$/);
+        const wantedTrailingPunct = trailingPunctMatch ? trailingPunctMatch[1] : "";
+
+        const wordCandidates = [];
+        for (let i = 0; i <= verseWords.length - targetWords.length; i++) {
+          let allMatch = true;
+          for (let j = 0; j < targetWords.length; j++) {
+            if (verseWords[i + j].word !== targetWords[j]) {
+              allMatch = false;
+              break;
+            }
+          }
+          if (allMatch) {
+            const oStart = verseWords[i].start;
+            let oEnd = verseWords[i + targetWords.length - 1].end;
+            // Inclui pontuação final correspondente caso estivesse dentro dos colchetes (ex: [ da vossa fé, ])
+            if (wantedTrailingPunct) {
+              let look = oEnd;
+              for (let p = 0; p < wantedTrailingPunct.length && look < verseText.length; p++) {
+                if (verseText[look] === wantedTrailingPunct[p]) look++;
+              }
+              oEnd = look;
+            }
+            wordCandidates.push({ start: oStart, end: oEnd });
+          }
+        }
+
+        if (wordCandidates.length > 0) {
+          return (
+            wordCandidates.find(c => c.start >= cursor && !hasRangeOverlap(claimed, c.start, c.end)) ||
+            wordCandidates.find(c => c.start >= cursor) ||
+            wordCandidates.find(c => !hasRangeOverlap(claimed, c.start, c.end)) ||
+            wordCandidates[0]
+          );
+        }
+
+        return null;
+      }
+
+      function findSnippetRangesInVerse(verseText, items) {
+        if (!verseText || !items || items.length === 0) return [];
+        const normMap = buildNormalizedCharMap(verseText);
+        const verseWords = tokenizeVerseWords(verseText);
+        const claimed = new Array(verseText.length).fill(false);
+        const ranges = [];
+        let cursor = 0;
+
+        items.forEach((item, idx) => {
+          // Suporta reticências no início, meio ou fim (ex: [ ...e a glória ] ou [ Em que ... vos alegrais ])
+          const rawSubParts = item.snippet
+            .replace(/^(?:\.{2,}|…)\s*/, "")
+            .replace(/\s*(?:\.{2,}|…)$/, "")
+            .split(/\s*(?:\.{2,}|…)\s*/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          const colorIdx = idx % STUDY_COLOR_COUNT;
+
+          rawSubParts.forEach((subPart) => {
+            const match = findSingleSubPartRange(verseText, normMap, verseWords, subPart, cursor, claimed);
+            if (match && match.end > match.start) {
+              if (match.start >= cursor) {
+                cursor = match.end;
+              }
+              for (let c = match.start; c < match.end; c++) claimed[c] = true;
+              ranges.push({
+                start: match.start,
+                end: match.end,
+                itemIndex: item.itemIndex,
+                colorIdx,
+                label: item.label || "",
+                explanation: item.explanation || "",
+                snippet: item.snippet
+              });
+            }
+          });
+        });
+
+        return ranges;
+      }
+
+      function renderDiagLayerSlice(verseText, sliceStart, sliceEnd, diagRanges) {
+        if (sliceEnd <= sliceStart) return "";
+        const bpSet = new Set([sliceStart, sliceEnd]);
+        diagRanges.forEach(r => {
+          if (r.end > sliceStart && r.start < sliceEnd) {
+            bpSet.add(Math.max(sliceStart, r.start));
+            bpSet.add(Math.min(sliceEnd, r.end));
+          }
+        });
+        const bps = Array.from(bpSet).sort((a, b) => a - b);
+
+        let out = "";
+        for (let i = 0; i < bps.length - 1; i++) {
+          const a = bps[i];
+          const b = bps[i + 1];
+          if (b <= a) continue;
+          const chunk = verseText.slice(a, b);
+          const diag = diagRanges.find(r => r.start <= a && r.end >= b) || null;
+          if (!diag) {
+            out += escapeHtml(chunk);
+            continue;
+          }
+          const classes = ["verse-diag", "diag-hl", `diag-hl-c${diag.colorIdx}`];
+          if (a === diag.start) classes.push("diag-start");
+          if (b === diag.end) classes.push("diag-end");
+          let attrs = ` data-diag-idx="${diag.itemIndex}" data-diag-color="${diag.colorIdx}"`;
+          if (diag.label) attrs += ` data-diag-label="${escapeHtml(diag.label)}"`;
+          if (diag.explanation) attrs += ` data-diag-expl="${escapeHtml(diag.explanation)}"`;
+          out += `<span class="${classes.join(" ")}"${attrs}>${escapeHtml(chunk)}</span>`;
+        }
+        return out;
+      }
+
+      function buildAnnotatedVerseHtml(verseText, noteHtml) {
+        if (!verseText) return { html: "", hasHighlights: false };
+        if (!noteHtml || !isNonEmptyNoteHtml(noteHtml)) {
+          return { html: escapeHtml(verseText), hasHighlights: false };
+        }
+
+        const parsed = parseStudyNoteSegments(noteHtml);
+        const diagRanges = findSnippetRangesInVerse(verseText, parsed.sectionI);
+        const rawPhrasRanges = findSnippetRangesInVerse(verseText, parsed.sectionII);
+
+        if (diagRanges.length === 0 && rawPhrasRanges.length === 0) {
+          return { html: escapeHtml(verseText), hasHighlights: false };
+        }
+
+        // Ordena e garante intervalos não-sobrepostos na Seção II para cada sublinhado ser 1 único span contínuo
+        const phrasRanges = rawPhrasRanges
+          .slice()
+          .sort((a, b) => a.start - b.start || a.end - b.end);
+
+        let html = "";
+        let pos = 0;
+
+        for (let i = 0; i < phrasRanges.length; i++) {
+          const pr = phrasRanges[i];
+          const pStart = Math.max(pos, pr.start);
+          const pEnd = pr.end;
+          if (pEnd <= pStart) continue;
+
+          // Trecho antes deste sublinhado da Seção II (pode conter fundos da Seção I)
+          if (pStart > pos) {
+            html += renderDiagLayerSlice(verseText, pos, pStart, diagRanges);
+          }
+
+          // Um ÚNICO span contínuo da Seção II englobando todos os trechos da Seção I e espaços internos sem quebras!
+          const innerHtml = renderDiagLayerSlice(verseText, pStart, pEnd, diagRanges);
+          let attrs = ` data-phras-idx="${pr.itemIndex}" data-phras-color="${pr.colorIdx}"`;
+          if (pr.label) attrs += ` data-phras-label="${escapeHtml(pr.label)}"`;
+          if (pr.explanation) attrs += ` data-phras-expl="${escapeHtml(pr.explanation)}"`;
+          html += `<span class="verse-phras phras-ul phras-ul-c${pr.colorIdx}"${attrs}>${innerHtml}</span>`;
+
+          pos = pEnd;
+        }
+
+        // Restante do versículo após o último sublinhado da Seção II
+        if (pos < verseText.length) {
+          html += renderDiagLayerSlice(verseText, pos, verseText.length, diagRanges);
+        }
+
+        return { html, hasHighlights: true };
+      }
+
+      function applyStudyHighlightsToVerseElement(pEl, noteHtml, force = false) {
+        if (!pEl) return;
+        const textSpan = pEl.querySelector(".verse-text");
+        if (!textSpan) return;
+
+        const rawText = pEl.dataset.rawText || textSpan.textContent || "";
+        if (!pEl.dataset.rawText) pEl.dataset.rawText = rawText;
+
+        const sig = noteHtml ? `${noteHtml.length}:${noteHtml}` : "";
+        if (!force && pEl.dataset.studyNoteSig === sig) return;
+        pEl.dataset.studyNoteSig = sig;
+
+        const built = buildAnnotatedVerseHtml(rawText, noteHtml);
+        textSpan.innerHTML = built.html;
+        pEl.classList.toggle("has-study-highlights", built.hasHighlights);
+      }
+
+      function decorateNoteEditorColors(editorEl) {
+        if (!editorEl) return;
+        const children = Array.from(editorEl.children);
+        if (children.length === 0) return;
+
+        let currentSection = null;
+        let hasExplicit = false;
+        let idxI = 0;
+        let idxII = 0;
+        const preHeaderEls = [];
+
+        children.forEach((child) => {
+          // Limpa classes transitórias anteriores sem tocar no innerHTML (preserva o cursor!)
+          child.classList.remove(
+            "note-sec1-line", "note-sec2-line", "note-line-spotlight",
+            "note-sec1-c0", "note-sec1-c1", "note-sec1-c2", "note-sec1-c3", "note-sec1-c4", "note-sec1-c5",
+            "note-sec2-c0", "note-sec2-c1", "note-sec2-c2", "note-sec2-c3", "note-sec2-c4", "note-sec2-c5"
+          );
+          delete child.dataset.noteSec;
+          delete child.dataset.noteIdx;
+
+          const txt = (child.textContent || "").trim();
+          if (!txt) return;
+
+          const header = detectStudySectionHeader(txt);
+          if (header) {
+            currentSection = header;
+            if (header === "I" || header === "II") hasExplicit = true;
+            return;
+          }
+
+          if (!extractBracketAnalysisFromLine(txt)) return;
+
+          if (currentSection === "I") {
+            child.classList.add("note-sec1-line", `note-sec1-c${idxI % STUDY_COLOR_COUNT}`);
+            child.dataset.noteSec = "I";
+            child.dataset.noteIdx = String(idxI);
+            idxI++;
+          } else if (currentSection === "II") {
+            child.classList.add("note-sec2-line", `note-sec2-c${idxII % STUDY_COLOR_COUNT}`);
+            child.dataset.noteSec = "II";
+            child.dataset.noteIdx = String(idxII);
+            idxII++;
+          } else if (currentSection === null) {
+            preHeaderEls.push(child);
+          }
+        });
+
+        if (!hasExplicit && preHeaderEls.length > 0) {
+          preHeaderEls.forEach((child, idx) => {
+            child.classList.add("note-sec1-line", `note-sec1-c${idx % STUDY_COLOR_COUNT}`);
+            child.dataset.noteSec = "I";
+            child.dataset.noteIdx = String(idx);
+          });
+        }
+      }
+
       function updateVerseNoteIndicators() {
         document.querySelectorAll('.verse-paragraph').forEach(p => {
           const b = p.dataset.book;
@@ -3951,11 +5077,13 @@
           const v = p.dataset.verse;
           if (b && c && v) {
             const key = `${b}_${c}_${v}`;
-            if (userNotes && isNonEmptyNoteHtml(userNotes[key])) {
+            const hasValid = Boolean(userNotes && isNonEmptyNoteHtml(userNotes[key]));
+            if (hasValid) {
               p.classList.add("has-note");
             } else {
               p.classList.remove("has-note");
             }
+            applyStudyHighlightsToVerseElement(p, hasValid ? userNotes[key] : "");
           }
         });
 
@@ -5680,7 +6808,9 @@
           p.dataset.chapter = chapterNum;
 
           const key = `${bookName}_${chapterNum}_${verseNum}`;
-          if (userNotes && userNotes[key]) {
+          const verseNoteHtml = (userNotes && isNonEmptyNoteHtml(userNotes[key])) ? userNotes[key] : "";
+          p.dataset.rawText = verseText;
+          if (verseNoteHtml) {
             p.classList.add("has-note");
           }
           if (state.activeBookmark &&
@@ -5690,9 +6820,15 @@
             p.classList.add("marked");
           }
 
+          const annotated = buildAnnotatedVerseHtml(verseText, verseNoteHtml);
+          if (annotated.hasHighlights) {
+            p.classList.add("has-study-highlights");
+          }
+          p.dataset.studyNoteSig = verseNoteHtml ? `${verseNoteHtml.length}:${verseNoteHtml}` : "";
+
           p.innerHTML = `
             <span class="verse-num">${verseNum}</span>
-            <span class="verse-text">${escapeHtml(verseText)}</span>
+            <span class="verse-text">${annotated.html}</span>
             <div class="verse-actions-floating">
               <button class="verse-action-btn copy-btn" title="Copiar versículo com referência">Copiar</button>
               <button class="verse-action-btn mark-btn" title="Marcar este versículo">Marcar</button>
@@ -7279,6 +8415,313 @@
         }, { passive: true });
       }
 
+      // ========================================================================
+      // CONTROLE DE ABAS DO APLICATIVO (BÍBLIA ACF | A HARMONIA DOS EVANGELHOS)
+      // ========================================================================
+      function initAppModeTabs() {
+        const tabsWrap = document.getElementById("app-mode-tabs");
+        const harmoniaPanel = document.getElementById("harmonia-tab-panel");
+        const harmoniaIframe = document.getElementById("harmonia-iframe");
+        if (!tabsWrap || !harmoniaPanel) return;
+
+        const switchAppTab = (tabName) => {
+          const isHarmonia = tabName === "harmonia";
+          document.body.classList.toggle("mode-harmonia", isHarmonia);
+
+          tabsWrap.querySelectorAll(".app-mode-tab").forEach((btn) => {
+            const active = btn.dataset.appTab === tabName;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          if (isHarmonia) {
+            harmoniaPanel.hidden = false;
+            harmoniaPanel.classList.add("active");
+            if (harmoniaIframe && !harmoniaIframe.getAttribute("src")) {
+              const targetSrc = harmoniaIframe.getAttribute("data-src");
+              if (targetSrc) harmoniaIframe.setAttribute("src", targetSrc);
+            }
+          } else {
+            harmoniaPanel.classList.remove("active");
+            harmoniaPanel.hidden = true;
+          }
+        };
+
+        tabsWrap.addEventListener("click", (e) => {
+          const btn = e.target.closest(".app-mode-tab");
+          if (!btn) return;
+          switchAppTab(btn.dataset.appTab || "bible");
+        });
+
+        // Clicar na marca volta para a aba Bíblia caso esteja na Harmonia
+        const brandHome = document.getElementById("brand-home");
+        if (brandHome) {
+          brandHome.addEventListener("click", () => {
+            if (document.body.classList.contains("mode-harmonia")) {
+              switchAppTab("bible");
+            }
+          });
+        }
+      }
+
+      // ========================================================================
+      // CONTROLES DE CAMADAS + TOOLTIP INTELIGENTE + REALCE SINCRONIZADO
+      // ========================================================================
+      function initStudyHighlightControlsAndInteractions() {
+        const btnToggleMenu = document.getElementById("btn-study-highlights");
+        const popover = document.getElementById("study-hl-popover");
+        const chkDiag = document.getElementById("toggle-diag-highlights");
+        const chkPhras = document.getElementById("toggle-phras-underlines");
+        const chkTips = document.getElementById("toggle-study-tooltips");
+        const quickBtnDiag = document.getElementById("quick-toggle-diag");
+        const quickBtnPhras = document.getElementById("quick-toggle-phras");
+        const notesBtnDiag = document.getElementById("notes-toggle-diag");
+        const notesBtnPhras = document.getElementById("notes-toggle-phras");
+
+        const syncHighlightClasses = () => {
+          document.body.classList.toggle("hide-diag-highlights", !STUDY_HL_PREFS.showDiag);
+          document.body.classList.toggle("hide-phras-underlines", !STUDY_HL_PREFS.showPhras);
+          if (btnToggleMenu) {
+            btnToggleMenu.classList.toggle("hl-active-indicator", STUDY_HL_PREFS.showDiag || STUDY_HL_PREFS.showPhras);
+          }
+          if (chkDiag) chkDiag.checked = STUDY_HL_PREFS.showDiag;
+          if (chkPhras) chkPhras.checked = STUDY_HL_PREFS.showPhras;
+          [quickBtnDiag, notesBtnDiag].forEach(btn => {
+            if (!btn) return;
+            btn.classList.toggle("active", STUDY_HL_PREFS.showDiag);
+            btn.setAttribute("aria-pressed", STUDY_HL_PREFS.showDiag ? "true" : "false");
+          });
+          [quickBtnPhras, notesBtnPhras].forEach(btn => {
+            if (!btn) return;
+            btn.classList.toggle("active", STUDY_HL_PREFS.showPhras);
+            btn.setAttribute("aria-pressed", STUDY_HL_PREFS.showPhras ? "true" : "false");
+          });
+        };
+
+        const setDiagVisible = (visible) => {
+          STUDY_HL_PREFS.showDiag = Boolean(visible);
+          localStorage.setItem("acf_show_diag_hl", String(STUDY_HL_PREFS.showDiag));
+          syncHighlightClasses();
+          if (!STUDY_HL_PREFS.showDiag && !STUDY_HL_PREFS.showPhras) hideStudyTooltip();
+        };
+
+        const setPhrasVisible = (visible) => {
+          STUDY_HL_PREFS.showPhras = Boolean(visible);
+          localStorage.setItem("acf_show_phras_ul", String(STUDY_HL_PREFS.showPhras));
+          syncHighlightClasses();
+          if (!STUDY_HL_PREFS.showDiag && !STUDY_HL_PREFS.showPhras) hideStudyTooltip();
+        };
+
+        if (chkDiag) {
+          chkDiag.addEventListener("change", () => setDiagVisible(chkDiag.checked));
+        }
+        if (chkPhras) {
+          chkPhras.addEventListener("change", () => setPhrasVisible(chkPhras.checked));
+        }
+        [quickBtnDiag, notesBtnDiag].forEach(btn => {
+          if (btn) btn.addEventListener("click", () => setDiagVisible(!STUDY_HL_PREFS.showDiag));
+        });
+        [quickBtnPhras, notesBtnPhras].forEach(btn => {
+          if (btn) btn.addEventListener("click", () => setPhrasVisible(!STUDY_HL_PREFS.showPhras));
+        });
+        if (chkTips) {
+          chkTips.checked = STUDY_HL_PREFS.showTips;
+          chkTips.addEventListener("change", () => {
+            STUDY_HL_PREFS.showTips = chkTips.checked;
+            localStorage.setItem("acf_show_study_tips", String(STUDY_HL_PREFS.showTips));
+            if (!STUDY_HL_PREFS.showTips) hideStudyTooltip();
+          });
+        }
+        syncHighlightClasses();
+
+        if (btnToggleMenu && popover) {
+          btnToggleMenu.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const opening = !popover.classList.contains("open");
+            popover.classList.toggle("open", opening);
+            btnToggleMenu.setAttribute("aria-expanded", opening ? "true" : "false");
+          });
+          popover.addEventListener("click", (e) => e.stopPropagation());
+          document.addEventListener("click", () => {
+            if (popover.classList.contains("open")) {
+              popover.classList.remove("open");
+              btnToggleMenu.setAttribute("aria-expanded", "false");
+            }
+          });
+        }
+
+        // Tooltip flutuante e destaque cruzado (Texto Bíblico <-> Painel de Estudo)
+        const tooltip = document.getElementById("verse-study-tooltip");
+        let activeHoverKey = "";
+
+        function hideStudyTooltip() {
+          if (tooltip) {
+            tooltip.classList.remove("visible");
+            tooltip.setAttribute("aria-hidden", "true");
+          }
+          document.querySelectorAll(".verse-diag.seg-active, .verse-phras.seg-active").forEach(el => el.classList.remove("seg-active"));
+          document.querySelectorAll(".note-verse-analysis.note-line-spotlight").forEach(el => el.classList.remove("note-line-spotlight"));
+          activeHoverKey = "";
+        }
+
+        function positionStudyTooltip(clientX, clientY) {
+          if (!tooltip || !tooltip.classList.contains("visible")) return;
+          const margin = 12;
+          const rect = tooltip.getBoundingClientRect();
+          let left = clientX + 14;
+          let top = clientY + 18;
+          if (left + rect.width + margin > window.innerWidth) {
+            left = Math.max(margin, window.innerWidth - rect.width - margin);
+          }
+          if (top + rect.height + margin > window.innerHeight) {
+            top = Math.max(margin, clientY - rect.height - 14);
+          }
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        }
+
+        const readerEl = document.getElementById("bible-reader");
+        if (readerEl) {
+          readerEl.addEventListener("mouseover", (e) => {
+            const diagEl = e.target.closest(".verse-diag");
+            const phrasEl = e.target.closest(".verse-phras");
+            if (!diagEl && !phrasEl) {
+              if (activeHoverKey) hideStudyTooltip();
+              return;
+            }
+
+            const verseEl = (diagEl || phrasEl).closest(".verse-paragraph");
+            const diagIdx = diagEl ? diagEl.dataset.diagIdx : undefined;
+            const phrasIdx = phrasEl ? phrasEl.dataset.phrasIdx : undefined;
+            const showDiag = STUDY_HL_PREFS.showDiag && diagIdx !== undefined;
+            const showPhras = STUDY_HL_PREFS.showPhras && phrasIdx !== undefined;
+
+            if (!showDiag && !showPhras) {
+              if (activeHoverKey) hideStudyTooltip();
+              return;
+            }
+
+            const hoverKey = `${verseEl ? verseEl.id : ""}|${showDiag ? diagIdx : ""}|${showPhras ? phrasIdx : ""}`;
+            if (hoverKey === activeHoverKey) return;
+            hideStudyTooltip();
+            activeHoverKey = hoverKey;
+
+            // Realça todos os pedaços contínuos do mesmo segmento no versículo
+            if (verseEl) {
+              if (showDiag) {
+                verseEl.querySelectorAll(`.verse-diag[data-diag-idx="${diagIdx}"]`).forEach(s => s.classList.add("seg-active"));
+              }
+              if (showPhras) {
+                verseEl.querySelectorAll(`.verse-phras[data-phras-idx="${phrasIdx}"]`).forEach(s => s.classList.add("seg-active"));
+              }
+
+              // Realça a(s) linha(s) correspondente(s) no painel direito, se aberto
+              const b = verseEl.dataset.book;
+              const c = verseEl.dataset.chapter;
+              const v = verseEl.dataset.verse;
+              if (b && c && v) {
+                const editors = document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(b)}"][data-chapter="${c}"][data-verse="${v}"]`);
+                editors.forEach(ed => {
+                  if (showDiag) {
+                    const lineI = ed.querySelector(`[data-note-sec="I"][data-note-idx="${diagIdx}"]`);
+                    if (lineI) lineI.classList.add("note-line-spotlight");
+                  }
+                  if (showPhras) {
+                    const lineII = ed.querySelector(`[data-note-sec="II"][data-note-idx="${phrasIdx}"]`);
+                    if (lineII) lineII.classList.add("note-line-spotlight");
+                  }
+                });
+              }
+            }
+
+            if (!STUDY_HL_PREFS.showTips || !tooltip) return;
+
+            let html = "";
+            if (showDiag && diagEl && (diagEl.dataset.diagLabel || diagEl.dataset.diagExpl)) {
+              const cIdx = diagEl.dataset.diagColor || "0";
+              html += `
+                <div class="vst-row">
+                  <div class="vst-kicker">
+                    <span class="vst-swatch-bg" style="background: var(--diag-bg-${cIdx});"></span>
+                    <span>I. Diagramador Bíblico</span>
+                  </div>
+                  ${diagEl.dataset.diagLabel ? `<div class="vst-label">${escapeHtml(diagEl.dataset.diagLabel)}</div>` : ""}
+                  ${diagEl.dataset.diagExpl ? `<div class="vst-expl">${escapeHtml(diagEl.dataset.diagExpl)}</div>` : ""}
+                </div>
+              `;
+            }
+            if (showPhras && phrasEl && (phrasEl.dataset.phrasLabel || phrasEl.dataset.phrasExpl)) {
+              const cIdx = phrasEl.dataset.phrasColor || "0";
+              html += `
+                <div class="vst-row">
+                  <div class="vst-kicker">
+                    <span class="vst-swatch-ul" style="background: var(--phras-ul-${cIdx});"></span>
+                    <span>II. Fraseamento (Phrasing)</span>
+                  </div>
+                  ${phrasEl.dataset.phrasLabel ? `<div class="vst-label">${escapeHtml(phrasEl.dataset.phrasLabel)}</div>` : ""}
+                  ${phrasEl.dataset.phrasExpl ? `<div class="vst-expl">${escapeHtml(phrasEl.dataset.phrasExpl)}</div>` : ""}
+                </div>
+              `;
+            }
+
+            if (html) {
+              tooltip.innerHTML = html;
+              tooltip.classList.add("visible");
+              tooltip.setAttribute("aria-hidden", "false");
+              positionStudyTooltip(e.clientX, e.clientY);
+            }
+          });
+
+          readerEl.addEventListener("mousemove", (e) => {
+            if (activeHoverKey && tooltip && tooltip.classList.contains("visible")) {
+              positionStudyTooltip(e.clientX, e.clientY);
+            }
+          });
+
+          readerEl.addEventListener("mouseleave", hideStudyTooltip);
+          readerEl.addEventListener("scroll", hideStudyTooltip, { passive: true });
+        }
+
+        // Hover no painel direito destaca instantaneamente o trecho exato no texto bíblico à esquerda
+        const notesSidebarEl = document.getElementById("notes-sidebar");
+        if (notesSidebarEl) {
+          let activeRightLine = null;
+          const clearRightSpotlight = () => {
+            document.querySelectorAll(".verse-diag.seg-spotlight, .verse-phras.seg-spotlight").forEach(s => s.classList.remove("seg-spotlight"));
+            activeRightLine = null;
+          };
+
+          notesSidebarEl.addEventListener("mouseover", (e) => {
+            const lineEl = e.target.closest("[data-note-sec][data-note-idx]");
+            if (!lineEl) {
+              if (activeRightLine) clearRightSpotlight();
+              return;
+            }
+            if (lineEl === activeRightLine) return;
+            clearRightSpotlight();
+            activeRightLine = lineEl;
+
+            const editorEl = lineEl.closest(".mobile-feed-editor");
+            if (!editorEl) return;
+            const b = editorEl.dataset.book;
+            const c = editorEl.dataset.chapter;
+            const v = editorEl.dataset.verse;
+            if (!b || !c || !v) return;
+
+            const formattedBook = b.toLowerCase().replace(/\s+/g, "-");
+            const verseEl = document.getElementById(`verse-${formattedBook}-${c}-${v}`);
+            if (!verseEl) return;
+
+            const sec = lineEl.dataset.noteSec;
+            const idx = lineEl.dataset.noteIdx;
+            const sel = sec === "I" ? `.verse-diag[data-diag-idx="${idx}"]` : `.verse-phras[data-phras-idx="${idx}"]`;
+            verseEl.querySelectorAll(sel).forEach(s => s.classList.add("seg-spotlight"));
+          });
+
+          notesSidebarEl.addEventListener("mouseleave", clearRightSpotlight);
+        }
+      }
+
       function init() {
         applyTheme(state.theme);
         applyFontSize(state.fontSize);
@@ -7286,6 +8729,8 @@
         applyFontFamily(state.fontFamily);
         renderSidebarBooks();
         initEventListeners();
+        initAppModeTabs();
+        initStudyHighlightControlsAndInteractions();
         initGlobalTooltips();
         initBidirectionalScroll();
         updateVerseNoteIndicators();
