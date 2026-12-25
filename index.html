@@ -4651,43 +4651,27 @@
           decorateNoteEditorColors(editor);
         }
 
-        const persistEditorNote = (rawHtml) => {
+        const persistEditorNote = (rawHtml, opts = {}) => {
+          const immediateCloud = opts.immediateCloud !== false;
           const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(rawHtml) : rawHtml;
           const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
           const prev = userNotes[vKey] || "";
-          if (cleaned !== prev) {
-            if (cleaned) {
-              saveLocalNote(vKey, cleaned);
-              userNotes[vKey] = cleaned;
-              item.classList.add("has-saved-note");
-            } else {
-              removeLocalNote(vKey);
-              delete userNotes[vKey];
-              item.classList.remove("has-saved-note");
-              if (onlyNotesFilterActive) {
-                item.style.display = "none";
-              }
-            }
-            // Sincronizar o outro painel se o mesmo versículo estiver aberto nas duas janelas
-            document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(book)}"][data-chapter="${chapter}"][data-verse="${vNum}"]`).forEach(otherEd => {
-              if (otherEd !== editor) {
-                const otherClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(otherEd.innerHTML) : otherEd.innerHTML;
-                if (otherClean !== cleaned) {
-                  otherEd.innerHTML = cleaned;
-                  if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(otherEd);
-                  const parentCard = otherEd.closest(".mobile-feed-item");
-                  if (parentCard) parentCard.classList.toggle("has-saved-note", Boolean(cleaned));
-                }
-              }
+          const pendingOp = typeof pendingCloudOps !== "undefined" ? pendingCloudOps[vKey] : null;
+          const needsPendingChange = cleaned
+            ? (!pendingOp || pendingOp.op !== "set" || pendingOp.text !== cleaned)
+            : (!pendingOp || pendingOp.op !== "delete");
+          if (cleaned !== prev || (immediateCloud && needsPendingChange && prev === "" && cleaned === "")) {
+            queueVerseNoteMutation(vKey, cleaned, {
+              immediateCloud,
+              silent: !!opts.silent,
+              sourceEditor: editor,
+              book,
+              chapter,
+              verse: vNum,
+              feedbackMsg: opts.feedbackMsg || ""
             });
-            updateVerseNoteIndicators();
-            if (isAdmin && window.firebaseApp && cleaned) {
-              const { db, doc, setDoc } = window.firebaseApp;
-              setDoc(doc(db, "comments", vKey), { text: cleaned, updatedAt: Date.now() });
-            } else if (isAdmin && window.firebaseApp && !cleaned) {
-              const { db, doc, deleteDoc } = window.firebaseApp;
-              deleteDoc(doc(db, "comments", vKey));
-            }
+          } else if (immediateCloud && pendingOp) {
+            triggerCloudSyncForKey(vKey, { showToastOnError: !opts.silent });
           }
           if (typeof decorateNoteEditorColors === "function") {
             decorateNoteEditorColors(editor);
@@ -4705,8 +4689,8 @@
           const formatted = formatCommentToHtml(currentRaw);
           editor.innerHTML = formatted;
           if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
-          persistEditorNote(formatted);
-          showToast(`Diagramação formatada em ${book} ${chapter}:${vNum}!`);
+          persistEditorNote(formatted, { immediateCloud: true });
+          showToast(`Diagramação formatada e salva em ${book} ${chapter}:${vNum}!`);
         });
 
         // Botão Copiar
@@ -4726,22 +4710,42 @@
         // Botão Limpar
         item.querySelector(".btn-card-clear").addEventListener("click", (e) => {
           e.stopPropagation();
-          if (!isNonEmptyNoteHtml(editor.innerHTML)) return;
+          if (!isNonEmptyNoteHtml(editor.innerHTML) && !isNonEmptyNoteHtml(userNotes[vKey])) return;
           editor.innerHTML = "";
-          persistEditorNote("");
+          persistEditorNote("", { immediateCloud: true });
           showToast(`Anotação de ${book} ${chapter}:${vNum} removida.`);
         });
 
         editor.addEventListener("paste", (e) => {
           const clipboardData = e.clipboardData || window.clipboardData;
           if (!clipboardData) return;
-          const pastedText = clipboardData.getData("text/plain");
-          if (!pastedText) return;
+          let pastedText = clipboardData.getData("text/plain");
+          if (!pastedText) {
+            const pastedHtml = clipboardData.getData("text/html");
+            if (pastedHtml) {
+              const tmp = document.createElement("div");
+              tmp.innerHTML = pastedHtml;
+              pastedText = (tmp.innerText || tmp.textContent || "").trim();
+            }
+          }
+          if (!pastedText) {
+            // Caso o navegador insira conteúdo por conta própria, garante salvamento imediato após o paste
+            setTimeout(() => {
+              if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
+              persistEditorNote(editor.innerHTML, { immediateCloud: true });
+            }, 0);
+            return;
+          }
           e.preventDefault();
 
-          const currentText = (editor.innerText || editor.textContent || "").trim();
+          const currentText = (editor.innerText || editor.textContent || "").replace(/\s+/g, " ").trim();
           const sel = window.getSelection();
-          const isAllSelected = sel && sel.toString().trim().length > 0 && sel.toString().trim() === currentText;
+          const selText = sel ? sel.toString().replace(/\s+/g, " ").trim() : "";
+          const isAllSelected = Boolean(
+            selText.length > 0 &&
+            currentText.length > 0 &&
+            (selText === currentText || selText.length >= currentText.length * 0.92)
+          );
 
           const formattedHtml = typeof formatCommentToHtml === 'function' ? formatCommentToHtml(pastedText) : pastedText.replace(/\n/g, "<br>");
 
@@ -4751,13 +4755,21 @@
             document.execCommand("insertHTML", false, formattedHtml);
           }
           if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
-          persistEditorNote(editor.innerHTML);
+          persistEditorNote(editor.innerHTML, { immediateCloud: true, feedbackMsg: `Diagramação de ${book} ${chapter}:${vNum} salva!` });
         });
 
-        // Atualização ao vivo dos destaques no texto bíblico enquanto o usuário digita/edita
+        // Salvamento instantâneo local + sincronização em nuvem ao digitar/apagar/colar
         let liveHighlightTimer = null;
         editor.addEventListener("input", () => {
           clearTimeout(liveHighlightTimer);
+          const strippedNow = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
+          const isNowEmpty = !isNonEmptyNoteHtml(strippedNow);
+          // Se o usuário apagou tudo (ex.: Ctrl+A + Delete), persiste imediatamente
+          if (isNowEmpty) {
+            persistEditorNote("", { immediateCloud: true, silent: true });
+          } else {
+            persistEditorNote(editor.innerHTML, { immediateCloud: false, silent: true });
+          }
           liveHighlightTimer = setTimeout(() => {
             if (typeof decorateNoteEditorColors === "function") {
               decorateNoteEditorColors(editor);
@@ -4767,12 +4779,12 @@
             if (targetVEl && typeof applyStudyHighlightsToVerseElement === "function") {
               applyStudyHighlightsToVerseElement(targetVEl, editor.innerHTML, true);
             }
-          }, 220);
+          }, 180);
         });
 
         editor.addEventListener("blur", () => {
           clearTimeout(liveHighlightTimer);
-          persistEditorNote(editor.innerHTML);
+          persistEditorNote(editor.innerHTML, { immediateCloud: true, silent: true });
         });
 
         editor.addEventListener("focus", () => {
@@ -5102,9 +5114,39 @@
 
       let currentNoteContext = null;
 
-      // Cache em memória das anotações locais (evita JSON.parse/stringify repetitivo que travava a página)
+      // Cache em memória das anotações locais + fila persistente de sincronização em nuvem
+      const PENDING_CLOUD_OPS_KEY = "acf_pending_cloud_ops";
+      const CLOUD_SYNCED_FLAG_KEY = "acf_cloud_synced_v2";
       let localNotesCache = null;
       let localNotesFlushTimer = null;
+      let firebaseAuthReady = false;
+      let hasReceivedCloudSnapshot = false;
+      let latestCloudNotes = {};
+      const cloudWriteChains = new Map();
+      const cloudDebounceTimers = new Map();
+      let lastAuthReminderAt = 0;
+
+      function loadPendingCloudOps() {
+        try {
+          const raw = localStorage.getItem(PENDING_CLOUD_OPS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === "object") ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      let pendingCloudOps = loadPendingCloudOps();
+
+      function savePendingCloudOpsNow() {
+        try {
+          localStorage.setItem(PENDING_CLOUD_OPS_KEY, JSON.stringify(pendingCloudOps));
+        } catch (e) {
+          console.warn("Não foi possível salvar fila de sincronização no localStorage:", e.message);
+        }
+        try {
+          setCachedChapter("__pending_cloud_ops__", pendingCloudOps);
+        } catch (_) {}
+      }
 
       function getLocalNotes() {
         if (localNotesCache !== null) return localNotesCache;
@@ -5120,11 +5162,15 @@
 
       function flushLocalNotes() {
         if (!localNotesCache) return;
+        if (localNotesFlushTimer) {
+          clearTimeout(localNotesFlushTimer);
+          localNotesFlushTimer = null;
+        }
         // Persiste assincronamente no IndexedDB (sem limite de 5MB e sem bloquear a interface)
         try {
           setCachedChapter("__user_notes_backup__", localNotesCache);
         } catch (_) {}
-        // Tenta salvar no localStorage uma única vez (protegido contra QuotaExceededError)
+        // Persiste sincronamente no localStorage para resistir a F5 imediato
         try {
           localStorage.setItem("acf_user_notes", JSON.stringify(localNotesCache));
         } catch (e) {
@@ -5137,7 +5183,7 @@
         localNotesFlushTimer = setTimeout(() => {
           localNotesFlushTimer = null;
           flushLocalNotes();
-        }, 350);
+        }, 120);
       }
 
       function getLocalNote(key) {
@@ -5145,36 +5191,280 @@
         return notes[key] || "";
       }
 
-      function saveLocalNote(key, text) {
+      function saveLocalNote(key, text, immediate = false) {
         const notes = getLocalNotes();
         notes[key] = text;
-        scheduleFlushLocalNotes();
+        if (immediate) flushLocalNotes();
+        else scheduleFlushLocalNotes();
       }
 
-      function removeLocalNote(key) {
+      function removeLocalNote(key, immediate = false) {
         const notes = getLocalNotes();
         delete notes[key];
-        scheduleFlushLocalNotes();
+        if (immediate) flushLocalNotes();
+        else scheduleFlushLocalNotes();
       }
 
-      function setAllLocalNotes(notesObj) {
+      function setAllLocalNotes(notesObj, immediate = true) {
         localNotesCache = Object.assign({}, notesObj || {});
-        scheduleFlushLocalNotes();
+        if (immediate) flushLocalNotes();
+        else scheduleFlushLocalNotes();
       }
 
-      // Recupera backup de notas do IndexedDB em segundo plano caso o localStorage esteja vazio
-      getCachedChapter("__user_notes_backup__").then((idbNotes) => {
-        if (idbNotes && typeof idbNotes === "object") {
-          let mergedAny = false;
-          for (const [k, v] of Object.entries(idbNotes)) {
-            if (!userNotes[k] && isNonEmptyNoteHtml(v)) {
-              userNotes[k] = v;
-              mergedAny = true;
+      function syncOpenFeedEditorsForKey(vKey, htmlVal, sourceEditor = null) {
+        const m = String(vKey).match(/^(.*)_(\d+)_(\d+)$/);
+        if (!m) return;
+        const book = m[1], chapter = m[2], vNum = m[3];
+        document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(book)}"][data-chapter="${chapter}"][data-verse="${vNum}"]`).forEach(ed => {
+          if (ed === sourceEditor) return;
+          if (document.activeElement === ed) return;
+          const curClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(ed.innerHTML).trim() : ed.innerHTML.trim();
+          const targetClean = htmlVal || "";
+          if (curClean !== targetClean) {
+            ed.innerHTML = targetClean;
+            if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(ed);
+          }
+          const parentCard = ed.closest(".mobile-feed-item");
+          if (parentCard) {
+            const hasVal = isNonEmptyNoteHtml(targetClean);
+            parentCard.classList.toggle("has-saved-note", hasVal);
+            if (onlyNotesFilterActive) {
+              parentCard.style.display = hasVal ? "" : "none";
             }
           }
-          if (mergedAny) {
-            updateVerseNoteIndicators();
+        });
+      }
+
+      function syncAllOpenFeedEditorsFromUserNotes() {
+        document.querySelectorAll(".mobile-feed-editor[data-book][data-chapter][data-verse]").forEach(ed => {
+          if (document.activeElement === ed) return;
+          const book = ed.dataset.book;
+          const chapter = ed.dataset.chapter;
+          const vNum = ed.dataset.verse;
+          if (!book || !chapter || !vNum) return;
+          const vKey = `${book}_${chapter}_${vNum}`;
+          const targetClean = (userNotes && isNonEmptyNoteHtml(userNotes[vKey])) ? userNotes[vKey] : "";
+          const curClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(ed.innerHTML).trim() : ed.innerHTML.trim();
+          if (curClean !== targetClean) {
+            ed.innerHTML = targetClean;
+            if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(ed);
           }
+          const parentCard = ed.closest(".mobile-feed-item");
+          if (parentCard) {
+            const hasVal = isNonEmptyNoteHtml(targetClean);
+            parentCard.classList.toggle("has-saved-note", hasVal);
+            if (onlyNotesFilterActive) {
+              parentCard.style.display = hasVal ? "" : "none";
+            }
+          }
+        });
+      }
+
+      function triggerCloudSyncForKey(vKey, opts = {}) {
+        const pending = pendingCloudOps[vKey];
+        if (!pending) return Promise.resolve();
+        if (!window.firebaseApp || !firebaseAuthReady) return Promise.resolve();
+
+        if (!isAdmin) {
+          if (opts.showToastOnError && Date.now() - lastAuthReminderAt > 8000) {
+            lastAuthReminderAt = Date.now();
+            showToast("Salvo neste dispositivo! Faça login no ícone de conta no topo para sincronizar em outros dispositivos.");
+          }
+          return Promise.resolve();
+        }
+
+        const prevChain = cloudWriteChains.get(vKey) || Promise.resolve();
+        const nextChain = prevChain.catch(() => {}).then(async () => {
+          const latestOp = pendingCloudOps[vKey];
+          if (!latestOp || !isAdmin || !window.firebaseApp) return;
+          const opTs = latestOp.updatedAt;
+          const { db, doc, setDoc, deleteDoc, OperationType, handleFirestoreError } = window.firebaseApp;
+          const docPath = `comments/${vKey}`;
+          try {
+            if (latestOp.op === "set") {
+              await setDoc(doc(db, "comments", vKey), {
+                text: latestOp.text,
+                updatedAt: opTs
+              });
+              latestCloudNotes[vKey] = latestOp.text;
+            } else {
+              await deleteDoc(doc(db, "comments", vKey));
+              delete latestCloudNotes[vKey];
+            }
+            // Só remove da fila pendente se nenhuma edição mais recente aconteceu durante o envio
+            if (pendingCloudOps[vKey] && pendingCloudOps[vKey].updatedAt === opTs) {
+              delete pendingCloudOps[vKey];
+              savePendingCloudOpsNow();
+            }
+          } catch (err) {
+            if (typeof handleFirestoreError === "function") {
+              handleFirestoreError(err, latestOp.op === "set" ? OperationType.WRITE : OperationType.DELETE, docPath);
+            } else {
+              console.error("Erro ao sincronizar no Firebase:", err);
+            }
+            if (opts.showToastOnError) {
+              const isPermErr = err && (err.code === "permission-denied" || String(err.message || "").toLowerCase().includes("permission"));
+              showToast(isPermErr
+                ? "Sem permissão para salvar na nuvem. Faça login como Admin."
+                : "Salvo localmente. Sem conexão com a nuvem — sincronizará automaticamente ao reconectar.");
+            }
+          }
+        });
+        cloudWriteChains.set(vKey, nextChain);
+        return nextChain;
+      }
+
+      function flushAllPendingCloudOps(showNotice = false) {
+        const keys = Object.keys(pendingCloudOps);
+        if (!keys.length || !isAdmin || !window.firebaseApp) return Promise.resolve();
+        const tasks = keys.map((k) => {
+          if (cloudDebounceTimers.has(k)) {
+            clearTimeout(cloudDebounceTimers.get(k));
+            cloudDebounceTimers.delete(k);
+          }
+          return triggerCloudSyncForKey(k, { showToastOnError: false });
+        });
+        return Promise.allSettled(tasks).then(() => {
+          if (showNotice && Object.keys(pendingCloudOps).length === 0) {
+            showToast(`${keys.length} atualização(ões) sincronizada(s) na nuvem!`);
+          }
+        });
+      }
+
+      function queueVerseNoteMutation(vKey, cleanedHtml, opts = {}) {
+        const immediateCloud = opts.immediateCloud !== false;
+        const now = Date.now();
+        if (cleanedHtml) {
+          userNotes[vKey] = cleanedHtml;
+          saveLocalNote(vKey, cleanedHtml, true);
+          pendingCloudOps[vKey] = { op: "set", text: cleanedHtml, updatedAt: now };
+        } else {
+          delete userNotes[vKey];
+          removeLocalNote(vKey, true);
+          pendingCloudOps[vKey] = { op: "delete", updatedAt: now };
+        }
+        savePendingCloudOpsNow();
+
+        // Atualiza imediatamente o card de origem e eventuais painéis espelhados
+        if (opts.sourceEditor) {
+          const parentCard = opts.sourceEditor.closest(".mobile-feed-item");
+          if (parentCard) {
+            parentCard.classList.toggle("has-saved-note", Boolean(cleanedHtml));
+            if (!cleanedHtml && onlyNotesFilterActive) {
+              parentCard.style.display = "none";
+            }
+          }
+        }
+        syncOpenFeedEditorsForKey(vKey, cleanedHtml, opts.sourceEditor || null);
+        updateVerseNoteIndicators();
+
+        if (cloudDebounceTimers.has(vKey)) {
+          clearTimeout(cloudDebounceTimers.get(vKey));
+          cloudDebounceTimers.delete(vKey);
+        }
+
+        if (immediateCloud) {
+          if (opts.feedbackMsg && isAdmin) {
+            showToast(opts.feedbackMsg);
+          }
+          triggerCloudSyncForKey(vKey, { showToastOnError: !opts.silent });
+        } else {
+          const tm = setTimeout(() => {
+            cloudDebounceTimers.delete(vKey);
+            triggerCloudSyncForKey(vKey, { showToastOnError: false });
+          }, 900);
+          cloudDebounceTimers.set(vKey, tm);
+        }
+      }
+
+      function flushActiveEditorBeforeUnload() {
+        const active = document.activeElement;
+        if (active && active.classList && active.classList.contains("mobile-feed-editor")) {
+          const book = active.dataset.book || (currentNoteContext && currentNoteContext.book);
+          const chapter = active.dataset.chapter || (currentNoteContext && currentNoteContext.chapter);
+          const verse = active.dataset.verse || (currentNoteContext && currentNoteContext.verse);
+          if (book && chapter && verse) {
+            const vKey = `${book}_${chapter}_${verse}`;
+            const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(active.innerHTML) : active.innerHTML;
+            const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
+            if (cleaned !== (userNotes[vKey] || "")) {
+              queueVerseNoteMutation(vKey, cleaned, { immediateCloud: true, silent: true, sourceEditor: active });
+            }
+          }
+        }
+        flushLocalNotes();
+        savePendingCloudOpsNow();
+        if (isAdmin && window.firebaseApp) {
+          flushAllPendingCloudOps(false);
+        }
+      }
+
+      window.addEventListener("beforeunload", flushActiveEditorBeforeUnload);
+      window.addEventListener("pagehide", flushActiveEditorBeforeUnload);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flushActiveEditorBeforeUnload();
+      });
+      window.addEventListener("online", () => {
+        if (isAdmin && Object.keys(pendingCloudOps).length > 0) {
+          flushAllPendingCloudOps(true);
+        }
+      });
+      // Sincronização instantânea entre múltiplas abas do mesmo navegador
+      window.addEventListener("storage", (e) => {
+        if (e.key === "acf_user_notes" || e.key === PENDING_CLOUD_OPS_KEY) {
+          localNotesCache = null;
+          pendingCloudOps = loadPendingCloudOps();
+          const refreshed = Object.assign({}, getLocalNotes());
+          for (const [k, entry] of Object.entries(pendingCloudOps)) {
+            if (entry && entry.op === "delete") delete refreshed[k];
+            else if (entry && entry.op === "set" && isNonEmptyNoteHtml(entry.text)) refreshed[k] = entry.text;
+          }
+          userNotes = refreshed;
+          syncAllOpenFeedEditorsFromUserNotes();
+          updateVerseNoteIndicators();
+        }
+      });
+
+      // Recupera fila/backup do IndexedDB em segundo plano apenas se o localStorage estiver vazio (sem ressuscitar notas excluídas)
+      Promise.all([
+        getCachedChapter("__pending_cloud_ops__").catch(() => null),
+        getCachedChapter("__user_notes_backup__").catch(() => null)
+      ]).then(([idbPending, idbNotes]) => {
+        let changed = false;
+        if (idbPending && typeof idbPending === "object") {
+          for (const [k, op] of Object.entries(idbPending)) {
+            if (!op || !op.updatedAt) continue;
+            if (!pendingCloudOps[k] || pendingCloudOps[k].updatedAt < op.updatedAt) {
+              pendingCloudOps[k] = op;
+              changed = true;
+            }
+          }
+        }
+        const hadLocal = Object.keys(getLocalNotes()).length > 0;
+        if (!hadLocal && !hasReceivedCloudSnapshot && idbNotes && typeof idbNotes === "object") {
+          for (const [k, v] of Object.entries(idbNotes)) {
+            if (pendingCloudOps[k] && pendingCloudOps[k].op === "delete") continue;
+            if (!userNotes[k] && isNonEmptyNoteHtml(v)) {
+              userNotes[k] = v;
+              getLocalNotes()[k] = v;
+              changed = true;
+            }
+          }
+        }
+        // Aplica eventuais pendências recuperadas do IndexedDB
+        for (const [k, op] of Object.entries(pendingCloudOps)) {
+          if (op.op === "delete" && userNotes[k]) {
+            delete userNotes[k];
+            changed = true;
+          } else if (op.op === "set" && isNonEmptyNoteHtml(op.text) && userNotes[k] !== op.text) {
+            userNotes[k] = op.text;
+            changed = true;
+          }
+        }
+        if (changed) {
+          syncAllOpenFeedEditorsFromUserNotes();
+          updateVerseNoteIndicators();
+          if (isAdmin && firebaseAuthReady) flushAllPendingCloudOps(false);
         }
       }).catch(() => {});
 
@@ -5693,8 +5983,13 @@
         if (backupTotalEl) backupTotalEl.textContent = totalNotes;
       }
 
-      // Inicializa com notas locais
+      // Inicializa com notas locais + eventuais operações pendentes de sincronização
       userNotes = Object.assign({}, getLocalNotes());
+      for (const [k, op] of Object.entries(pendingCloudOps)) {
+        if (!op) continue;
+        if (op.op === "delete") delete userNotes[k];
+        else if (op.op === "set" && isNonEmptyNoteHtml(op.text)) userNotes[k] = op.text;
+      }
 
       // --- MOTOR DE FORMATAÇÃO AUTOMÁTICA DE ESTUDO BÍBLICO ---
       // Converte: [ Texto Bíblico ] → Frase Chave (Comentário)
@@ -6033,7 +6328,7 @@
       // Firebase Init & Auth
       const initFirebase = () => {
         if (window.firebaseApp) {
-          const { auth, db, onAuthStateChanged, signIn, signInRedirect, signOut, collection, onSnapshot } = window.firebaseApp;
+          const { auth, db, onAuthStateChanged, signIn, signInRedirect, signOut, collection, onSnapshot, OperationType, handleFirestoreError } = window.firebaseApp;
           
           function updateEditorsPermission() {
             document.querySelectorAll(".mobile-feed-editor").forEach(el => {
@@ -6043,6 +6338,7 @@
           }
           onAuthStateChanged((user) => {
             currentUser = user;
+            firebaseAuthReady = true;
             if (user) {
               if (user.email === ADMIN_EMAIL) {
                 isAdmin = true;
@@ -6050,6 +6346,10 @@
                 elBtnAdminLogin.title = "Sair (Admin)";
                 showToast("Autenticado como Admin");
                 updateEditorsPermission();
+                // Envia automaticamente qualquer diagramação/exclusão pendente para a nuvem
+                if (Object.keys(pendingCloudOps).length > 0) {
+                  flushAllPendingCloudOps(true);
+                }
               } else {
                 isAdmin = false;
                 elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
@@ -6091,23 +6391,65 @@
             }
           });
 
-          // Sincronizar notas do Firestore (Global) em memória sem travar o navegador
+          // Sincronizar notas do Firestore em tempo real (entre dispositivos e após F5)
           const commentsRef = collection(db, "comments");
           onSnapshot(commentsRef, (snapshot) => {
-            const merged = Object.assign({}, getLocalNotes());
+            const cloudMap = {};
             snapshot.forEach(docSnap => {
               const data = docSnap.data();
               const cloudText = data && data.text;
               if (isNonEmptyNoteHtml(cloudText)) {
-                merged[docSnap.id] = cloudText;
+                cloudMap[docSnap.id] = cloudText;
               }
             });
-            userNotes = merged;
-            // Salva backup assíncrono em IndexedDB uma única vez fora do loop (sem bloquear a UI)
-            setCachedChapter("__user_notes_backup__", userNotes).catch(() => {});
+            latestCloudNotes = cloudMap;
+            const alreadySyncedBefore = localStorage.getItem(CLOUD_SYNCED_FLAG_KEY) === "1";
+
+            // A nuvem é a fonte de verdade para itens sincronizados (assim exclusões em um dispositivo refletem nos outros).
+            // Na primeira migração de um dispositivo com notas legadas locais ainda não enviadas, preserva-as na fila.
+            const reconciled = Object.assign({}, cloudMap);
+            if (!alreadySyncedBefore && !hasReceivedCloudSnapshot) {
+              const legacyLocal = getLocalNotes();
+              for (const [k, v] of Object.entries(legacyLocal)) {
+                if (!reconciled[k] && isNonEmptyNoteHtml(v) && !pendingCloudOps[k]) {
+                  reconciled[k] = v;
+                  pendingCloudOps[k] = { op: "set", text: v, updatedAt: Date.now() };
+                }
+              }
+              savePendingCloudOpsNow();
+            }
+
+            // Aplica sobre a nuvem quaisquer edições/exclusões locais pendentes (impede F5 ou snapshot atrasado de sobrescrever)
+            for (const [k, op] of Object.entries(pendingCloudOps)) {
+              if (!op) continue;
+              if (op.op === "delete") {
+                delete reconciled[k];
+              } else if (op.op === "set" && isNonEmptyNoteHtml(op.text)) {
+                reconciled[k] = op.text;
+              }
+            }
+
+            hasReceivedCloudSnapshot = true;
+            try { localStorage.setItem(CLOUD_SYNCED_FLAG_KEY, "1"); } catch (_) {}
+
+            userNotes = reconciled;
+            localNotesCache = Object.assign({}, reconciled);
+            flushLocalNotes();
+
+            // Atualiza ao vivo tanto os destaques à esquerda quanto os editores abertos à direita
+            syncAllOpenFeedEditorsFromUserNotes();
             updateVerseNoteIndicators();
+            if (typeof updateBackupSummaryUI === "function") updateBackupSummaryUI();
+
+            if (isAdmin && Object.keys(pendingCloudOps).length > 0) {
+              flushAllPendingCloudOps(false);
+            }
           }, (err) => {
-            console.warn("Erro na sincronização Firestore:", err);
+            if (typeof handleFirestoreError === "function") {
+              handleFirestoreError(err, OperationType.LIST, "comments");
+            } else {
+              console.warn("Erro na sincronização Firestore:", err);
+            }
           });
         } else {
           setTimeout(initFirebase, 200);
@@ -6167,42 +6509,68 @@
         openModal("modal-note-mobile");
         document.getElementById("modal-note-title").textContent = `${book} ${chapter}:${verse}`;
         document.getElementById("mobile-note-verse-text").textContent = text;
+        currentNoteContext = { book, chapter, verse, text };
 
         const editor = document.getElementById("mobile-note-editor");
+        editor.dataset.book = book;
+        editor.dataset.chapter = chapter;
+        editor.dataset.verse = verse;
         editor.innerHTML = userNotes[key] || getLocalNote(key) || "";
         editor.setAttribute("contenteditable", "true");
 
-        editor.onblur = () => {
-          const noteHtml = editor.innerHTML.trim() === "<br>" ? "" : editor.innerHTML;
-          if (noteHtml !== (userNotes[key] || "")) {
-            if (isNonEmptyNoteHtml(noteHtml)) {
-              saveLocalNote(key, noteHtml);
-              userNotes[key] = noteHtml;
-            } else {
-              removeLocalNote(key);
-              delete userNotes[key];
-            }
-            if (typeof updateVerseNoteIndicators === 'function') updateVerseNoteIndicators();
-            if (isAdmin && window.firebaseApp && isNonEmptyNoteHtml(noteHtml)) {
-              const { db, doc, setDoc } = window.firebaseApp;
-              setDoc(doc(db, "comments", key), { text: noteHtml, updatedAt: Date.now() });
-            } else if (isAdmin && window.firebaseApp && !isNonEmptyNoteHtml(noteHtml)) {
-              const { db, doc, deleteDoc } = window.firebaseApp;
-              deleteDoc(doc(db, "comments", key));
-            }
+        const saveMobileEditor = (immediateCloud = true, feedbackMsg = "") => {
+          const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
+          const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
+          if (cleaned !== (userNotes[key] || "")) {
+            queueVerseNoteMutation(key, cleaned, {
+              immediateCloud,
+              silent: !immediateCloud,
+              sourceEditor: editor,
+              book,
+              chapter,
+              verse,
+              feedbackMsg
+            });
+          } else if (immediateCloud && pendingCloudOps[key]) {
+            triggerCloudSyncForKey(key, { showToastOnError: true });
           }
+        };
+
+        editor.oninput = () => {
+          const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
+          saveMobileEditor(!isNonEmptyNoteHtml(stripped));
+        };
+        editor.onblur = () => {
+          saveMobileEditor(true);
         };
         editor.onpaste = (e) => {
           const clipboardData = e.clipboardData || window.clipboardData;
           if (!clipboardData) return;
-          const pastedText = clipboardData.getData("text/plain");
-          if (!pastedText) return;
+          let pastedText = clipboardData.getData("text/plain");
+          if (!pastedText) {
+            const pastedHtml = clipboardData.getData("text/html");
+            if (pastedHtml) {
+              const tmp = document.createElement("div");
+              tmp.innerHTML = pastedHtml;
+              pastedText = (tmp.innerText || tmp.textContent || "").trim();
+            }
+          }
+          if (!pastedText) {
+            setTimeout(() => saveMobileEditor(true, `Diagramação de ${book} ${chapter}:${verse} salva!`), 0);
+            return;
+          }
           e.preventDefault();
-          if (typeof formatCommentToHtml === 'function') {
-            const formattedHtml = formatCommentToHtml(pastedText);
+          const currentText = (editor.innerText || editor.textContent || "").replace(/\s+/g, " ").trim();
+          const sel = window.getSelection();
+          const selText = sel ? sel.toString().replace(/\s+/g, " ").trim() : "";
+          const isAllSelected = Boolean(selText.length > 0 && currentText.length > 0 && (selText === currentText || selText.length >= currentText.length * 0.92));
+          const formattedHtml = typeof formatCommentToHtml === 'function' ? formatCommentToHtml(pastedText) : pastedText.replace(/\n/g, "<br>");
+          if (!currentText || isAllSelected) {
+            editor.innerHTML = formattedHtml;
+          } else {
             document.execCommand("insertHTML", false, formattedHtml);
           }
-          editor.blur();
+          saveMobileEditor(true, `Diagramação de ${book} ${chapter}:${verse} salva!`);
         };
       }
 
@@ -6407,28 +6775,20 @@
 
       function deleteNote() {
         if (!currentNoteContext) return;
-        const key = `${currentNoteContext.book}_${currentNoteContext.chapter}_${currentNoteContext.verse}`;
+        const { book, chapter, verse } = currentNoteContext;
+        const key = `${book}_${chapter}_${verse}`;
 
-        delete userNotes[key];
-        removeLocalNote(key);
-        updateVerseNoteIndicators();
-
-        document.querySelectorAll(`.mobile-feed-editor[data-chapter="${currentNoteContext.chapter}"][data-verse="${currentNoteContext.verse}"]`).forEach(ed => {
+        document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(book)}"][data-chapter="${chapter}"][data-verse="${verse}"]`).forEach(ed => {
           ed.innerHTML = "";
         });
 
-        if (isAdmin && window.firebaseApp) {
-          showToast("Apagando...");
-          const { db, doc, deleteDoc } = window.firebaseApp;
-          deleteDoc(doc(db, "comments", key)).then(() => {
-            showToast("Anotação removida.");
-          }).catch(err => {
-            console.error("Delete error:", err);
-            showToast("Erro ao remover no Firebase: " + err.message);
-          });
-        } else {
-          showToast("Anotação removida.");
-        }
+        queueVerseNoteMutation(key, "", {
+          immediateCloud: true,
+          book,
+          chapter,
+          verse
+        });
+        showToast("Anotação removida.");
       }
 
       if (elBtnCloseNotes) elBtnCloseNotes.addEventListener("click", closeNotesSidebar);
@@ -6800,9 +7160,16 @@
             return;
           }
 
+          const prevKeys = Object.keys(userNotes || {});
           const currentLocal = replaceAll ? {} : Object.assign({}, getLocalNotes());
+          const importTs = Date.now();
           if (replaceAll) {
             userNotes = {};
+            prevKeys.forEach((oldKey) => {
+              if (!validKeys.includes(oldKey)) {
+                pendingCloudOps[oldKey] = { op: "delete", updatedAt: importTs };
+              }
+            });
           }
 
           validKeys.forEach(k => {
@@ -6812,17 +7179,18 @@
               : formatCommentToHtml(rawVal);
             currentLocal[k] = formattedVal;
             userNotes[k] = formattedVal;
-
-            if (isAdmin && window.firebaseApp) {
-              const { db, doc, setDoc } = window.firebaseApp;
-              setDoc(doc(db, "comments", k), { text: formattedVal, updatedAt: Date.now() });
-            }
+            pendingCloudOps[k] = { op: "set", text: formattedVal, updatedAt: importTs };
           });
 
-          setAllLocalNotes(currentLocal);
+          savePendingCloudOpsNow();
+          setAllLocalNotes(currentLocal, true);
+          syncAllOpenFeedEditorsFromUserNotes();
           updateVerseNoteIndicators();
           updateBackupSummaryUI();
           renderBackupNotesIndex(document.getElementById("backup-index-filter")?.value || "");
+          if (isAdmin && window.firebaseApp) {
+            flushAllPendingCloudOps(false);
+          }
 
           // Atualiza os feeds abertos se houver
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
