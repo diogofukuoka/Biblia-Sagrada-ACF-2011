@@ -6118,6 +6118,10 @@
         const mobileFeed = document.getElementById(containerId);
         if (!mobileFeed) return;
 
+        // Evita duplicar o mesmo capítulo no feed
+        const existingWrap = mobileFeed.querySelector(`.notes-chapter-wrapper[data-chapter="${chapter}"]`);
+        if (existingWrap && existingWrap.dataset.book === book) return;
+
         const isSecondary = containerId === "mobile-notes-feed-secondary";
         const wrap = document.createElement("div");
         wrap.className = "notes-chapter-wrapper";
@@ -6141,7 +6145,16 @@
         const bottomSentinel = document.getElementById(isSecondary ? "notes-sentinel-bottom-2" : "notes-sentinel-bottom");
 
         if (prepend && topSentinel) {
+          const oldScrollHeight = mobileFeed.scrollHeight;
+          const oldScrollTop = mobileFeed.scrollTop;
+          isSyncingBible = true;
           mobileFeed.insertBefore(wrap, topSentinel.nextSibling);
+          const diff = mobileFeed.scrollHeight - oldScrollHeight;
+          if (diff > 0) {
+            mobileFeed.scrollTop = oldScrollTop + diff;
+          }
+          clearTimeout(syncBibleTimeout);
+          syncBibleTimeout = setTimeout(() => { isSyncingBible = false; }, 140);
         } else if (bottomSentinel) {
           mobileFeed.insertBefore(wrap, bottomSentinel);
         } else {
@@ -6192,16 +6205,65 @@
         };
       }
 
-      function openNotesSidebar(book, chapter, verse, text) {
-        currentNoteContext = { book, chapter, verse, text };
+      let openNotesSidebarAlignTimer = null;
+      let openNotesSidebarObserverTimer = null;
+
+      function ensureBibleTabActive() {
+        if (document.body.classList.contains("mode-harmonia")) {
+          const bibleTabBtn = document.querySelector('.app-mode-tab[data-app-tab="bible"]');
+          if (bibleTabBtn) bibleTabBtn.click();
+        }
+      }
+
+      function scrollFeedContainerToCard(container, targetCard, smooth = false) {
+        if (!container || !targetCard) return;
+        const parent = document.querySelector(".notes-content");
+        if (parent) parent.scrollTop = 0;
+
+        const feedRect = container.getBoundingClientRect();
+        const cardRect = targetCard.getBoundingClientRect();
+        if (feedRect.height <= 0) return;
+
+        const targetScrollTop = Math.max(0, container.scrollTop + (cardRect.top - feedRect.top) - 12);
+        if (typeof animateScrollPosition === "function") {
+          animateScrollPosition("notes", container, targetScrollTop, smooth ? 200 : 0);
+        } else {
+          isSyncingBible = true;
+          container.scrollTop = targetScrollTop;
+          clearTimeout(syncBibleTimeout);
+          syncBibleTimeout = setTimeout(() => { isSyncingBible = false; }, 140);
+        }
+      }
+
+      function openNotesSidebar(book, chapter, verse, text, options = {}) {
+        const verseNum = parseInt(verse, 10) || 1;
+        const chapterNum = parseInt(chapter, 10) || 1;
+        currentNoteContext = { book, chapter: chapterNum, verse: verseNum, text };
+
+        clearTimeout(openNotesSidebarAlignTimer);
+        clearTimeout(openNotesSidebarObserverTimer);
+        if (typeof cancelBibleScrollAnim === "function") cancelBibleScrollAnim();
+        if (typeof cancelNotesScrollAnim === "function") cancelNotesScrollAnim();
+
+        // Bloqueia sincronização bidirecional durante toda a abertura/posicionamento programático
+        const wasOpen = Boolean(elNotesSidebar && elNotesSidebar.classList.contains("open"));
+        const settleDelay = wasOpen ? 220 : 360;
+        if (typeof lockProgrammaticNavigation === "function") {
+          lockProgrammaticNavigation(settleDelay + 260);
+        }
+        isSyncingBible = true;
+        isSyncingNotes = true;
+        clearTimeout(syncBibleTimeout);
+        clearTimeout(syncNotesTimeout);
 
         const lbl1 = document.getElementById("label-ref-janela-1");
         if (lbl1) {
-          lbl1.textContent = `${book} ${chapter}:${verse}`;
+          lbl1.textContent = `${book} ${chapterNum}:${verseNum}`;
         }
 
         const mobileFeed = document.getElementById("mobile-notes-feed");
         const actionsBox = document.querySelector(".notes-actions");
+        let rebuiltFeed = false;
 
         if (mobileFeed) {
           if (elNoteEditor) elNoteEditor.style.display = "none";
@@ -6209,34 +6271,24 @@
           if (actionsBox) actionsBox.style.display = "flex";
           mobileFeed.style.display = "block";
 
-          mobileFeed.innerHTML = `
-            <div id="notes-sentinel-top" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
-            <div id="notes-sentinel-bottom" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
-          `;
-          const sortedChapters = Array.from(loadedChapters).sort((a, b) => a - b);
-          for (let chap of sortedChapters) {
-            appendNotesChapterToFeed(book, chap, false, "mobile-notes-feed");
-          }
+          // Só reconstrói o feed se o livro/capítulo alvo ainda não estiver presente no DOM
+          const existingTarget = document.getElementById(`mobile-feed-item-${chapterNum}-${verseNum}`);
+          const sameBookLoaded = existingTarget && existingTarget.dataset.book === book;
 
-          const topSentinel = document.getElementById("notes-sentinel-top");
-          const bottomSentinel = document.getElementById("notes-sentinel-bottom");
-
-          if (!window.notesScrollObserver) {
-            window.notesScrollObserver = new IntersectionObserver((entries) => {
-              entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                  if (entry.target.id === 'notes-sentinel-bottom') {
-                    loadNextChapterScroll();
-                  } else if (entry.target.id === 'notes-sentinel-top') {
-                    loadPrevChapterScroll();
-                  }
-                }
-              });
-            }, { root: document.getElementById('mobile-notes-feed'), rootMargin: "200px", threshold: 0 });
+          if (!sameBookLoaded) {
+            rebuiltFeed = true;
+            if (window.notesScrollObserver) window.notesScrollObserver.disconnect();
+            mobileFeed.innerHTML = `
+              <div id="notes-sentinel-top" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
+              <div id="notes-sentinel-bottom" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
+            `;
+            const sortedChapters = Array.from(loadedChapters).sort((a, b) => a - b);
+            if (!sortedChapters.includes(chapterNum)) sortedChapters.push(chapterNum);
+            sortedChapters.sort((a, b) => a - b);
+            for (let chap of sortedChapters) {
+              appendNotesChapterToFeed(book, chap, false, "mobile-notes-feed");
+            }
           }
-          window.notesScrollObserver.disconnect();
-          if (topSentinel) window.notesScrollObserver.observe(topSentinel);
-          if (bottomSentinel) window.notesScrollObserver.observe(bottomSentinel);
         }
 
         if (elNotesSidebar) {
@@ -6249,61 +6301,88 @@
         }
 
         document.querySelectorAll('.active-note-verse').forEach(el => el.classList.remove('active-note-verse'));
-        const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
-        const vEl = document.getElementById(`verse-${formattedBook}-${chapter}-${verse}`) ||
-                     document.querySelector(`.verse-paragraph[data-chapter="${chapter}"][data-verse="${verse}"]`);
+        const vEl = (typeof findMatchingBibleVerseEl === "function")
+          ? findMatchingBibleVerseEl(book, chapterNum, verseNum)
+          : document.querySelector(`.verse-paragraph[data-chapter="${chapterNum}"][data-verse="${verseNum}"]`);
         if (vEl) {
           vEl.classList.add("active-note-verse");
         }
 
-        setTimeout(() => {
-          if (mobileFeed) {
-            const target = document.getElementById(`mobile-feed-item-${chapter}-${verse}`);
-            if (target) {
-              target.style.display = "";
-              mobileFeed.querySelectorAll(".mobile-feed-item.active-feed-card").forEach(c => c.classList.remove("active-feed-card"));
-              target.classList.add("active-feed-card");
+        const openedKey = `${book}_${chapterNum}_${verseNum}`;
+        lastNotesFocusedKey = openedKey;
+        lastBibleCenteredKey = openedKey;
 
-              const container = document.getElementById("mobile-notes-feed");
-              if (container) {
-                const parent = document.querySelector(".notes-content");
-                if (parent) parent.scrollTop = 0;
+        const alignBothPanes = (smoothScroll, focusEditor) => {
+          const container = document.getElementById("mobile-notes-feed");
+          const target = document.getElementById(`mobile-feed-item-${chapterNum}-${verseNum}`);
 
-                const originalBehavior = container.style.scrollBehavior || '';
-                container.style.scrollBehavior = 'auto';
+          if (container && target) {
+            target.style.display = "";
+            container.querySelectorAll(".mobile-feed-item.active-feed-card").forEach(c => c.classList.remove("active-feed-card"));
+            target.classList.add("active-feed-card");
+            scrollFeedContainerToCard(container, target, smoothScroll);
+          }
 
-                let current = target;
-                let offsetTop = 0;
-                while (current && current !== container) {
-                  offsetTop += current.offsetTop || 0;
-                  current = current.offsetParent;
-                }
+          const liveVEl = (typeof findMatchingBibleVerseEl === "function")
+            ? findMatchingBibleVerseEl(book, chapterNum, verseNum)
+            : vEl;
+          if (liveVEl && window.innerWidth > 768 && typeof centerBibleVerseInViewport === "function") {
+            centerBibleVerseInViewport(liveVEl, smoothScroll);
+          }
 
-                isSyncingBible = true;
-                container.scrollTop = Math.max(0, offsetTop - 20);
-                container.style.scrollBehavior = originalBehavior;
-                clearTimeout(syncBibleTimeout);
-                syncBibleTimeout = setTimeout(() => { isSyncingBible = false; }, 120);
-              }
-
-              const openedKey = `${book}_${chapter}_${verse}`;
-              lastNotesFocusedKey = openedKey;
-              lastBibleCenteredKey = openedKey;
-
-              const syncToggle = document.getElementById("sync-scroll-toggle");
-              if (vEl && window.innerWidth > 768 && (!syncToggle || syncToggle.checked) && typeof centerBibleVerseInViewport === "function") {
-                centerBibleVerseInViewport(vEl, true);
-              }
-
-              const ed = target.querySelector('.mobile-feed-editor');
-              if (ed && ed.getAttribute("contenteditable") === "true") {
-                setTimeout(() => {
-                  ed.focus({ preventScroll: true });
-                }, 50);
-              }
+          if (focusEditor && target) {
+            const ed = target.querySelector('.mobile-feed-editor');
+            if (ed && ed.getAttribute("contenteditable") === "true" && options.focusEditor !== false) {
+              setTimeout(() => {
+                try { ed.focus({ preventScroll: true }); } catch (_) {}
+              }, 40);
             }
           }
-        }, 320);
+        };
+
+        const attachNotesObserver = () => {
+          const feedEl = document.getElementById("mobile-notes-feed");
+          if (!feedEl) return;
+          const topSentinel = document.getElementById("notes-sentinel-top");
+          const bottomSentinel = document.getElementById("notes-sentinel-bottom");
+
+          if (!window.notesScrollObserver) {
+            window.notesScrollObserver = new IntersectionObserver((entries) => {
+              if (programmaticNavLock) return;
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  if (entry.target.id === 'notes-sentinel-bottom') {
+                    loadNextChapterScroll();
+                  } else if (entry.target.id === 'notes-sentinel-top') {
+                    loadPrevChapterScroll();
+                  }
+                }
+              });
+            }, { root: feedEl, rootMargin: "200px", threshold: 0 });
+          }
+          window.notesScrollObserver.disconnect();
+          if (topSentinel) window.notesScrollObserver.observe(topSentinel);
+          if (bottomSentinel) window.notesScrollObserver.observe(bottomSentinel);
+        };
+
+        // Alinha imediatamente no próximo frame (instantâneo se reconstruiu o feed, suave se já estava aberto no mesmo capítulo)
+        const useSmooth = wasOpen && !rebuiltFeed && options.smooth !== false;
+        requestAnimationFrame(() => {
+          alignBothPanes(useSmooth, wasOpen);
+        });
+
+        // Se a barra lateral estava fechada ou reconstruiu o feed, realinha após a transição de abertura (~360ms) para compensar mudança de largura/quebra de linha
+        openNotesSidebarAlignTimer = setTimeout(() => {
+          if (!wasOpen || rebuiltFeed) {
+            alignBothPanes(false, true);
+          }
+          openNotesSidebarObserverTimer = setTimeout(() => {
+            if (rebuiltFeed || !wasOpen) attachNotesObserver();
+            isSyncingBible = false;
+            isSyncingNotes = false;
+            programmaticNavLock = false;
+          }, 180);
+        }, settleDelay);
       }
 
       function closeNotesSidebar() {
@@ -7510,6 +7589,7 @@
         if (chapterObserver) chapterObserver.disconnect();
         
         scrollObserver = new IntersectionObserver((entries) => {
+          if (programmaticNavLock) return;
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               if (entry.target.id === 'sentinel-bottom') {
@@ -7522,6 +7602,7 @@
         }, { root: document.getElementById('bible-reader'), rootMargin: "300px" });
 
         chapterObserver = new IntersectionObserver((entries) => {
+          if (programmaticNavLock) return;
           let visibleChapters = [];
           entries.forEach(entry => {
              if (entry.isIntersecting) {
@@ -7636,10 +7717,13 @@
             scrollObserver.observe(topSentinel);
           }
           
-          // Compensar rolagem
+          // Compensar rolagem sem acionar o scroll sincronizado de volta
           const newScrollHeight = scrollContainer.scrollHeight;
           const diff = newScrollHeight - oldScrollHeight;
+          isSyncingNotes = true;
           scrollContainer.scrollTo({ top: oldScrollTop + diff, behavior: 'instant' });
+          clearTimeout(syncNotesTimeout);
+          syncNotesTimeout = setTimeout(() => { isSyncingNotes = false; }, 140);
           
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
             appendNotesChapterToFeed(bookObj.name, prevChap, true, "mobile-notes-feed");
@@ -7651,89 +7735,156 @@
         }
       }
 
+      let renderChapterSeq = 0;
+      let renderObserversTimer = null;
+
       async function renderCurrentChapter() {
+        const mySeq = ++renderChapterSeq;
+        clearTimeout(renderObserversTimer);
+        ensureBibleTabActive();
+
+        const requestedVerse = parseInt(state.targetVerse, 10) || 0;
+        const requestedOpenNote = Boolean(state.openNoteForTarget);
+        state.targetVerse = 0;
+        state.openNoteForTarget = false;
+
         const bookObj = getBookInfo(state.currentBook) || BIBLE_BOOKS[18]; // Default Salmos
         state.currentBook = bookObj.name;
 
         // Limita capítulo válido
         if (state.currentChapter < 1) state.currentChapter = 1;
         if (state.currentChapter > bookObj.chapters) state.currentChapter = bookObj.chapters;
+        const targetChapter = state.currentChapter;
+        state.currentVerse = requestedVerse > 0 ? requestedVerse : 1;
 
         loadedChapters.clear();
-        loadedChapters.add(state.currentChapter);
-        
-        updateActiveChapterState(bookObj, state.currentChapter);
-        
+        loadedChapters.add(targetChapter);
+
+        // Suspende observadores e travas de sync durante a troca de capítulo
+        if (scrollObserver) scrollObserver.disconnect();
+        if (window.notesScrollObserver) window.notesScrollObserver.disconnect();
+        if (typeof cancelBibleScrollAnim === "function") cancelBibleScrollAnim();
+        if (typeof cancelNotesScrollAnim === "function") cancelNotesScrollAnim();
+        if (typeof lockProgrammaticNavigation === "function") lockProgrammaticNavigation(700);
+        isSyncingNotes = true;
+        isSyncingBible = true;
+        clearTimeout(syncNotesTimeout);
+        clearTimeout(syncBibleTimeout);
+
+        updateActiveChapterState(bookObj, targetChapter, state.currentVerse);
+
         // Atualiza seletores no sidebar
         renderSidebarChapterPicker(bookObj);
         highlightActiveBookInSidebar(bookObj.id);
 
         // Busca versículos
-        const verses = await loadChapterVerses(bookObj.name, state.currentChapter);
+        const verses = await loadChapterVerses(bookObj.name, targetChapter);
+        if (mySeq !== renderChapterSeq) return; // Navegação mais recente assumiu
 
         // Renderiza lista de versículos
         el.verseContainer.innerHTML = `
           <div id="sentinel-top" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
           <div id="sentinel-bottom" class="scroll-sentinel" style="height: 1px; width: 100%;"></div>
         `;
-        
-        const wrap = createChapterBlock(bookObj.name, state.currentChapter, verses, true);
+
+        const wrap = createChapterBlock(bookObj.name, targetChapter, verses, true);
         const bottomSentinel = document.getElementById("sentinel-bottom");
         el.verseContainer.insertBefore(wrap, bottomSentinel);
 
         initScrollObservers();
-        const topSentinel = document.getElementById("sentinel-top");
-        if (scrollObserver) {
-          scrollObserver.observe(topSentinel);
-          scrollObserver.observe(bottomSentinel);
-        }
         if (chapterObserver) {
           chapterObserver.observe(wrap);
         }
 
         // Salva histórico de leitura
-        addToHistory(bookObj.name, state.currentChapter);
+        addToHistory(bookObj.name, targetChapter);
 
         // Persistência no LocalStorage
         localStorage.setItem("acf_current_book", bookObj.name);
-        localStorage.setItem("acf_current_chapter", state.currentChapter);
+        localStorage.setItem("acf_current_chapter", targetChapter);
+        localStorage.setItem("acf_current_verse", state.currentVerse);
 
-        // Rolagem suave para versículo alvo caso solicitado
-        if (state.targetVerse > 0) {
+        const attachChapterSentinelsLater = (delayMs) => {
+          renderObserversTimer = setTimeout(() => {
+            if (mySeq !== renderChapterSeq) return;
+            const topS = document.getElementById("sentinel-top");
+            const botS = document.getElementById("sentinel-bottom");
+            if (scrollObserver) {
+              if (topS) scrollObserver.observe(topS);
+              if (botS) scrollObserver.observe(botS);
+            }
+          }, delayMs);
+        };
+
+        // Posicionamento preciso no versículo alvo + diagramação correspondente
+        if (requestedVerse > 0) {
           requestAnimationFrame(() => {
-            setTimeout(() => {
-              const formattedBook = state.currentBook.toLowerCase().replace(/\s+/g, '-');
-              const targetEl = document.getElementById(`verse-${formattedBook}-${state.currentChapter}-${state.targetVerse}`);
-              if (targetEl) {
-                if (window.innerWidth >= 768) {
-                  if (state.openNoteForTarget) {
-                    const textSpan = targetEl.querySelector(".verse-text");
-                    const vText = textSpan ? textSpan.textContent : "";
-                    openNotesSidebar(state.currentBook, state.currentChapter, state.targetVerse, vText);
+            if (mySeq !== renderChapterSeq) return;
+            const targetEl = (typeof findMatchingBibleVerseEl === "function")
+              ? findMatchingBibleVerseEl(bookObj.name, targetChapter, requestedVerse)
+              : document.querySelector(`.verse-paragraph[data-chapter="${targetChapter}"][data-verse="${requestedVerse}"]`);
+
+            if (targetEl) {
+              targetEl.classList.remove("highlight-target");
+              void targetEl.offsetWidth;
+              targetEl.classList.add("highlight-target");
+
+              if (window.innerWidth >= 768) {
+                const shouldOpenSidebar = requestedOpenNote || (elNotesSidebar && elNotesSidebar.classList.contains("open"));
+                if (shouldOpenSidebar) {
+                  const textSpan = targetEl.querySelector(".verse-text");
+                  const vText = textSpan ? textSpan.textContent : "";
+                  // Posiciona instantaneamente o versículo no meio da tela antes e depois de abrir a diagramação
+                  if (typeof centerBibleVerseInViewport === "function") {
+                    centerBibleVerseInViewport(targetEl, false);
                   }
-
-                  setTimeout(() => {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    targetEl.classList.add("highlight-target");
-                  }, state.openNoteForTarget ? 350 : 50);
+                  openNotesSidebar(bookObj.name, targetChapter, requestedVerse, vText, { smooth: false });
                 } else {
-                  closeNotesSidebar();
-                  targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  targetEl.classList.add("highlight-target");
+                  if (typeof centerBibleVerseInViewport === "function") {
+                    centerBibleVerseInViewport(targetEl, false);
+                  }
+                  setTimeout(() => {
+                    isSyncingNotes = false;
+                    isSyncingBible = false;
+                  }, 180);
                 }
+              } else {
+                closeNotesSidebar();
+                if (typeof centerBibleVerseInViewport === "function") {
+                  centerBibleVerseInViewport(targetEl, false);
+                } else {
+                  targetEl.scrollIntoView({ behavior: "auto", block: "center" });
+                }
+                setTimeout(() => {
+                  isSyncingNotes = false;
+                  isSyncingBible = false;
+                }, 180);
               }
+            } else {
+              isSyncingNotes = false;
+              isSyncingBible = false;
+            }
 
-              state.openNoteForTarget = false;
-              setTimeout(loadNextChapterScroll, 300);
-
-              state.targetVerse = 0;
-              setTimeout(updateTopVisibleVerseReference, 350);
-            }, 120);
+            // Só ativa sentinelas de capítulos adjacentes após o salto ao versículo estabilizar
+            attachChapterSentinelsLater(560);
           });
         } else {
           const scrollContainer = document.getElementById('bible-reader');
-          if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior: "smooth" });
-          setTimeout(updateTopVisibleVerseReference, 150);
+          if (scrollContainer) scrollContainer.scrollTop = 0;
+
+          if (window.innerWidth >= 768 && elNotesSidebar && elNotesSidebar.classList.contains("open")) {
+            const firstVEl = findMatchingBibleVerseEl(bookObj.name, targetChapter, 1);
+            const vText = firstVEl?.querySelector(".verse-text")?.textContent || "";
+            openNotesSidebar(bookObj.name, targetChapter, 1, vText, { smooth: false, focusEditor: false });
+          } else {
+            setTimeout(() => {
+              isSyncingNotes = false;
+              isSyncingBible = false;
+            }, 150);
+          }
+
+          attachChapterSentinelsLater(450);
+          setTimeout(updateTopVisibleVerseReference, 200);
         }
       }
 
@@ -8090,12 +8241,16 @@
 
       function applySelectionAndNavigate(bookName, chapterNum, verseNum) {
         closeTopPicker();
+        ensureBibleTabActive();
+
+        const targetV = parseInt(verseNum, 10) || 1;
+        const targetC = parseInt(chapterNum, 10) || 1;
 
         const targetSelect = document.getElementById("target-window-select");
         if (targetSelect && targetSelect.value === "secondary") {
           state.secondaryBook = bookName;
-          state.secondaryChapter = chapterNum;
-          state.secondaryVerse = verseNum || 1;
+          state.secondaryChapter = targetC;
+          state.secondaryVerse = targetV;
 
           // Se a barra lateral de notas não estiver aberta, abre e garante que a Janela 1 esteja preenchida
           if (elNotesSidebar && !elNotesSidebar.classList.contains("open")) {
@@ -8103,7 +8258,8 @@
               state.currentBook,
               state.currentChapter,
               state.currentVerse || 1,
-              ""
+              "",
+              { focusEditor: false }
             );
           }
 
@@ -8117,18 +8273,54 @@
             }
           }
 
-          loadAndRenderSecondaryChapter(bookName, chapterNum, verseNum || 1);
-          showToast(`Abrindo ${bookName} ${chapterNum}:${verseNum || 1} na Janela 2`);
+          loadAndRenderSecondaryChapter(bookName, targetC, targetV);
+          showToast(`Abrindo ${bookName} ${targetC}:${targetV} na Janela 2`);
           return;
         }
 
-        state.currentBook = bookName;
-        state.currentChapter = chapterNum;
-        state.currentVerse = verseNum || 1;
-        state.targetVerse = verseNum || 1;
+        const bookObj = getBookInfo(bookName);
+        const canonicalBook = bookObj ? bookObj.name : bookName;
+
+        // Caminho rápido sem reconstruir o DOM se o livro e capítulo já estão renderizados
+        if (state.currentBook === canonicalBook && loadedChapters.has(targetC)) {
+          const existingVEl = (typeof findMatchingBibleVerseEl === "function")
+            ? findMatchingBibleVerseEl(canonicalBook, targetC, targetV)
+            : null;
+          if (existingVEl) {
+            state.currentChapter = targetC;
+            state.currentVerse = targetV;
+            updateActiveChapterState(bookObj || { name: canonicalBook, id: "" }, targetC, targetV);
+            localStorage.setItem("acf_current_book", canonicalBook);
+            localStorage.setItem("acf_current_chapter", targetC);
+            localStorage.setItem("acf_current_verse", targetV);
+
+            existingVEl.classList.remove("highlight-target");
+            void existingVEl.offsetWidth;
+            existingVEl.classList.add("highlight-target");
+
+            if (window.innerWidth >= 768) {
+              const vText = existingVEl.querySelector(".verse-text")?.textContent || "";
+              openNotesSidebar(canonicalBook, targetC, targetV, vText, { smooth: true });
+            } else {
+              closeNotesSidebar();
+              if (typeof centerBibleVerseInViewport === "function") {
+                centerBibleVerseInViewport(existingVEl, true);
+              } else {
+                existingVEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            }
+            showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
+            return;
+          }
+        }
+
+        state.currentBook = canonicalBook;
+        state.currentChapter = targetC;
+        state.currentVerse = targetV;
+        state.targetVerse = targetV;
         state.openNoteForTarget = true; // Flag para abrir a janela de notas no desktop
         renderCurrentChapter();
-        showToast(`Indo para ${bookName} ${chapterNum}:${verseNum || 1}`);
+        showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
       }
 
       function initTopPickerListeners() {
@@ -8251,10 +8443,9 @@
           if (jumpBtn) {
             jumpBtn.addEventListener("click", () => {
               closeModal("modal-bookmarks");
-              state.currentBook = b.book;
-              state.currentChapter = b.chapter;
-              state.targetVerse = b.verse;
-              renderCurrentChapter();
+              const targetSelect = document.getElementById("target-window-select");
+              if (targetSelect) targetSelect.value = "primary";
+              applySelectionAndNavigate(b.book, b.chapter, b.verse || 1);
             });
           }
         }
@@ -9287,11 +9478,9 @@
           jumpEl.addEventListener("click", () => {
             saveSearchHistoryQuery(q);
             closeModal("modal-search");
-            state.currentBook = directRef.book;
-            state.currentChapter = directRef.chapter;
-            state.targetVerse = directRef.verse || 1;
-            state.openNoteForTarget = true;
-            renderCurrentChapter();
+            const targetSelect = document.getElementById("target-window-select");
+            if (targetSelect) targetSelect.value = "primary";
+            applySelectionAndNavigate(directRef.book, directRef.chapter, directRef.verse || 1);
           });
           return;
         }
@@ -9643,11 +9832,9 @@
           item.addEventListener("click", () => {
             saveSearchHistoryQuery(query);
             closeModal("modal-search");
-            state.currentBook = res.book;
-            state.currentChapter = res.chapter;
-            state.targetVerse = res.verse;
-            state.openNoteForTarget = true;
-            renderCurrentChapter();
+            const targetSelect = document.getElementById("target-window-select");
+            if (targetSelect) targetSelect.value = "primary";
+            applySelectionAndNavigate(res.book, res.chapter, res.verse);
           });
 
           frag.appendChild(item);
@@ -10377,22 +10564,50 @@
         return closestVerse;
       }
 
+      // Trava mestre de navegação programática (impede conflito com scroll sincronizado durante saltos para versículos)
+      let programmaticNavLock = false;
+      let programmaticNavLockTimer = null;
+
+      function lockProgrammaticNavigation(durationMs = 550) {
+        programmaticNavLock = true;
+        clearTimeout(programmaticNavLockTimer);
+        programmaticNavLockTimer = setTimeout(() => {
+          programmaticNavLock = false;
+        }, durationMs);
+      }
+
       function initBidirectionalScroll() {
         const bibleReader = document.getElementById("bible-reader");
         const notesFeed = document.getElementById("mobile-notes-feed");
         if (!bibleReader || !notesFeed) return;
 
-        // Se o usuário assumir manualmente o controle em uma janela, cancela imediatamente qualquer animação nela
-        ["wheel", "touchstart", "pointerdown"].forEach(evt => {
+        // Se o usuário assumir manualmente o controle por rolagem, libera imediatamente qualquer animação ou trava
+        ["wheel", "touchstart"].forEach(evt => {
           bibleReader.addEventListener(evt, () => {
             cancelBibleScrollAnim();
             isSyncingNotes = false;
+            programmaticNavLock = false;
           }, { passive: true });
           notesFeed.addEventListener(evt, () => {
             cancelNotesScrollAnim();
             isSyncingBible = false;
+            programmaticNavLock = false;
           }, { passive: true });
         });
+        bibleReader.addEventListener("pointerdown", (e) => {
+          if (e.target === bibleReader) {
+            cancelBibleScrollAnim();
+            isSyncingNotes = false;
+            programmaticNavLock = false;
+          }
+        }, { passive: true });
+        notesFeed.addEventListener("pointerdown", (e) => {
+          if (e.target === notesFeed) {
+            cancelNotesScrollAnim();
+            isSyncingBible = false;
+            programmaticNavLock = false;
+          }
+        }, { passive: true });
 
         let notesSyncRaf = null;
         let bibleSyncRaf = null;
@@ -10466,12 +10681,12 @@
           if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
           if (notesFeed.style.display === "none") return;
           if (syncToggle && !syncToggle.checked) return;
-          if (isSyncingNotes) return;
+          if (programmaticNavLock || isSyncingNotes) return;
 
           if (bibleSyncRaf) return;
           bibleSyncRaf = requestAnimationFrame(() => {
             bibleSyncRaf = null;
-            if (!isSyncingNotes) syncDiagramToCenteredBible();
+            if (!programmaticNavLock && !isSyncingNotes) syncDiagramToCenteredBible();
           });
         }, { passive: true });
 
@@ -10481,12 +10696,12 @@
           if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
           if (notesFeed.style.display === "none") return;
           if (syncToggle && !syncToggle.checked) return;
-          if (isSyncingBible) return;
+          if (programmaticNavLock || isSyncingBible) return;
 
           if (notesSyncRaf) return;
           notesSyncRaf = requestAnimationFrame(() => {
             notesSyncRaf = null;
-            if (!isSyncingBible) syncBibleToActiveDiagram(true);
+            if (!programmaticNavLock && !isSyncingBible) syncBibleToActiveDiagram(true);
           });
         }, { passive: true });
 
