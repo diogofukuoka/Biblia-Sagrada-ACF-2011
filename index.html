@@ -1263,16 +1263,38 @@
       pointer-events: auto;
     }
 
-    /* Busca */
+    /* Busca Avançada (Estilo MyBible) */
+    #modal-search .modal-dialog {
+      max-width: 780px;
+      width: 96%;
+      max-height: 90vh;
+    }
+
+    #modal-search .modal-body {
+      padding: 0.9rem 1.15rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     .search-input-wrap {
       position: relative;
-      margin-bottom: 1rem;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .search-input-field-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
     }
 
     .search-main-input {
       width: 100%;
-      padding: 0.75rem 1rem 0.75rem 2.5rem;
-      font-size: 0.95rem;
+      padding: 0.65rem 2.15rem 0.65rem 2.35rem;
+      font-size: 0.92rem;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background-color: var(--bg);
@@ -1289,7 +1311,7 @@
 
     .search-input-icon {
       position: absolute;
-      left: 0.85rem;
+      left: 0.78rem;
       top: 50%;
       transform: translateY(-50%);
       width: 16px;
@@ -1297,17 +1319,311 @@
       stroke: var(--text-muted);
       stroke-width: 2;
       fill: none;
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .search-action-btn {
+      padding: 0.58rem 0.72rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .search-action-btn:hover,
+    .search-action-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .search-action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-action-btn.primary:hover {
+      filter: brightness(1.06);
+      color: #fff;
+    }
+
+    .mybible-controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      margin-bottom: 0.55rem;
+    }
+
+    .mybible-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+    }
+
+    .mybible-select-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mybible-select {
+      padding: 0.28rem 0.5rem;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--ui-bg);
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+      max-width: 210px;
+    }
+
+    .mybible-select:focus {
+      border-color: var(--accent);
+    }
+
+    .mybible-custom-range {
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .mybible-custom-range.visible {
+      display: inline-flex;
+    }
+
+    .mybible-flag-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.18rem 0.42rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .mybible-flag-label:hover {
+      background: var(--ui-bg);
+      border-color: var(--border);
+    }
+
+    .mybible-flag-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    .mybible-flag-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--ui-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 0.22rem;
+    }
+
+    .mybible-help-drawer {
+      display: none;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--ui-bg);
+      margin-bottom: 0.55rem;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .mybible-help-drawer.open {
+      display: block;
+    }
+
+    .mybible-help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.4rem 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    .mybible-help-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .mybible-syntax-insert {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mybible-syntax-insert:hover {
+      border-color: var(--accent);
+    }
+
+    .mybible-active-summary {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.72rem;
+    }
+
+    .mybible-active-summary.visible {
+      display: flex;
+    }
+
+    .mybible-query-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mybible-query-tag.exclude {
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.3);
+      background: rgba(185, 28, 28, 0.06);
+    }
+
+    [data-theme="escuro"] .mybible-query-tag.exclude {
+      color: #fca5a5;
+      border-color: rgba(252, 165, 165, 0.3);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .mybible-book-strip {
+      display: none;
+      gap: 0.3rem;
+      overflow-x: auto;
+      padding: 0.15rem 0 0.45rem;
+      margin-bottom: 0.35rem;
+      scrollbar-width: thin;
+      flex-shrink: 0;
+    }
+
+    .mybible-book-strip.visible {
+      display: flex;
+    }
+
+    .mybible-book-chip {
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .mybible-book-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mybible-book-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .search-results-scroll {
+      flex: 1;
+      min-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .search-results-list {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      margin-top: 0.5rem;
+      margin-top: 0.15rem;
     }
 
     .search-result-item {
-      padding: 0.75rem 1rem;
+      padding: 0.72rem 0.95rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background-color: var(--ui-bg);
@@ -1326,21 +1642,134 @@
       color: var(--accent);
       font-size: 0.875rem;
       margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
     }
 
     .search-res-text {
       font-family: var(--font-reading);
       font-size: 0.9rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text-primary);
     }
 
-    .search-res-text mark {
-      background-color: var(--highlight-verse);
+    .search-res-text mark,
+    .search-res-text mark.hl-0 {
+      background-color: rgba(250, 204, 21, 0.42);
       color: inherit;
       padding: 0 2px;
       border-radius: 2px;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .search-res-text mark.hl-1 {
+      background-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .search-res-text mark.hl-2 {
+      background-color: rgba(52, 211, 153, 0.32);
+    }
+
+    .search-res-text mark.hl-3 {
+      background-color: rgba(192, 132, 252, 0.32);
+    }
+
+    [data-theme="escuro"] .search-res-text mark,
+    [data-theme="escuro"] .search-res-text mark.hl-0 {
+      background-color: rgba(250, 204, 21, 0.32);
+      color: #fef08a;
+    }
+
+    [data-theme="escuro"] .search-res-text mark.hl-1 {
+      background-color: rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+    }
+
+    [data-theme="escuro"] .search-res-text mark.hl-2 {
+      background-color: rgba(52, 211, 153, 0.28);
+      color: #a7f3d0;
+    }
+
+    [data-theme="escuro"] .search-res-text mark.hl-3 {
+      background-color: rgba(192, 132, 252, 0.28);
+      color: #e9d5ff;
+    }
+
+    .search-res-span-verse {
+      display: block;
+      margin-top: 0.2rem;
+    }
+
+    .search-res-span-vnum {
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 0.3rem;
+    }
+
+    .search-history-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.5rem 0;
+    }
+
+    .search-history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .search-history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-history-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .search-load-more-btn {
+      margin-top: 0.35rem;
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-load-more-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      #modal-search .modal-dialog {
+        width: 100%;
+        max-height: 94vh;
+      }
+      .mybible-select {
+        max-width: 155px;
+      }
     }
 
     /* Modal de Controle de Fonte */
@@ -3223,29 +3652,158 @@
     </div>
   </div>
 
-  <!-- MODAL: BUSCA INTELIGENTE (BÍBLIA + DIAGRAMAÇÕES) -->
+  <!-- MODAL: BUSCA AVANÇADA ESTILO MYBIBLE (BÍBLIA + DIAGRAMAÇÕES) -->
   <div class="modal-backdrop" id="modal-search" role="dialog" aria-modal="true" aria-labelledby="modal-search-title">
-    <div class="modal-dialog" style="max-width: 620px;">
+    <div class="modal-dialog">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-search-title">Busca Bíblica e de Diagramações (Ctrl+K)</h3>
-        <button class="modal-close-btn" data-close="modal-search">&times;</button>
+        <div style="display:flex; align-items:center; gap:0.4rem;">
+          <button type="button" class="search-action-btn" id="btn-toggle-search-help" title="Guia de sintaxe estilo MyBible">? Sintaxe</button>
+          <button class="modal-close-btn" data-close="modal-search">&times;</button>
+        </div>
       </div>
       <div class="modal-body">
-        <div class="search-input-wrap" style="margin-bottom: 0.65rem;">
-          <svg class="search-input-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" class="search-main-input" id="search-keyword-input" placeholder="Ex: Salmos 23:1, João 3:16, termo bíblico ou rótulo da sua diagramação..." autofocus />
+        <div class="search-input-wrap">
+          <div class="search-input-field-box">
+            <svg class="search-input-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-main-input" id="search-keyword-input" placeholder='Ex: graça fé ~lei +2  |  "salvação das almas"  |  sant* +r  |  Rm 8:28' autofocus />
+            <button type="button" class="search-clear-btn" id="btn-clear-search-input" title="Limpar busca" aria-label="Limpar busca">&times;</button>
+          </div>
+          <button type="button" class="search-action-btn primary" id="btn-run-search" title="Executar busca (Enter)">Buscar</button>
         </div>
-        <div class="testament-tabs" style="margin-bottom: 0.75rem;">
+
+        <!-- Guia Rápido de Sintaxe MyBible (Expansível) -->
+        <div class="mybible-help-drawer" id="mybible-help-drawer">
+          <div style="font-weight:700; color:var(--text-primary);">Sintaxe Avançada (padrão MyBible) — clique em um operador para inserir:</div>
+          <div class="mybible-help-grid">
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert="*">sant*</button><span>Curinga: qualquer sequência de letras</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert="_">salv_</button><span>Sublinhado (_) ou ?: exatamente 1 letra</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert='""'>"frase exata"</button><span>Sequência exata de palavras ("" = aspas literais)</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert="~">~termo</button><span>Excluir versículos/estudos com este termo (NÃO)</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" | ">a | b</button><span>OU lógico: contém qualquer um dos termos</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +r">+r</button><span>Exigir palavras na mesma ordem digitada</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +3">+0 .. +10</button><span>Proximidade: termos em até N versículos vizinhos</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +w">+w / -w</button><span>Palavras inteiras (ligar / desligar na consulta)</span></div>
+            <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +c">+c / +a</button><span>Diferenciar Maiúsc./Minúsc. (+c) ou Acentos (+a)</span></div>
+          </div>
+        </div>
+
+        <!-- Abas de Escopo Principal -->
+        <div class="testament-tabs" style="margin-bottom: 0.5rem; flex-shrink: 0;">
           <button type="button" class="testament-tab active" data-search-scope="all">Tudo (Bíblia + Estudos)</button>
           <button type="button" class="testament-tab" data-search-scope="bible">Texto Bíblico (ACF)</button>
           <button type="button" class="testament-tab" data-search-scope="notes">Minhas Diagramações</button>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="search-feedback">Digite uma referência ou termo</span>
-          <span style="font-size:0.75rem; font-weight:600; color:var(--accent);" id="search-count"></span>
+
+        <!-- Painel de Parâmetros e Filtros (Estilo MyBible) -->
+        <div class="mybible-controls-panel" style="flex-shrink: 0;">
+          <div class="mybible-row">
+            <label class="mybible-select-group">
+              <span>Intervalo:</span>
+              <select class="mybible-select" id="search-book-preset">
+                <option value="all">Bíblia Inteira (66 livros)</option>
+                <option value="current_book">Livro Atual</option>
+                <option value="current_chapter">Capítulo Atual</option>
+                <option value="at">Antigo Testamento (Gn–Ml)</option>
+                <option value="nt">Novo Testamento (Mt–Ap)</option>
+                <option value="pentateuco">Pentateuco (Gn–Dt)</option>
+                <option value="historicos">Históricos (Js–Et)</option>
+                <option value="poeticos">Poéticos (Jó–Ct)</option>
+                <option value="profetas_maiores">Profetas Maiores (Is–Dn)</option>
+                <option value="profetas_menores">Profetas Menores (Os–Ml)</option>
+                <option value="evangelhos">Evangelhos (Mt–Jo)</option>
+                <option value="evangelhos_atos">Evangelhos + Atos (Mt–At)</option>
+                <option value="paulinas">Epístolas Paulinas (Rm–Fm)</option>
+                <option value="gerais">Epístolas Gerais (Hb–Jd)</option>
+                <option value="custom">Personalizado (De → Até)</option>
+              </select>
+            </label>
+
+            <div class="mybible-custom-range" id="search-custom-range-wrap">
+              <label class="mybible-select-group">
+                <span>De:</span>
+                <select class="mybible-select" id="search-book-from" style="max-width:135px;"></select>
+              </label>
+              <label class="mybible-select-group">
+                <span>Até:</span>
+                <select class="mybible-select" id="search-book-to" style="max-width:135px;"></select>
+              </label>
+            </div>
+
+            <label class="mybible-select-group" title="Distância máxima em versículos entre os termos (+0 a +10)">
+              <span>Distância:</span>
+              <select class="mybible-select" id="search-verse-range" style="max-width:155px;">
+                <option value="0">Mesmo versículo (+0)</option>
+                <option value="1">Até +1 versículo</option>
+                <option value="2">Até +2 versículos</option>
+                <option value="3">Até +3 versículos</option>
+                <option value="4">Até +4 versículos</option>
+                <option value="5">Até +5 versículos</option>
+                <option value="7">Até +7 versículos</option>
+                <option value="10">Até +10 versículos</option>
+              </select>
+            </label>
+
+            <label class="mybible-select-group" id="search-note-section-wrap" title="Filtrar parte específica das suas diagramações">
+              <span>Diagramação:</span>
+              <select class="mybible-select" id="search-note-section" style="max-width:165px;">
+                <option value="all">Toda a diagramação</option>
+                <option value="sec1">I. Diagramador</option>
+                <option value="sec2">II. Fraseamento</option>
+                <option value="brackets">Somente [Trechos]</option>
+                <option value="labels">Somente Rótulos →</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="mybible-row">
+            <label class="mybible-flag-label" title="Busca palavras completas; use * para radicais (ex: sant*)">
+              <input type="checkbox" id="opt-search-whole-words" checked />
+              <span>Palavras inteiras</span>
+              <span class="mybible-flag-code">+w</span>
+            </label>
+            <label class="mybible-flag-label" title="Diferenciar maiúsculas de minúsculas (ex: Senhor vs senhor)">
+              <input type="checkbox" id="opt-search-case" />
+              <span>Maiúsc./Minúsc.</span>
+              <span class="mybible-flag-code">+c</span>
+            </label>
+            <label class="mybible-flag-label" title="Diferenciar acentos e cedilha (ex: fé vs fe)">
+              <input type="checkbox" id="opt-search-accents" />
+              <span>Acentos</span>
+              <span class="mybible-flag-code">+a</span>
+            </label>
+            <label class="mybible-flag-label" title="Exigir que os termos apareçam na mesma ordem digitada">
+              <input type="checkbox" id="opt-search-order" />
+              <span>Ordem exata</span>
+              <span class="mybible-flag-code">+r</span>
+            </label>
+            <label class="mybible-flag-label" title="Interpretar a consulta como Expressão Regular (RegExp)">
+              <input type="checkbox" id="opt-search-regex" />
+              <span>Regex</span>
+            </label>
+          </div>
         </div>
-        <div class="search-results-list" id="search-results-box">
-          <!-- Resultados da busca renderizados aqui -->
+
+        <!-- Resumo dos operadores interpretados -->
+        <div class="mybible-active-summary" id="mybible-active-summary"></div>
+
+        <!-- Barra de status e estatísticas -->
+        <div class="search-status-bar">
+          <span style="font-size:0.76rem; color:var(--text-muted);" id="search-feedback">Digite uma referência ou consulta (suporta *, _, "frase", ~excluir, |, +r, +0..+10)</span>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span style="font-size:0.76rem; font-weight:700; color:var(--accent);" id="search-count"></span>
+            <button type="button" class="search-action-btn" id="btn-copy-search-results" style="display:none; padding:0.2rem 0.5rem; font-size:0.72rem;" title="Copiar referências e resultados filtrados">Copiar</button>
+          </div>
+        </div>
+
+        <!-- Distribuição de ocorrências por livro (estilo MyBible) -->
+        <div class="mybible-book-strip" id="mybible-book-strip"></div>
+
+        <!-- Lista rolável de resultados -->
+        <div class="search-results-scroll">
+          <div class="search-results-list" id="search-results-box">
+            <!-- Resultados da busca renderizados aqui -->
+          </div>
         </div>
       </div>
     </div>
@@ -7735,58 +8293,984 @@
       }
 
       // ------------------------------------------------------------------------
-      // 11. BUSCA INTELIGENTE (REFERÊNCIAS DIRETAS, TEXTO BÍBLICO E DIAGRAMAÇÕES)
+      // 11. BUSCA AVANÇADA ESTILO MYBIBLE (BÍBLIA ACF + DIAGRAMAÇÕES)
       // ------------------------------------------------------------------------
-      const REF_REGEX = /^([0-9]?\s*[a-zA-ZÀ-ÿ]+)\s*([0-9]+)(?:[:,\s]+([0-9]+))?$/i;
+      const REF_REGEX = /^([0-9]?\s*[a-zA-ZÀ-ÿ]+)\s*([0-9]+)(?:[:,\s]+([0-9]+)(?:\s*[-–]\s*([0-9]+))?)?$/i;
       let currentSearchScope = "all"; // "all" | "bible" | "notes"
 
+      const SEARCH_BOOK_PRESETS = {
+        all: [0, 65],
+        at: [0, 38],
+        nt: [39, 65],
+        pentateuco: [0, 4],
+        historicos: [5, 16],
+        poeticos: [17, 21],
+        profetas_maiores: [22, 26],
+        profetas_menores: [27, 38],
+        evangelhos: [39, 42],
+        evangelhos_atos: [39, 43],
+        paulinas: [44, 56],
+        gerais: [57, 64]
+      };
+
+      const searchEngineState = {
+        allResults: [],
+        filteredBook: "ALL",
+        pageSize: 80,
+        shownCount: 80,
+        lastParsed: null,
+        lastQuery: "",
+        normCacheKey: "",
+        normBibleCache: null,
+        runId: 0
+      };
+
+      const SEARCH_HISTORY_KEY = "acf_mybible_search_history";
+
+      function getSearchHistory() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveSearchHistoryQuery(q) {
+        const clean = (q || "").trim();
+        if (!clean || clean.length < 2) return;
+        const list = getSearchHistory().filter(item => item.toLowerCase() !== clean.toLowerCase());
+        list.unshift(clean);
+        try {
+          localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch (_) {}
+      }
+
+      function clearSearchHistory() {
+        try { localStorage.removeItem(SEARCH_HISTORY_KEY); } catch (_) {}
+      }
+
       function parseBibleReference(input) {
-        const match = input.trim().match(REF_REGEX);
+        const clean = (input || "").trim();
+        // Não confundir consultas com operadores MyBible (+, ~, *, _, ?, ", |, /) com referência direta
+        if (/[*~_?"|+/\\()]/.test(clean)) return null;
+        const match = clean.match(REF_REGEX);
         if (!match) return null;
         const bookNameRaw = match[1].trim();
         const chapterNum = parseInt(match[2], 10);
         const verseNum = match[3] ? parseInt(match[3], 10) : 0;
+        const verseEnd = match[4] ? parseInt(match[4], 10) : 0;
 
         const bookObj = getBookInfo(bookNameRaw);
         if (bookObj && chapterNum >= 1 && chapterNum <= bookObj.chapters) {
           return {
             book: bookObj.name,
             chapter: chapterNum,
-            verse: verseNum
+            verse: verseNum,
+            verseEnd: verseEnd && verseEnd >= verseNum ? verseEnd : 0
           };
         }
         return null;
       }
 
-      async function performSearch(query) {
-        const q = query.trim();
-        if (!q) {
-          el.searchResultsBox.innerHTML = "";
-          el.searchFeedback.textContent = "Digite uma referência ou termo";
-          el.searchCount.textContent = "";
+      function normalizeSearchStr(str, caseSensitive, accentSensitive) {
+        let out = String(str || "");
+        if (!accentSensitive) {
+          out = out.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        if (!caseSensitive) {
+          out = out.toLowerCase();
+        }
+        return out;
+      }
+
+      function buildNormIndexMap(originalStr, caseSensitive, accentSensitive) {
+        const src = String(originalStr || "");
+        let norm = "";
+        const origStart = [];
+        const origEnd = [];
+        for (let i = 0; i < src.length; i++) {
+          const ch = src[i];
+          let piece = accentSensitive ? ch : ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (!caseSensitive) piece = piece.toLowerCase();
+          for (let j = 0; j < piece.length; j++) {
+            norm += piece[j];
+            origStart.push(i);
+            origEnd.push(i + 1);
+          }
+        }
+        return { norm, origStart, origEnd };
+      }
+
+      const WORD_CHAR_RE = /[\p{L}\p{N}]/u;
+      function isSearchWordChar(ch) {
+        return ch ? WORD_CHAR_RE.test(ch) : false;
+      }
+
+      function getSearchUiOptions() {
+        const wholeWordsEl = document.getElementById("opt-search-whole-words");
+        const caseEl = document.getElementById("opt-search-case");
+        const accentsEl = document.getElementById("opt-search-accents");
+        const orderEl = document.getElementById("opt-search-order");
+        const regexEl = document.getElementById("opt-search-regex");
+        const rangeEl = document.getElementById("search-verse-range");
+        const noteSecEl = document.getElementById("search-note-section");
+        return {
+          wholeWords: wholeWordsEl ? wholeWordsEl.checked : true,
+          caseSensitive: caseEl ? caseEl.checked : false,
+          accentSensitive: accentsEl ? accentsEl.checked : false,
+          keepOrder: orderEl ? orderEl.checked : false,
+          regexMode: regexEl ? regexEl.checked : false,
+          verseRange: rangeEl ? Math.max(0, parseInt(rangeEl.value, 10) || 0) : 0,
+          noteSection: noteSecEl ? noteSecEl.value : "all"
+        };
+      }
+
+      function compileMyBibleMatcher(rawTerm, isPhrase, opts, colorIdx) {
+        const normTerm = normalizeSearchStr(rawTerm, opts.caseSensitive, opts.accentSensitive);
+        if (!normTerm) return null;
+
+        let pattern = "";
+        let prevWasSpace = false;
+        for (let i = 0; i < normTerm.length; i++) {
+          const ch = normTerm[i];
+          if (ch === "*") {
+            if (isPhrase) {
+              const prevCh = normTerm[i - 1];
+              const nextCh = normTerm[i + 1];
+              const standalone = (!prevCh || /\s/.test(prevCh)) && (!nextCh || /\s/.test(nextCh));
+              pattern += standalone ? "[\\p{L}\\p{N}\\s,;:.!?—–()-]*?" : "[\\p{L}\\p{N}]*";
+            } else {
+              pattern += "[\\p{L}\\p{N}]*";
+            }
+            prevWasSpace = false;
+          } else if (ch === "_" || ch === "?") {
+            pattern += "[\\p{L}\\p{N}]";
+            prevWasSpace = false;
+          } else if (/\s/.test(ch)) {
+            if (!prevWasSpace) {
+              // Em frases exatas, permite pontuação leve entre palavras (vírgulas, ponto-e-vírgula etc.)
+              pattern += "[\\s,;:.!?—–()«»\"'-]+";
+              prevWasSpace = true;
+            }
+          } else {
+            pattern += escapeRegex(ch);
+            prevWasSpace = false;
+          }
+        }
+
+        const firstCh = normTerm[0];
+        const lastCh = normTerm[normTerm.length - 1];
+        const requireLeftBoundary = Boolean(opts.wholeWords) && firstCh !== "*" && (isSearchWordChar(firstCh) || firstCh === "_" || firstCh === "?");
+        const requireRightBoundary = Boolean(opts.wholeWords) && lastCh !== "*" && (isSearchWordChar(lastCh) || lastCh === "_" || lastCh === "?");
+
+        try {
+          const regex = new RegExp(pattern, "gu");
+          return {
+            raw: rawTerm,
+            norm: normTerm,
+            isPhrase,
+            regex,
+            requireLeftBoundary,
+            requireRightBoundary,
+            colorIdx: colorIdx % 4
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function findMatcherHits(matcher, normText) {
+        const hits = [];
+        if (!matcher || !matcher.regex || !normText) return hits;
+        const re = matcher.regex;
+        re.lastIndex = 0;
+        let m;
+        let guard = 0;
+        while ((m = re.exec(normText)) !== null && guard++ < 500) {
+          const start = m.index;
+          const end = start + m[0].length;
+          if (end === start) {
+            re.lastIndex = start + 1;
+            continue;
+          }
+          const leftOk = !matcher.requireLeftBoundary || !isSearchWordChar(normText[start - 1]);
+          const rightOk = !matcher.requireRightBoundary || !isSearchWordChar(normText[end]);
+          if (leftOk && rightOk) {
+            hits.push({ start, end, colorIdx: matcher.colorIdx });
+          } else {
+            // Avança 1 posição para não perder ocorrência válida adjacente
+            re.lastIndex = start + 1;
+          }
+        }
+        return hits;
+      }
+
+      function parseMyBibleQuery(rawQuery, uiOpts) {
+        const q = (rawQuery || "").trim();
+        const effective = Object.assign({}, uiOpts);
+        const inlineFlags = [];
+
+        // Suporte a Regex explícito via /padrao/flags ou checkbox Regex
+        const slashRegexMatch = q.match(/^\/(.+)\/([gimsuy]*)$/);
+        if (effective.regexMode || slashRegexMatch) {
+          const rawPattern = slashRegexMatch ? slashRegexMatch[1] : q;
+          let flags = slashRegexMatch ? slashRegexMatch[2] : "";
+          if (!flags.includes("g")) flags += "g";
+          if (!effective.caseSensitive && !flags.includes("i")) flags += "i";
+          try {
+            const compiled = new RegExp(rawPattern, flags);
+            effective.regexMode = true;
+            effective.accentSensitive = true; // Regex atua diretamente sobre o texto preservado
+            return {
+              error: null,
+              effective,
+              inlineFlags: slashRegexMatch ? ["Regex /.../"] : ["Regex"],
+              isRegex: true,
+              regexMatcher: {
+                raw: rawPattern,
+                regex: compiled,
+                requireLeftBoundary: false,
+                requireRightBoundary: false,
+                colorIdx: 0
+              },
+              includeGroups: [],
+              excludeMatchers: []
+            };
+          } catch (err) {
+            return {
+              error: `Expressão regular inválida: ${err.message}`,
+              effective,
+              inlineFlags: [],
+              isRegex: true,
+              includeGroups: [],
+              excludeMatchers: []
+            };
+          }
+        }
+
+        // Tokenização MyBible: preserva "frases com ""aspas""", ~exclusão, | (OU), parênteses e flags +w/-w/+c/-c/+a/-a/+r/-r/+0..+20
+        const tokens = [];
+        let i = 0;
+        const len = q.length;
+        while (i < len) {
+          while (i < len && /\s/.test(q[i])) i++;
+          if (i >= len) break;
+
+          const ch = q[i];
+          if (ch === "(" || ch === ")" || ch === "|") {
+            tokens.push({ type: ch });
+            i++;
+            continue;
+          }
+
+          // Exclusão ~"frase" ou -"frase" ou ~termo
+          let negated = false;
+          if ((ch === "~" || ch === "-") && i + 1 < len && !/\s/.test(q[i + 1])) {
+            // Verifica primeiro se é uma flag inline -w, -c, -a, -r
+            const flagCheck = q.slice(i).match(/^(-[wcar])(?=\s|$|\))/i);
+            if (!flagCheck) {
+              negated = true;
+              i++;
+            }
+          }
+
+          // Frase entre aspas ("..." com "" escapado)
+          if (i < len && (q[i] === '"' || q[i] === '“')) {
+            const closeChar = q[i] === '“' ? '”' : '"';
+            i++;
+            let buf = "";
+            while (i < len) {
+              if (q[i] === closeChar || q[i] === '"') {
+                if (q[i + 1] === '"' || q[i + 1] === closeChar) {
+                  buf += '"';
+                  i += 2;
+                  continue;
+                }
+                i++;
+                break;
+              }
+              buf += q[i];
+              i++;
+            }
+            if (buf.trim()) {
+              tokens.push({ type: "term", value: buf.trim(), isPhrase: true, negated });
+            }
+            continue;
+          }
+
+          // Palavra comum ou flag inline
+          let start = i;
+          while (i < len && !/[\s|()]/.test(q[i])) i++;
+          const word = q.slice(start, i);
+          if (!word) continue;
+
+          // Verifica flags inline MyBible (quando não negadas via ~)
+          if (!negated) {
+            if (/^[+-]w$/i.test(word)) {
+              effective.wholeWords = word[0] === "+";
+              inlineFlags.push(word.toLowerCase());
+              continue;
+            }
+            if (/^[+-]c$/i.test(word)) {
+              effective.caseSensitive = word[0] === "+";
+              inlineFlags.push(word.toLowerCase());
+              continue;
+            }
+            if (/^[+-]a$/i.test(word)) {
+              effective.accentSensitive = word[0] === "+";
+              inlineFlags.push(word.toLowerCase());
+              continue;
+            }
+            if (/^[+-]r$/i.test(word)) {
+              effective.keepOrder = word[0] === "+";
+              inlineFlags.push(word.toLowerCase());
+              continue;
+            }
+            const rangeMatch = word.match(/^\+(\d{1,2})$/);
+            if (rangeMatch) {
+              effective.verseRange = Math.min(20, Math.max(0, parseInt(rangeMatch[1], 10)));
+              inlineFlags.push(`+${effective.verseRange}`);
+              continue;
+            }
+            if (word === "OR" || word === "OU") {
+              tokens.push({ type: "|" });
+              continue;
+            }
+          }
+
+          tokens.push({ type: "term", value: word, isPhrase: false, negated });
+        }
+
+        // Agrupa termos conectados por | em grupos OR; cada grupo é combinado por AND
+        const includeRawGroups = [];
+        const excludeRawTerms = [];
+        let expectOrJoin = false;
+
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          if (tok.type === "(" || tok.type === ")") {
+            continue;
+          }
+          if (tok.type === "|") {
+            if (includeRawGroups.length > 0) expectOrJoin = true;
+            continue;
+          }
+          if (tok.type === "term") {
+            if (tok.negated) {
+              excludeRawTerms.push(tok);
+              expectOrJoin = false;
+            } else if (expectOrJoin && includeRawGroups.length > 0) {
+              includeRawGroups[includeRawGroups.length - 1].push(tok);
+              expectOrJoin = false;
+            } else {
+              includeRawGroups.push([tok]);
+              expectOrJoin = false;
+            }
+          }
+        }
+
+        const includeGroups = [];
+        includeRawGroups.forEach((rawGroup, gIdx) => {
+          const compiledGroup = rawGroup
+            .map(tok => compileMyBibleMatcher(tok.value, tok.isPhrase, effective, gIdx))
+            .filter(Boolean);
+          if (compiledGroup.length > 0) includeGroups.push(compiledGroup);
+        });
+
+        const excludeMatchers = excludeRawTerms
+          .map(tok => compileMyBibleMatcher(tok.value, tok.isPhrase, effective, 0))
+          .filter(Boolean);
+
+        return {
+          error: null,
+          effective,
+          inlineFlags,
+          isRegex: false,
+          regexMatcher: null,
+          includeGroups,
+          excludeMatchers
+        };
+      }
+
+      function evaluateSingleUnit(normText, parsed) {
+        if (!normText) return null;
+        if (parsed.isRegex) {
+          const hits = findMatcherHits(parsed.regexMatcher, normText);
+          return hits.length > 0 ? { hits, totalHits: hits.length } : null;
+        }
+        if (parsed.includeGroups.length === 0) return null;
+
+        // 1. Checa exclusões (~termo)
+        for (let e = 0; e < parsed.excludeMatchers.length; e++) {
+          if (findMatcherHits(parsed.excludeMatchers[e], normText).length > 0) return null;
+        }
+
+        // 2. Checa todos os grupos obrigatórios (AND entre grupos, OR dentro de cada grupo)
+        const perGroupHits = [];
+        const allHits = [];
+        for (let g = 0; g < parsed.includeGroups.length; g++) {
+          const group = parsed.includeGroups[g];
+          const gHits = [];
+          for (let m = 0; m < group.length; m++) {
+            const found = findMatcherHits(group[m], normText);
+            for (let k = 0; k < found.length; k++) gHits.push(found[k]);
+          }
+          if (gHits.length === 0) return null;
+          gHits.sort((a, b) => a.start - b.start);
+          perGroupHits.push(gHits);
+          for (let k = 0; k < gHits.length; k++) allHits.push(gHits[k]);
+        }
+
+        // 3. Se +r (Ordem exata), verifica existência de sequência crescente entre os grupos
+        if (parsed.effective.keepOrder && perGroupHits.length > 1) {
+          let cursor = -1;
+          for (let g = 0; g < perGroupHits.length; g++) {
+            const nextHit = perGroupHits[g].find(h => h.start >= cursor);
+            if (!nextHit) return null;
+            cursor = nextHit.end;
+          }
+        }
+
+        return { hits: allHits, totalHits: allHits.length };
+      }
+
+      // Avaliação de janela multi-versículos (+1 .. +10 estilo MyBible) dentro de um capítulo
+      function findChapterProximityMatches(chapterItems, parsed) {
+        const matches = [];
+        const maxDist = parsed.effective.verseRange;
+        if (maxDist <= 0 || parsed.isRegex || parsed.includeGroups.length <= 1) {
+          for (let idx = 0; idx < chapterItems.length; idx++) {
+            const item = chapterItems[idx];
+            const res = evaluateSingleUnit(item.normText, parsed);
+            if (res) {
+              matches.push({
+                startIdx: idx,
+                endIdx: idx,
+                totalHits: res.totalHits,
+                perItemHits: { [idx]: res.hits }
+              });
+            }
+          }
+          return matches;
+        }
+
+        const n = chapterItems.length;
+        const gCount = parsed.includeGroups.length;
+        const preExcluded = new Array(n).fill(false);
+        const preGroupHits = new Array(n);
+
+        for (let idx = 0; idx < n; idx++) {
+          const normText = chapterItems[idx].normText;
+          for (let e = 0; e < parsed.excludeMatchers.length; e++) {
+            if (findMatcherHits(parsed.excludeMatchers[e], normText).length > 0) {
+              preExcluded[idx] = true;
+              break;
+            }
+          }
+          const gArr = new Array(gCount);
+          let hasAny = false;
+          for (let g = 0; g < gCount; g++) {
+            const group = parsed.includeGroups[g];
+            const gHits = [];
+            for (let m = 0; m < group.length; m++) {
+              const found = findMatcherHits(group[m], normText);
+              for (let k = 0; k < found.length; k++) gHits.push(found[k]);
+            }
+            if (gHits.length > 0) {
+              gHits.sort((a, b) => a.start - b.start);
+              gArr[g] = gHits;
+              hasAny = true;
+            } else {
+              gArr[g] = null;
+            }
+          }
+          preGroupHits[idx] = hasAny ? gArr : null;
+        }
+
+        const spanSatisfies = (a, b) => {
+          if (chapterItems[b].verse - chapterItems[a].verse > maxDist) return false;
+          for (let k = a; k <= b; k++) {
+            if (preExcluded[k]) return false;
+          }
+          if (!parsed.effective.keepOrder) {
+            for (let g = 0; g < gCount; g++) {
+              let foundG = false;
+              for (let k = a; k <= b; k++) {
+                if (preGroupHits[k] && preGroupHits[k][g]) {
+                  foundG = true;
+                  break;
+                }
+              }
+              if (!foundG) return false;
+            }
+            return true;
+          }
+          // Com +r: exige ordem crescente de (itemIdx, charPos) ao longo do span [a..b]
+          let curItem = a;
+          let curPos = -1;
+          for (let g = 0; g < gCount; g++) {
+            let placed = false;
+            for (let k = curItem; k <= b; k++) {
+              const gh = preGroupHits[k] && preGroupHits[k][g];
+              if (!gh) continue;
+              const minPos = (k === curItem) ? curPos : -1;
+              const hit = gh.find(h => h.start >= minPos);
+              if (hit) {
+                curItem = k;
+                curPos = hit.end;
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) return false;
+          }
+          return true;
+        };
+
+        const seenSpans = new Set();
+        for (let i = 0; i < n; i++) {
+          if (preExcluded[i] || !preGroupHits[i]) continue;
+          let foundJ = -1;
+          for (let j = i; j < n; j++) {
+            if (chapterItems[j].verse - chapterItems[i].verse > maxDist) break;
+            if (preExcluded[j]) break;
+            if (preGroupHits[j] && spanSatisfies(i, j)) {
+              foundJ = j;
+              break;
+            }
+          }
+          if (foundJ === -1) continue;
+
+          // Contrai início para a janela mínima mais justa possível [tightI .. foundJ]
+          let tightI = i;
+          while (tightI < foundJ && spanSatisfies(tightI + 1, foundJ)) {
+            tightI++;
+          }
+
+          const spanKey = `${tightI}_${foundJ}`;
+          if (seenSpans.has(spanKey)) continue;
+          seenSpans.add(spanKey);
+
+          const perItemHits = {};
+          let totalHits = 0;
+          for (let k = tightI; k <= foundJ; k++) {
+            const gArr = preGroupHits[k];
+            if (!gArr) continue;
+            const list = [];
+            for (let g = 0; g < gCount; g++) {
+              if (gArr[g]) {
+                for (let h = 0; h < gArr[g].length; h++) list.push(gArr[g][h]);
+              }
+            }
+            if (list.length > 0) {
+              perItemHits[k] = list;
+              totalHits += list.length;
+            }
+          }
+
+          matches.push({
+            startIdx: tightI,
+            endIdx: foundJ,
+            totalHits,
+            perItemHits
+          });
+        }
+
+        return matches;
+      }
+
+      function extractNoteSectionText(plainText, sectionFilter) {
+        if (!plainText || !sectionFilter || sectionFilter === "all") return plainText || "";
+        const sec2Match = plainText.match(/(?:^|\n)\s*II\.\s*AN[ÁA]LISE\s+DE\s+FRASEAMENTO/i);
+        const sec2Idx = sec2Match ? sec2Match.index : -1;
+
+        if (sectionFilter === "sec1") {
+          return sec2Idx >= 0 ? plainText.slice(0, sec2Idx).trim() : plainText;
+        }
+        if (sectionFilter === "sec2") {
+          return sec2Idx >= 0 ? plainText.slice(sec2Idx).trim() : "";
+        }
+        if (sectionFilter === "brackets") {
+          const allBrackets = [];
+          const re = /\[([^\]]+)\]/g;
+          let m;
+          while ((m = re.exec(plainText)) !== null) {
+            allBrackets.push(`[${m[1].trim()}]`);
+          }
+          return allBrackets.join("\n");
+        }
+        if (sectionFilter === "labels") {
+          const lines = plainText.split(/\r?\n/);
+          const labelLines = [];
+          for (let i = 0; i < lines.length; i++) {
+            const arrowIdx = lines[i].search(/(?:→|->|=>)/);
+            if (arrowIdx >= 0) {
+              labelLines.push(lines[i].slice(arrowIdx).trim());
+            }
+          }
+          return labelLines.join("\n");
+        }
+        return plainText;
+      }
+
+      function highlightOriginalText(rawText, parsed, maxContextMode = false) {
+        if (!rawText) return "";
+        const eff = parsed.effective;
+        const map = parsed.isRegex
+          ? { norm: rawText, origStart: null, origEnd: null }
+          : buildNormIndexMap(rawText, eff.caseSensitive, eff.accentSensitive);
+
+        // Coleta todos os hits no texto original
+        const normHits = [];
+        if (parsed.isRegex) {
+          const found = findMatcherHits(parsed.regexMatcher, map.norm);
+          found.forEach(h => normHits.push(h));
+        } else {
+          parsed.includeGroups.forEach(group => {
+            group.forEach(matcher => {
+              const found = findMatcherHits(matcher, map.norm);
+              found.forEach(h => normHits.push(h));
+            });
+          });
+        }
+
+        // Converte índices normalizados em índices originais
+        const origSpans = [];
+        for (let i = 0; i < normHits.length; i++) {
+          const h = normHits[i];
+          const s = map.origStart ? map.origStart[h.start] : h.start;
+          const e = map.origEnd ? map.origEnd[h.end - 1] : h.end;
+          if (s !== undefined && e !== undefined && e > s) {
+            origSpans.push({ start: s, end: e, colorIdx: h.colorIdx });
+          }
+        }
+        origSpans.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+
+        // Remove sobreposições mantendo o destaque prioritário
+        const merged = [];
+        for (let i = 0; i < origSpans.length; i++) {
+          const cur = origSpans[i];
+          if (merged.length === 0 || cur.start >= merged[merged.length - 1].end) {
+            merged.push(cur);
+          }
+        }
+
+        const renderSliceWithMarks = (sliceStart, sliceEnd) => {
+          let html = "";
+          let cursor = sliceStart;
+          for (let i = 0; i < merged.length; i++) {
+            const sp = merged[i];
+            if (sp.end <= sliceStart) continue;
+            if (sp.start >= sliceEnd) break;
+            const s = Math.max(sliceStart, sp.start);
+            const e = Math.min(sliceEnd, sp.end);
+            if (s > cursor) html += escapeHtml(rawText.slice(cursor, s));
+            html += `<mark class="hl-${sp.colorIdx}">${escapeHtml(rawText.slice(s, e))}</mark>`;
+            cursor = e;
+          }
+          if (cursor < sliceEnd) html += escapeHtml(rawText.slice(cursor, sliceEnd));
+          return html;
+        };
+
+        // Para diagramações muito longas, gera trechos inteligentes centrados nas linhas com ocorrências
+        if (maxContextMode && rawText.length > 340 && merged.length > 0) {
+          const windows = [];
+          for (let i = 0; i < merged.length && windows.length < 3; i++) {
+            const sp = merged[i];
+            let wStart = Math.max(0, sp.start - 90);
+            let wEnd = Math.min(rawText.length, sp.end + 130);
+            // Ajusta para quebra de linha ou espaço mais próximo
+            const prevNl = rawText.lastIndexOf("\n", sp.start);
+            if (prevNl >= 0 && sp.start - prevNl <= 110) wStart = prevNl + 1;
+            else if (wStart > 0) {
+              const spIdx = rawText.indexOf(" ", wStart);
+              if (spIdx > wStart && spIdx < sp.start) wStart = spIdx + 1;
+            }
+            const nextNl = rawText.indexOf("\n", sp.end);
+            if (nextNl >= 0 && nextNl - sp.end <= 140) wEnd = nextNl;
+            else if (wEnd < rawText.length) {
+              const spIdx = rawText.lastIndexOf(" ", wEnd);
+              if (spIdx > sp.end) wEnd = spIdx;
+            }
+
+            if (windows.length > 0 && wStart <= windows[windows.length - 1].end + 20) {
+              windows[windows.length - 1].end = Math.max(windows[windows.length - 1].end, wEnd);
+            } else {
+              windows.push({ start: wStart, end: wEnd });
+            }
+          }
+          return windows.map((w, idx) => {
+            const prefix = w.start > 0 ? "…" : "";
+            const suffix = w.end < rawText.length ? "…" : "";
+            return (idx > 0 ? "\n" : "") + prefix + renderSliceWithMarks(w.start, w.end) + suffix;
+          }).join("");
+        }
+
+        if (maxContextMode && rawText.length > 340) {
+          return renderSliceWithMarks(0, 340) + "…";
+        }
+        return renderSliceWithMarks(0, rawText.length);
+      }
+
+      function getAllowedBookRange() {
+        const presetEl = document.getElementById("search-book-preset");
+        const fromEl = document.getElementById("search-book-from");
+        const toEl = document.getElementById("search-book-to");
+        const preset = presetEl ? presetEl.value : "all";
+
+        if (preset === "current_book" || preset === "current_chapter") {
+          const curIdx = BIBLE_BOOKS.findIndex(b => b.name === state.currentBook);
+          const safeIdx = curIdx >= 0 ? curIdx : 0;
+          return {
+            startIdx: safeIdx,
+            endIdx: safeIdx,
+            exactChapter: preset === "current_chapter" ? state.currentChapter : 0
+          };
+        }
+        if (preset === "custom") {
+          const a = fromEl ? parseInt(fromEl.value, 10) : 0;
+          const b = toEl ? parseInt(toEl.value, 10) : 65;
+          return {
+            startIdx: Math.min(a, b),
+            endIdx: Math.max(a, b),
+            exactChapter: 0
+          };
+        }
+        const pair = SEARCH_BOOK_PRESETS[preset] || [0, 65];
+        return { startIdx: pair[0], endIdx: pair[1], exactChapter: 0 };
+      }
+
+      function populateSearchBookSelects() {
+        const fromEl = document.getElementById("search-book-from");
+        const toEl = document.getElementById("search-book-to");
+        if (!fromEl || !toEl || fromEl.options.length > 0) return;
+        BIBLE_BOOKS.forEach((b, idx) => {
+          const opt1 = document.createElement("option");
+          opt1.value = String(idx);
+          opt1.textContent = b.name;
+          fromEl.appendChild(opt1);
+
+          const opt2 = document.createElement("option");
+          opt2.value = String(idx);
+          opt2.textContent = b.name;
+          toEl.appendChild(opt2);
+        });
+        fromEl.value = "0";
+        toEl.value = String(BIBLE_BOOKS.length - 1);
+      }
+
+      function refreshSearchDynamicLabels() {
+        const presetEl = document.getElementById("search-book-preset");
+        if (presetEl) {
+          const curBookOpt = presetEl.querySelector('option[value="current_book"]');
+          const curChapOpt = presetEl.querySelector('option[value="current_chapter"]');
+          if (curBookOpt) curBookOpt.textContent = `Livro Atual (${state.currentBook})`;
+          if (curChapOpt) curChapOpt.textContent = `Capítulo Atual (${state.currentBook} ${state.currentChapter})`;
+        }
+        const noteSecWrap = document.getElementById("search-note-section-wrap");
+        if (noteSecWrap) {
+          noteSecWrap.style.display = currentSearchScope === "bible" ? "none" : "inline-flex";
+        }
+      }
+
+      function renderActiveQuerySummary(parsed) {
+        const box = document.getElementById("mybible-active-summary");
+        if (!box) return;
+        if (!parsed || parsed.error) {
+          box.classList.remove("visible");
+          box.innerHTML = "";
+          return;
+        }
+        const tags = [];
+        const eff = parsed.effective;
+
+        if (parsed.isRegex) {
+          tags.push(`<span class="mybible-query-tag">Modo Regex</span>`);
+        } else {
+          if (parsed.includeGroups.length > 0) {
+            const exprText = parsed.includeGroups.map(g => {
+              const part = g.map(m => m.isPhrase ? `"${m.raw}"` : m.raw).join(" OU ");
+              return g.length > 1 ? `(${part})` : part;
+            }).join(" E ");
+            tags.push(`<span class="mybible-query-tag">Termos: ${escapeHtml(exprText)}</span>`);
+          }
+          if (parsed.excludeMatchers.length > 0) {
+            const exText = parsed.excludeMatchers.map(m => m.isPhrase ? `"${m.raw}"` : m.raw).join(", ");
+            tags.push(`<span class="mybible-query-tag exclude">Excluir (~): ${escapeHtml(exText)}</span>`);
+          }
+        }
+
+        if (eff.wholeWords && !parsed.isRegex) tags.push(`<span class="mybible-query-tag">Palavras inteiras (+w)</span>`);
+        if (eff.caseSensitive) tags.push(`<span class="mybible-query-tag">Maiúsc./Minúsc. (+c)</span>`);
+        if (eff.accentSensitive && !parsed.isRegex) tags.push(`<span class="mybible-query-tag">Acentos (+a)</span>`);
+        if (eff.keepOrder && !parsed.isRegex) tags.push(`<span class="mybible-query-tag">Ordem exata (+r)</span>`);
+        if (eff.verseRange > 0 && !parsed.isRegex) tags.push(`<span class="mybible-query-tag">Janela: +${eff.verseRange} versículo(s)</span>`);
+
+        box.innerHTML = tags.join("");
+        box.classList.toggle("visible", tags.length > 0);
+      }
+
+      function renderSearchEmptyState() {
+        const bookStrip = document.getElementById("mybible-book-strip");
+        const copyBtn = document.getElementById("btn-copy-search-results");
+        const summaryBox = document.getElementById("mybible-active-summary");
+        if (bookStrip) { bookStrip.classList.remove("visible"); bookStrip.innerHTML = ""; }
+        if (copyBtn) copyBtn.style.display = "none";
+        if (summaryBox) { summaryBox.classList.remove("visible"); summaryBox.innerHTML = ""; }
+
+        el.searchFeedback.textContent = "Digite uma referência ou consulta (suporta *, _, \"frase\", ~excluir, |, +r, +0..+10)";
+        el.searchCount.textContent = "";
+
+        const history = getSearchHistory();
+        if (history.length === 0) {
+          el.searchResultsBox.innerHTML = `
+            <div style="padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.84rem; line-height:1.6;">
+              <div style="font-weight:700; color:var(--text-secondary); margin-bottom:0.4rem;">Exemplos rápidos (padrão MyBible):</div>
+              <div class="search-history-chips">
+                <button type="button" class="search-history-chip" data-example='graça fé ~lei'>graça fé ~lei</button>
+                <button type="button" class="search-history-chip" data-example='"salvação das vossas almas"'>"salvação das vossas almas"</button>
+                <button type="button" class="search-history-chip" data-example='sant* amor +r'>sant* amor +r</button>
+                <button type="button" class="search-history-chip" data-example='criador céu +5'>criador céu +5</button>
+                <button type="button" class="search-history-chip" data-example='fé | esperança | amor'>fé | esperança | amor</button>
+                <button type="button" class="search-history-chip" data-example='Senhor +c'>Senhor +c</button>
+              </div>
+            </div>
+          `;
+          el.searchResultsBox.querySelectorAll("[data-example]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              el.searchInput.value = btn.dataset.example;
+              updateSearchClearBtn();
+              performSearch(el.searchInput.value, true);
+            });
+          });
           return;
         }
 
-        // 1. Verificação se é uma referência direta (Ex: "Salmos 23:1" ou "João 3:16")
+        el.searchResultsBox.innerHTML = `
+          <div class="search-history-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">Buscas recentes</span>
+              <button type="button" class="search-action-btn" id="btn-clear-search-history" style="padding:0.15rem 0.45rem; font-size:0.72rem;">Limpar histórico</button>
+            </div>
+            <div class="search-history-chips" id="search-history-chips"></div>
+          </div>
+        `;
+        const chipsBox = document.getElementById("search-history-chips");
+        history.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-history-chip";
+          btn.textContent = item;
+          btn.addEventListener("click", () => {
+            el.searchInput.value = item;
+            updateSearchClearBtn();
+            performSearch(item, true);
+          });
+          chipsBox.appendChild(btn);
+        });
+        const btnClearH = document.getElementById("btn-clear-search-history");
+        if (btnClearH) {
+          btnClearH.addEventListener("click", () => {
+            clearSearchHistory();
+            renderSearchEmptyState();
+          });
+        }
+      }
+
+      function updateSearchClearBtn() {
+        const clearBtn = document.getElementById("btn-clear-search-input");
+        if (clearBtn && el.searchInput) {
+          clearBtn.classList.toggle("visible", el.searchInput.value.length > 0);
+        }
+      }
+
+      function getNormalizedBibleCache(caseSensitive, accentSensitive) {
+        if (!state.fullBibleData) return null;
+        const key = `${caseSensitive ? 1 : 0}_${accentSensitive ? 1 : 0}`;
+        if (searchEngineState.normCacheKey === key && searchEngineState.normBibleCache) {
+          return searchEngineState.normBibleCache;
+        }
+        const cache = [];
+        for (let bIdx = 0; bIdx < state.fullBibleData.length; bIdx++) {
+          const book = state.fullBibleData[bIdx];
+          const bName = book.name || getBookInfo(book.abbrev)?.name || book.abbrev;
+          const canonIdx = BIBLE_BOOKS.findIndex(b => b.name === bName);
+          const chapters = [];
+          if (book.chapters) {
+            for (let cIdx = 0; cIdx < book.chapters.length; cIdx++) {
+              const chap = book.chapters[cIdx];
+              const items = new Array(chap.length);
+              for (let vIdx = 0; vIdx < chap.length; vIdx++) {
+                const raw = chap[vIdx] || "";
+                items[vIdx] = {
+                  verse: vIdx + 1,
+                  rawText: raw,
+                  normText: normalizeSearchStr(raw, caseSensitive, accentSensitive)
+                };
+              }
+              chapters.push(items);
+            }
+          }
+          cache.push({
+            bookName: bName,
+            canonIdx: canonIdx >= 0 ? canonIdx : bIdx,
+            chapters
+          });
+        }
+        searchEngineState.normCacheKey = key;
+        searchEngineState.normBibleCache = cache;
+        return cache;
+      }
+
+      async function performSearch(query, recordHistory = false) {
+        const runId = ++searchEngineState.runId;
+        const q = (query || "").trim();
+        updateSearchClearBtn();
+        refreshSearchDynamicLabels();
+
+        if (!q) {
+          searchEngineState.allResults = [];
+          searchEngineState.lastQuery = "";
+          searchEngineState.lastParsed = null;
+          renderSearchEmptyState();
+          return;
+        }
+
+        // 1. Referência direta (ex: "Salmos 23:1", "João 3:16", "Rm 8:28-30")
         const directRef = parseBibleReference(q);
         if (directRef) {
-          el.searchFeedback.textContent = "Referência direta identificada:";
-          el.searchCount.textContent = "1 resultado";
+          const bookStrip = document.getElementById("mybible-book-strip");
+          const copyBtn = document.getElementById("btn-copy-search-results");
+          const summaryBox = document.getElementById("mybible-active-summary");
+          if (bookStrip) { bookStrip.classList.remove("visible"); bookStrip.innerHTML = ""; }
+          if (copyBtn) copyBtn.style.display = "none";
+          if (summaryBox) { summaryBox.classList.remove("visible"); summaryBox.innerHTML = ""; }
+
+          if (recordHistory) saveSearchHistoryQuery(q);
+          const previewText = directRef.verse
+            ? getCachedBibleVerseTextSync(directRef.book, directRef.chapter, directRef.verse)
+            : "";
+          const refLabel = `${directRef.book} ${directRef.chapter}${directRef.verse ? `:${directRef.verse}${directRef.verseEnd ? `–${directRef.verseEnd}` : ""}` : ""}`;
+
+          el.searchFeedback.textContent = "Referência bíblica direta:";
+          el.searchCount.textContent = "1 destino";
           el.searchResultsBox.innerHTML = `
             <div class="search-result-item" id="search-direct-jump">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <div class="search-res-ref">${directRef.book} ${directRef.chapter}${directRef.verse ? `:${directRef.verse}` : ""} (ACF 2011)</div>
+                <div class="search-res-ref" style="margin-bottom:0;">${escapeHtml(refLabel)} (ACF 2011)</div>
                 <div style="display:flex; gap:0.35rem;">
                   <button type="button" class="btn-card-tool btn-direct-j1" style="opacity:1;">Abrir na Janela 1</button>
                   <button type="button" class="btn-card-tool btn-direct-j2" style="opacity:1;">Abrir na Janela 2</button>
                 </div>
               </div>
-              <div class="search-res-text">Clique para abrir diretamente este capítulo ${directRef.verse ? `no versículo ${directRef.verse}` : ""}.</div>
+              <div class="search-res-text" style="margin-top:0.3rem;">${previewText ? `"${escapeHtml(previewText)}"` : `Clique para abrir diretamente ${escapeHtml(refLabel)}.`}</div>
             </div>
           `;
           const jumpEl = document.getElementById("search-direct-jump");
           jumpEl.querySelector(".btn-direct-j1").addEventListener("click", (e) => {
             e.stopPropagation();
+            saveSearchHistoryQuery(q);
             closeModal("modal-search");
             const targetSelect = document.getElementById("target-window-select");
             if (targetSelect) targetSelect.value = "primary";
@@ -7794,12 +9278,14 @@
           });
           jumpEl.querySelector(".btn-direct-j2").addEventListener("click", (e) => {
             e.stopPropagation();
+            saveSearchHistoryQuery(q);
             closeModal("modal-search");
             const targetSelect = document.getElementById("target-window-select");
             if (targetSelect) targetSelect.value = "secondary";
             applySelectionAndNavigate(directRef.book, directRef.chapter, directRef.verse || 1);
           });
           jumpEl.addEventListener("click", () => {
+            saveSearchHistoryQuery(q);
             closeModal("modal-search");
             state.currentBook = directRef.book;
             state.currentChapter = directRef.chapter;
@@ -7810,41 +9296,88 @@
           return;
         }
 
-        // 2. Busca por palavra-chave
-        if (q.length < 2) {
-          el.searchFeedback.textContent = "Digite pelo menos 2 caracteres para buscar";
+        // 2. Interpreta consulta avançada padrão MyBible
+        const uiOpts = getSearchUiOptions();
+        const parsed = parseMyBibleQuery(q, uiOpts);
+
+        if (parsed.error) {
+          renderActiveQuerySummary(null);
+          el.searchFeedback.textContent = parsed.error;
+          el.searchCount.textContent = "";
+          el.searchResultsBox.innerHTML = `<div style="padding:1.25rem; color:#b91c1c; font-size:0.85rem;">${escapeHtml(parsed.error)}</div>`;
+          return;
+        }
+
+        if (!parsed.isRegex && parsed.includeGroups.length === 0) {
+          renderActiveQuerySummary(null);
+          el.searchFeedback.textContent = "Informe pelo menos um termo de busca positivo (ex: fé ~medo)";
           el.searchCount.textContent = "";
           el.searchResultsBox.innerHTML = "";
           return;
         }
 
-        el.searchFeedback.textContent = "Buscando nos textos e estudos...";
+        renderActiveQuerySummary(parsed);
+        if (recordHistory) saveSearchHistoryQuery(q);
+
+        el.searchFeedback.textContent = "Pesquisando conforme parâmetros MyBible...";
         el.searchCount.textContent = "";
 
+        const range = getAllowedBookRange();
+        const eff = parsed.effective;
         const results = [];
-        const lowerQ = q.toLowerCase();
 
         // 2A. Busca nas Diagramações / Estudos do Usuário
         if (currentSearchScope === "all" || currentSearchScope === "notes") {
-          const noteEntries = getValidUserNotesEntries();
-          for (const entry of noteEntries) {
-            const refStr = `${entry.book} ${entry.chapter}:${entry.verse}`;
-            if (entry.plainText.toLowerCase().includes(lowerQ) || refStr.toLowerCase().includes(lowerQ)) {
+          const allNotes = getValidUserNotesEntries().filter(entry => {
+            if (entry.bookIdx < range.startIdx || entry.bookIdx > range.endIdx) return false;
+            if (range.exactChapter && entry.chapter !== range.exactChapter) return false;
+            return true;
+          });
+
+          // Agrupa notas por (livro, capítulo) para suportar proximidade +1..+10 também entre diagramações!
+          const chapterBuckets = new Map();
+          for (const entry of allNotes) {
+            const secText = extractNoteSectionText(entry.plainText, eff.noteSection);
+            if (!secText) continue;
+            const bKey = `${entry.bookIdx}_${entry.chapter}`;
+            if (!chapterBuckets.has(bKey)) chapterBuckets.set(bKey, []);
+            chapterBuckets.get(bKey).push({
+              book: entry.book,
+              bookIdx: entry.bookIdx,
+              chapter: entry.chapter,
+              verse: entry.verse,
+              rawText: secText,
+              normText: parsed.isRegex ? secText : normalizeSearchStr(secText, eff.caseSensitive, eff.accentSensitive)
+            });
+          }
+
+          for (const items of chapterBuckets.values()) {
+            const spans = findChapterProximityMatches(items, parsed);
+            for (let s = 0; s < spans.length; s++) {
+              const sp = spans[s];
+              const firstItem = items[sp.startIdx];
+              const lastItem = items[sp.endIdx];
+              const spanVerses = [];
+              for (let k = sp.startIdx; k <= sp.endIdx; k++) {
+                spanVerses.push({ verse: items[k].verse, text: items[k].rawText });
+              }
               results.push({
                 type: "note",
-                book: entry.book,
-                chapter: entry.chapter,
-                verse: entry.verse,
-                text: entry.plainText,
-                bibleText: getCachedBibleVerseTextSync(entry.book, entry.chapter, entry.verse)
+                book: firstItem.book,
+                bookIdx: firstItem.bookIdx,
+                chapter: firstItem.chapter,
+                verse: firstItem.verse,
+                verseEnd: lastItem.verse !== firstItem.verse ? lastItem.verse : 0,
+                text: firstItem.rawText,
+                spanVerses,
+                hitsCount: sp.totalHits
               });
-              if (results.length >= 60) break;
             }
           }
         }
 
-        // 2B. Busca no Texto Bíblico (carrega /acf.json automaticamente se necessário)
-        if ((currentSearchScope === "all" || currentSearchScope === "bible") && results.length < 60) {
+        // 2B. Busca no Texto Bíblico Completo (ACF 2011)
+        if (currentSearchScope === "all" || currentSearchScope === "bible") {
           if (!state.fullBibleData) {
             try {
               const response = await fetch("/acf.json");
@@ -7854,93 +9387,244 @@
               }
             } catch (_) {}
           }
+          if (runId !== searchEngineState.runId) return; // Consulta mais recente já assumiu
 
           if (state.fullBibleData) {
-            for (const book of state.fullBibleData) {
-              const bName = book.name || getBookInfo(book.abbrev)?.name || book.abbrev;
-              if (!book.chapters) continue;
-              for (let cIdx = 0; cIdx < book.chapters.length; cIdx++) {
-                const chapter = book.chapters[cIdx];
-                for (let vIdx = 0; vIdx < chapter.length; vIdx++) {
-                  const text = chapter[vIdx];
-                  if (text.toLowerCase().includes(lowerQ)) {
-                    results.push({
-                      type: "bible",
-                      book: bName,
-                      chapter: cIdx + 1,
-                      verse: vIdx + 1,
-                      text: text
-                    });
-                    if (results.length >= 60) break;
+            const bibleCache = parsed.isRegex
+              ? getNormalizedBibleCache(true, true)
+              : getNormalizedBibleCache(eff.caseSensitive, eff.accentSensitive);
+
+            for (let b = 0; b < bibleCache.length; b++) {
+              const bookEntry = bibleCache[b];
+              if (bookEntry.canonIdx < range.startIdx || bookEntry.canonIdx > range.endIdx) continue;
+              const startChap = range.exactChapter ? (range.exactChapter - 1) : 0;
+              const endChap = range.exactChapter ? (range.exactChapter - 1) : (bookEntry.chapters.length - 1);
+
+              for (let cIdx = startChap; cIdx <= endChap; cIdx++) {
+                const chapItems = bookEntry.chapters[cIdx];
+                if (!chapItems || chapItems.length === 0) continue;
+                const spans = findChapterProximityMatches(chapItems, parsed);
+                for (let s = 0; s < spans.length; s++) {
+                  const sp = spans[s];
+                  const firstItem = chapItems[sp.startIdx];
+                  const lastItem = chapItems[sp.endIdx];
+                  const spanVerses = [];
+                  for (let k = sp.startIdx; k <= sp.endIdx; k++) {
+                    spanVerses.push({ verse: chapItems[k].verse, text: chapItems[k].rawText });
                   }
-                }
-                if (results.length >= 60) break;
-              }
-              if (results.length >= 60) break;
-            }
-          } else {
-            for (const [key, verses] of Object.entries(PRELOADED_ACF)) {
-              const [bName, cNum] = key.split("_");
-              verses.forEach((vText, idx) => {
-                if (vText.toLowerCase().includes(lowerQ)) {
                   results.push({
                     type: "bible",
-                    book: bName,
-                    chapter: parseInt(cNum, 10),
-                    verse: idx + 1,
-                    text: vText
+                    book: bookEntry.bookName,
+                    bookIdx: bookEntry.canonIdx,
+                    chapter: cIdx + 1,
+                    verse: firstItem.verse,
+                    verseEnd: lastItem.verse !== firstItem.verse ? lastItem.verse : 0,
+                    text: firstItem.rawText,
+                    spanVerses,
+                    hitsCount: sp.totalHits
                   });
                 }
-              });
+              }
+            }
+          } else {
+            // Fallback offline (capítulos pré-carregados)
+            for (const [key, verses] of Object.entries(PRELOADED_ACF)) {
+              const [bName, cNumStr] = key.split("_");
+              const cNum = parseInt(cNumStr, 10);
+              const bIdx = BIBLE_BOOKS.findIndex(b => b.name === bName);
+              if (bIdx < range.startIdx || bIdx > range.endIdx) continue;
+              if (range.exactChapter && cNum !== range.exactChapter) continue;
+
+              const chapItems = verses.map((vText, idx) => ({
+                verse: idx + 1,
+                rawText: vText,
+                normText: parsed.isRegex ? vText : normalizeSearchStr(vText, eff.caseSensitive, eff.accentSensitive)
+              }));
+              const spans = findChapterProximityMatches(chapItems, parsed);
+              for (let s = 0; s < spans.length; s++) {
+                const sp = spans[s];
+                const firstItem = chapItems[sp.startIdx];
+                const lastItem = chapItems[sp.endIdx];
+                const spanVerses = [];
+                for (let k = sp.startIdx; k <= sp.endIdx; k++) {
+                  spanVerses.push({ verse: chapItems[k].verse, text: chapItems[k].rawText });
+                }
+                results.push({
+                  type: "bible",
+                  book: bName,
+                  bookIdx: bIdx >= 0 ? bIdx : 999,
+                  chapter: cNum,
+                  verse: firstItem.verse,
+                  verseEnd: lastItem.verse !== firstItem.verse ? lastItem.verse : 0,
+                  text: firstItem.rawText,
+                  spanVerses,
+                  hitsCount: sp.totalHits
+                });
+              }
             }
           }
         }
 
-        renderSearchResults(results, q);
+        if (runId !== searchEngineState.runId) return;
+
+        searchEngineState.allResults = results;
+        searchEngineState.filteredBook = "ALL";
+        searchEngineState.shownCount = searchEngineState.pageSize;
+        searchEngineState.lastParsed = parsed;
+        searchEngineState.lastQuery = q;
+
+        renderSearchBookDistribution();
+        renderSearchResultsPage();
       }
 
-      function renderSearchResults(results, query) {
+      function renderSearchBookDistribution() {
+        const strip = document.getElementById("mybible-book-strip");
+        if (!strip) return;
+        const results = searchEngineState.allResults;
+        if (!results || results.length === 0) {
+          strip.classList.remove("visible");
+          strip.innerHTML = "";
+          return;
+        }
+
+        const countsByBook = new Map();
+        for (let i = 0; i < results.length; i++) {
+          const r = results[i];
+          if (!countsByBook.has(r.book)) {
+            countsByBook.set(r.book, { book: r.book, bookIdx: r.bookIdx, count: 0 });
+          }
+          countsByBook.get(r.book).count++;
+        }
+
+        const sortedBooks = Array.from(countsByBook.values()).sort((a, b) => a.bookIdx - b.bookIdx);
+        if (sortedBooks.length <= 1) {
+          strip.classList.remove("visible");
+          strip.innerHTML = "";
+          return;
+        }
+
+        strip.innerHTML = "";
+        const frag = document.createDocumentFragment();
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "mybible-book-chip" + (searchEngineState.filteredBook === "ALL" ? " active" : "");
+        allBtn.textContent = `Todos (${results.length})`;
+        allBtn.addEventListener("click", () => {
+          searchEngineState.filteredBook = "ALL";
+          searchEngineState.shownCount = searchEngineState.pageSize;
+          renderSearchBookDistribution();
+          renderSearchResultsPage();
+        });
+        frag.appendChild(allBtn);
+
+        sortedBooks.forEach(entry => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mybible-book-chip" + (searchEngineState.filteredBook === entry.book ? " active" : "");
+          btn.textContent = `${entry.book} (${entry.count})`;
+          btn.addEventListener("click", () => {
+            searchEngineState.filteredBook = entry.book;
+            searchEngineState.shownCount = searchEngineState.pageSize;
+            renderSearchBookDistribution();
+            renderSearchResultsPage();
+          });
+          frag.appendChild(btn);
+        });
+
+        strip.appendChild(frag);
+        strip.classList.add("visible");
+      }
+
+      function renderSearchResultsPage() {
+        const all = searchEngineState.allResults;
+        const parsed = searchEngineState.lastParsed;
+        const query = searchEngineState.lastQuery;
+        const copyBtn = document.getElementById("btn-copy-search-results");
+
         el.searchResultsBox.innerHTML = "";
 
-        if (results.length === 0) {
+        const visibleList = searchEngineState.filteredBook === "ALL"
+          ? all
+          : all.filter(r => r.book === searchEngineState.filteredBook);
+
+        if (visibleList.length === 0) {
+          if (copyBtn) copyBtn.style.display = "none";
           el.searchFeedback.textContent = "Nenhum resultado encontrado";
           el.searchCount.textContent = "0 resultados";
           el.searchResultsBox.innerHTML = `
-            <div style="text-align:center; padding:2rem 1rem; color:var(--text-muted);">
-              <p>Nenhuma ocorrência encontrada para "<strong>${escapeHtml(query)}</strong>".</p>
+            <div style="text-align:center; padding:1.75rem 1rem; color:var(--text-muted); font-size:0.86rem;">
+              <p>Nenhuma ocorrência encontrada para "<strong>${escapeHtml(query)}</strong>" com os filtros atuais.</p>
+              <p style="margin-top:0.45rem; font-size:0.78rem;">Dica MyBible: use <code>*</code> para radicais (ex: <code>sant*</code>) ou desmarque <strong>Palavras inteiras (+w)</strong>.</p>
             </div>
           `;
           return;
         }
 
-        el.searchFeedback.textContent = "Resultados encontrados:";
-        el.searchCount.textContent = `${results.length} resultado(s)`;
+        if (copyBtn) copyBtn.style.display = "inline-flex";
 
-        const regex = new RegExp(`(${escapeRegex(query)})`, "gi");
+        // Estatísticas estilo MyBible: ocorrências, passagens/versículos, livros
+        let totalHits = 0;
+        const uniqueBooks = new Set();
+        let notesCount = 0;
+        let bibleCount = 0;
+        for (let i = 0; i < visibleList.length; i++) {
+          totalHits += visibleList[i].hitsCount || 1;
+          uniqueBooks.add(visibleList[i].book);
+          if (visibleList[i].type === "note") notesCount++;
+          else bibleCount++;
+        }
+
+        const breakdown = [];
+        if (bibleCount > 0) breakdown.push(`${bibleCount} bíblico(s)`);
+        if (notesCount > 0) breakdown.push(`${notesCount} diagramação(ões)`);
+
+        el.searchFeedback.textContent = searchEngineState.filteredBook === "ALL"
+          ? `${totalHits} ocorrência(s) em ${uniqueBooks.size} livro(s)` + (breakdown.length ? ` · ${breakdown.join(" + ")}` : "")
+          : `Filtrado em ${searchEngineState.filteredBook}: ${totalHits} ocorrência(s)`;
+        el.searchCount.textContent = `${visibleList.length} resultado(s)`;
+
+        const limit = Math.min(visibleList.length, searchEngineState.shownCount);
         const frag = document.createDocumentFragment();
 
-        results.forEach(res => {
+        for (let i = 0; i < limit; i++) {
+          const res = visibleList[i];
           const item = document.createElement("div");
           item.className = "search-result-item";
-          const snippet = res.text.length > 260 ? res.text.slice(0, 260) + "..." : res.text;
-          const highlightedText = escapeHtml(snippet).replace(regex, "<mark>$1</mark>");
+
+          const refStr = `${res.book} ${res.chapter}:${res.verse}${res.verseEnd ? `–${res.verseEnd}` : ""}`;
           const badgeHtml = res.type === "note"
-            ? `<span style="background:var(--accent); color:#fff; font-size:0.68rem; padding:0.1rem 0.45rem; border-radius:999px; font-weight:700;">✦ MINHA DIAGRAMAÇÃO</span>`
-            : `<span style="background:var(--bg-secondary); color:var(--text-muted); font-size:0.68rem; padding:0.1rem 0.45rem; border-radius:999px; font-weight:600; border:1px solid var(--border);">TEXTO BÍBLICO ACF</span>`;
+            ? `<span style="background:var(--accent); color:#fff; font-size:0.66rem; padding:0.08rem 0.42rem; border-radius:4px; font-weight:700;">DIAGRAMAÇÃO</span>`
+            : `<span style="background:var(--bg-secondary); color:var(--text-muted); font-size:0.66rem; padding:0.08rem 0.42rem; border-radius:4px; font-weight:600; border:1px solid var(--border);">ACF</span>`;
+          const spanBadge = res.verseEnd
+            ? `<span style="background:var(--accent-soft); color:var(--accent); font-size:0.66rem; padding:0.08rem 0.4rem; border-radius:4px; font-weight:700;">+${res.verseEnd - res.verse}v</span>`
+            : "";
+
+          let bodyHtml = "";
+          if (res.spanVerses && res.spanVerses.length > 1) {
+            bodyHtml = res.spanVerses.map(sv => {
+              const hl = highlightOriginalText(sv.text, parsed, res.type === "note");
+              return `<span class="search-res-span-verse"><span class="search-res-span-vnum">${sv.verse}</span>${hl}</span>`;
+            }).join("");
+          } else {
+            const hl = highlightOriginalText(res.text, parsed, res.type === "note");
+            bodyHtml = res.type === "bible" ? `"${hl}"` : hl;
+          }
 
           item.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.25rem;">
-              <div class="search-res-ref" style="margin-bottom:0;">${res.book} ${res.chapter}:${res.verse} ${badgeHtml}</div>
+              <div class="search-res-ref" style="margin-bottom:0;">${escapeHtml(refStr)} ${badgeHtml} ${spanBadge}</div>
               <div style="display:flex; gap:0.3rem;">
                 <button type="button" class="btn-card-tool btn-res-j1" style="opacity:1;" title="Abrir na Janela 1">Janela 1</button>
                 <button type="button" class="btn-card-tool btn-res-j2" style="opacity:1;" title="Abrir na Janela 2 (Comparativo)">Janela 2</button>
               </div>
             </div>
-            <div class="search-res-text" style="white-space:pre-line;">${res.type === "bible" ? `"${highlightedText}"` : highlightedText}</div>
+            <div class="search-res-text" style="white-space:pre-line;">${bodyHtml}</div>
           `;
 
           item.querySelector(".btn-res-j1").addEventListener("click", (e) => {
             e.stopPropagation();
+            saveSearchHistoryQuery(query);
             closeModal("modal-search");
             const targetSelect = document.getElementById("target-window-select");
             if (targetSelect) targetSelect.value = "primary";
@@ -7949,6 +9633,7 @@
 
           item.querySelector(".btn-res-j2").addEventListener("click", (e) => {
             e.stopPropagation();
+            saveSearchHistoryQuery(query);
             closeModal("modal-search");
             const targetSelect = document.getElementById("target-window-select");
             if (targetSelect) targetSelect.value = "secondary";
@@ -7956,6 +9641,7 @@
           });
 
           item.addEventListener("click", () => {
+            saveSearchHistoryQuery(query);
             closeModal("modal-search");
             state.currentBook = res.book;
             state.currentChapter = res.chapter;
@@ -7965,7 +9651,20 @@
           });
 
           frag.appendChild(item);
-        });
+        }
+
+        if (limit < visibleList.length) {
+          const remaining = visibleList.length - limit;
+          const loadMoreBtn = document.createElement("button");
+          loadMoreBtn.type = "button";
+          loadMoreBtn.className = "search-load-more-btn";
+          loadMoreBtn.textContent = `Carregar mais resultados (${remaining} restante${remaining > 1 ? "s" : ""})`;
+          loadMoreBtn.addEventListener("click", () => {
+            searchEngineState.shownCount += searchEngineState.pageSize;
+            renderSearchResultsPage();
+          });
+          frag.appendChild(loadMoreBtn);
+        }
 
         el.searchResultsBox.appendChild(frag);
       }
@@ -8038,6 +9737,8 @@
         if (normalized && normalized.length > 0) {
           state.fullBibleData = normalized;
           state.isFullOffline = true;
+          searchEngineState.normBibleCache = null;
+          searchEngineState.normCacheKey = "";
           updateDatasourceStatus(true, `Bíblia ACF 2011 Carregada com sucesso (${normalized.length} livros)!`);
           showToast(`Sucesso: ${normalized.length} livros carregados em memória!`);
           renderCurrentChapter();
@@ -8086,6 +9787,12 @@
         if (m) {
           m.classList.add("active");
           if (modalId === "modal-search") {
+            populateSearchBookSelects();
+            refreshSearchDynamicLabels();
+            updateSearchClearBtn();
+            if (!el.searchInput.value.trim()) {
+              renderSearchEmptyState();
+            }
             setTimeout(() => el.searchInput.focus(), 150);
           } else if (modalId === "modal-bookmarks") {
             updateBookmarkUI();
@@ -8124,10 +9831,10 @@
           renderCurrentChapter();
         });
 
-        // Abas de Testamento
-        document.querySelectorAll(".testament-tab").forEach(tab => {
+        // Abas de Testamento (somente barra lateral)
+        document.querySelectorAll(".testament-tab[data-testament]").forEach(tab => {
           tab.addEventListener("click", () => {
-            document.querySelectorAll(".testament-tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".testament-tab[data-testament]").forEach(t => t.classList.remove("active"));
             tab.classList.add("active");
             currentTestamentFilter = tab.dataset.testament;
             renderSidebarBooks(el.bookFilterInput.value);
@@ -8181,11 +9888,100 @@
             document.querySelectorAll("[data-search-scope]").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
             currentSearchScope = btn.dataset.searchScope || "all";
+            refreshSearchDynamicLabels();
             if (el.searchInput && el.searchInput.value.trim()) {
-              performSearch(el.searchInput.value);
+              performSearch(el.searchInput.value, false);
             }
           });
         });
+
+        // Controles Avançados de Busca estilo MyBible
+        populateSearchBookSelects();
+        const rerunSearchIfFilled = () => {
+          if (el.searchInput && el.searchInput.value.trim()) {
+            performSearch(el.searchInput.value, false);
+          }
+        };
+
+        const searchPresetEl = document.getElementById("search-book-preset");
+        const customRangeWrap = document.getElementById("search-custom-range-wrap");
+        if (searchPresetEl) {
+          searchPresetEl.addEventListener("change", () => {
+            if (customRangeWrap) {
+              customRangeWrap.classList.toggle("visible", searchPresetEl.value === "custom");
+            }
+            rerunSearchIfFilled();
+          });
+        }
+        ["search-book-from", "search-book-to", "search-verse-range", "search-note-section",
+         "opt-search-whole-words", "opt-search-case", "opt-search-accents", "opt-search-order", "opt-search-regex"].forEach(id => {
+          const ctrl = document.getElementById(id);
+          if (ctrl) ctrl.addEventListener("change", rerunSearchIfFilled);
+        });
+
+        const btnRunSearch = document.getElementById("btn-run-search");
+        if (btnRunSearch) {
+          btnRunSearch.addEventListener("click", () => {
+            performSearch(el.searchInput.value, true);
+          });
+        }
+
+        const btnClearSearch = document.getElementById("btn-clear-search-input");
+        if (btnClearSearch) {
+          btnClearSearch.addEventListener("click", () => {
+            el.searchInput.value = "";
+            performSearch("", false);
+            el.searchInput.focus();
+          });
+        }
+
+        const btnToggleHelp = document.getElementById("btn-toggle-search-help");
+        const helpDrawer = document.getElementById("mybible-help-drawer");
+        if (btnToggleHelp && helpDrawer) {
+          btnToggleHelp.addEventListener("click", () => {
+            const isOpen = helpDrawer.classList.toggle("open");
+            btnToggleHelp.classList.toggle("active", isOpen);
+          });
+        }
+
+        document.querySelectorAll(".mybible-syntax-insert").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const token = btn.dataset.insert || "";
+            if (!el.searchInput) return;
+            const start = el.searchInput.selectionStart ?? el.searchInput.value.length;
+            const end = el.searchInput.selectionEnd ?? el.searchInput.value.length;
+            const val = el.searchInput.value;
+            el.searchInput.value = val.slice(0, start) + token + val.slice(end);
+            const nextPos = token === '""' ? start + 1 : start + token.length;
+            el.searchInput.focus();
+            el.searchInput.setSelectionRange(nextPos, nextPos);
+            updateSearchClearBtn();
+          });
+        });
+
+        const btnCopySearchResults = document.getElementById("btn-copy-search-results");
+        if (btnCopySearchResults) {
+          btnCopySearchResults.addEventListener("click", async () => {
+            const list = searchEngineState.filteredBook === "ALL"
+              ? searchEngineState.allResults
+              : searchEngineState.allResults.filter(r => r.book === searchEngineState.filteredBook);
+            if (!list.length) return;
+            const lines = list.slice(0, 300).map(r => {
+              const ref = `${r.book} ${r.chapter}:${r.verse}${r.verseEnd ? `–${r.verseEnd}` : ""}`;
+              const tag = r.type === "note" ? " [Diagramação]" : "";
+              const txt = (r.spanVerses && r.spanVerses.length > 1)
+                ? r.spanVerses.map(sv => `${sv.verse} ${sv.text}`).join(" ")
+                : r.text;
+              return `${ref}${tag} — ${txt.replace(/\s+/g, " ").trim()}`;
+            });
+            try {
+              await navigator.clipboard.writeText(lines.join("\n"));
+              showToast(`${lines.length} resultado(s) copiado(s) para a área de transferência!`);
+            } catch (_) {
+              showToast("Não foi possível copiar automaticamente.");
+            }
+          });
+        }
 
         const btnClearBookmark = document.getElementById("btn-clear-bookmark");
         
@@ -8264,16 +10060,17 @@
         // Busca com Debounce
         let searchTimeout = null;
         el.searchInput.addEventListener("input", (e) => {
+          updateSearchClearBtn();
           clearTimeout(searchTimeout);
           searchTimeout = setTimeout(() => {
-            performSearch(e.target.value);
-          }, 250);
+            performSearch(e.target.value, false);
+          }, 260);
         });
 
         el.searchInput.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             clearTimeout(searchTimeout);
-            performSearch(e.target.value);
+            performSearch(e.target.value, true);
           }
         });
 
