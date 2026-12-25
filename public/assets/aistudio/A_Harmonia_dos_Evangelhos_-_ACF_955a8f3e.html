@@ -33,26 +33,59 @@ button{cursor:pointer}
 /* ---------- Estrutura ---------- */
 .app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
 .sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);z-index:40}
-.side-head{padding:18px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
-.brand h1{font-family:var(--serif);font-size:1.4rem;margin:0;font-weight:600}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
-.field,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);outline:none}
+.side-head{padding:14px 14px 10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.brand h1{font-family:var(--serif);font-size:1.36rem;margin:0;font-weight:600}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem}
+.field,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);outline:none}
 select{cursor:pointer}
 .field:focus,select:focus{border-color:var(--accent)}
+
+/* Busca Avançada estilo MyBible na barra lateral */
+.mb-search-row{display:flex;align-items:center;gap:5px}
+.mb-input-wrap{position:relative;flex:1;min-width:0}
+.mb-input-wrap .field{padding-right:26px;font-size:.86rem}
+.mb-clear-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:0;background:transparent;color:var(--muted);border-radius:4px;display:none;align-items:center;justify-content:center;font-size:1rem;line-height:1;padding:0}
+.mb-clear-btn.show{display:flex}
+.mb-clear-btn:hover{background:var(--line);color:var(--ink)}
+.mb-ico-btn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;width:32px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0;padding:0}
+.mb-ico-btn:hover,.mb-ico-btn.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.mb-drawer{display:none;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:.75rem;gap:7px}
+.mb-drawer.open{display:grid}
+.mb-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mb-lbl{display:grid;gap:3px;color:var(--muted);font-size:.7rem;font-weight:650}
+.mb-lbl select{padding:4px 6px;font-size:.75rem;background:var(--panel);color:var(--ink)}
+.mb-flags{display:flex;flex-wrap:wrap;gap:4px 7px}
+.mb-flag{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;color:var(--ink);font-size:.73rem}
+.mb-flag input{accent-color:var(--accent);width:13px;height:13px;margin:0}
+.mb-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.66rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 3px}
+.mb-help-list{display:grid;grid-template-columns:1fr;gap:4px}
+.mb-help-row{display:flex;align-items:center;gap:6px;line-height:1.3;color:var(--muted);font-size:.72rem}
+.mb-ins{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;font-weight:700;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}
+.mb-ins:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.mb-tags{display:none;flex-wrap:wrap;gap:4px;font-size:.69rem}
+.mb-tags.show{display:flex}
+.mb-tag{padding:1px 6px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-weight:600}
+.mb-tag.ex{color:var(--mt);border-color:color-mix(in srgb,var(--mt) 40%,transparent)}
+.mb-tag.err{color:var(--mt);border-color:var(--mt);background:color-mix(in srgb,var(--mt) 10%,var(--panel))}
+.mb-hist{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mb-hist-btn{font-size:.71rem;padding:2px 6px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-hist-btn:hover{border-color:var(--accent);color:var(--accent)}
+
 .progress{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
 .bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--lc);transition:width .3s}
 .list{flex:1;overflow-y:auto;padding:0 8px 16px;overscroll-behavior:contain}
 .grp-h{position:sticky;top:0;background:var(--panel);padding:12px 8px 6px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;justify-content:space-between;gap:8px;z-index:1}
-.ev{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px}
+.ev{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px}
 .ev:hover{background:var(--panel2)}
 .ev.active{background:color-mix(in srgb,var(--accent) 15%,transparent)}
-.ev .num{font-variant-numeric:tabular-nums;font-size:.76rem;color:var(--muted);text-align:right}
+.ev .num{font-variant-numeric:tabular-nums;font-size:.76rem;color:var(--muted);text-align:right;padding-top:1px}
 .ev.done .num{color:var(--lc);font-weight:700}
 .ev.done .num::after{content:" ✓"}
-.ev .ttl{font-size:.87rem;line-height:1.3}
-.ev .sub{display:block;font-size:.73rem;color:var(--accent);margin-top:2px;font-weight:600}
-.dots{display:flex;gap:3px}
+.ev .ttl{font-size:.87rem;line-height:1.3;min-width:0}
+.ev .sub{display:block;font-size:.72rem;color:var(--accent);margin-top:2px;font-weight:600}
+.ev .snip{display:block;font-family:var(--serif);font-size:.77rem;line-height:1.38;color:var(--muted);margin-top:3px;overflow-wrap:break-word}
+.dots{display:flex;gap:3px;padding-top:4px}
 .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--line)}
 .dot.on.mt{background:var(--mt);border-color:var(--mt)}
 .dot.on.mk{background:var(--mk);border-color:var(--mk)}
@@ -128,7 +161,14 @@ select{cursor:pointer}
 .seg-sep{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:.74rem;color:var(--c);font-weight:700;margin:1.1em 0 .5em}
 .seg-sep:first-child{margin-top:0}
 .seg-sep::after{content:"";flex:1;border-top:1px dashed var(--line)}
-mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
+mark,mark.hl-0{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px;font-weight:600}
+mark.hl-1{background:rgba(56,189,248,.32);color:inherit}
+mark.hl-2{background:rgba(52,211,153,.32);color:inherit}
+mark.hl-3{background:rgba(192,132,252,.32);color:inherit}
+[data-theme="dark"] mark.hl-1{background:rgba(56,189,248,.28);color:#bae6fd}
+[data-theme="dark"] mark.hl-2{background:rgba(52,211,153,.28);color:#a7f3d0}
+[data-theme="dark"] mark.hl-3{background:rgba(192,132,252,.28);color:#e9d5ff}
+.v.ref-jump{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:4px;padding:1px 3px}
 .col.empty{border-top-color:var(--line);box-shadow:none;background:transparent;border-style:dashed}
 .col.empty .col-title strong{color:var(--muted)}
 .empty-txt{padding:26px 16px;text-align:center;color:var(--muted);font-style:italic;font-size:.9rem}
@@ -206,7 +246,78 @@ dialog::backdrop{background:rgba(20,15,10,.45)}
         <h1>Harmonia dos Evangelhos</h1>
         <p>Segundo a harmonia de A. R. Fausset · 186 eventos</p>
       </div>
-      <input id="q" class="field" type="search" placeholder="Buscar evento ou referência (ex.: Jo 3:16)" autocomplete="off" aria-label="Buscar">
+      <div class="mb-search-row">
+        <div class="mb-input-wrap">
+          <input id="q" class="field" type="search" placeholder="Buscar evento, texto ou ref. (ex.: Jo 3:16, sant* ~lei +2)" autocomplete="off" aria-label="Buscar">
+          <button type="button" class="mb-clear-btn" id="mbClearBtn" title="Limpar busca (Esc)" aria-label="Limpar busca">&times;</button>
+        </div>
+        <button type="button" class="mb-ico-btn" id="mbOptsBtn" title="Opções avançadas de busca (MyBible)" aria-label="Opções de busca">⚙</button>
+        <button type="button" class="mb-ico-btn" id="mbHelpBtn" title="Guia de sintaxe MyBible" aria-label="Ajuda de sintaxe">?</button>
+      </div>
+
+      <div class="mb-drawer" id="mbOptsPanel">
+        <div class="mb-grid-2">
+          <label class="mb-lbl">Buscar em
+            <select id="mbScope">
+              <option value="both">Títulos + Textos</option>
+              <option value="text">Somente Textos</option>
+              <option value="title">Somente Títulos</option>
+            </select>
+          </label>
+          <label class="mb-lbl">Evangelho
+            <select id="mbGospel">
+              <option value="all">Todos (Mt–Jo)</option>
+              <option value="mt">Somente Mateus</option>
+              <option value="mk">Somente Marcos</option>
+              <option value="lc">Somente Lucas</option>
+              <option value="jo">Somente João</option>
+            </select>
+          </label>
+        </div>
+        <label class="mb-lbl">Distância entre termos (proximidade MyBible)
+          <select id="mbRange">
+            <option value="0">Mesmo versículo (+0)</option>
+            <option value="1">Até +1 versículo</option>
+            <option value="2">Até +2 versículos</option>
+            <option value="3">Até +3 versículos</option>
+            <option value="4">Até +4 versículos</option>
+            <option value="5">Até +5 versículos</option>
+            <option value="7">Até +7 versículos</option>
+            <option value="10">Até +10 versículos</option>
+          </select>
+        </label>
+        <div class="mb-flags">
+          <label class="mb-flag" title="Busca palavras completas; use * para radicais (ex: farise*)"><input type="checkbox" id="mbWhole" checked><span>Palavras inteiras</span><span class="mb-code">+w</span></label>
+          <label class="mb-flag" title="Diferenciar maiúsculas de minúsculas"><input type="checkbox" id="mbCase"><span>Maiúsc./Minúsc.</span><span class="mb-code">+c</span></label>
+          <label class="mb-flag" title="Diferenciar acentos e cedilha"><input type="checkbox" id="mbAccents"><span>Acentos</span><span class="mb-code">+a</span></label>
+          <label class="mb-flag" title="Exigir termos na mesma ordem digitada"><input type="checkbox" id="mbOrder"><span>Ordem</span><span class="mb-code">+r</span></label>
+          <label class="mb-flag" title="Usar Expressão Regular (RegExp)"><input type="checkbox" id="mbRegex"><span>Regex</span></label>
+        </div>
+        <div id="mbHistWrap" style="display:none;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--muted);font-weight:650;">
+            <span>Buscas recentes</span>
+            <button type="button" class="link" id="mbClearHist" style="font-size:.69rem;">Limpar</button>
+          </div>
+          <div class="mb-hist" id="mbHistList"></div>
+        </div>
+      </div>
+
+      <div class="mb-drawer" id="mbHelpPanel">
+        <div style="font-weight:700;color:var(--ink);font-size:.74rem;">Sintaxe MyBible (clique para inserir):</div>
+        <div class="mb-help-list">
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins="*">sant*</button><span>Curinga: qualquer sequência de letras</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins="_">salv_</button><span>Sublinhado (_) ou ?: exatamente 1 letra</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins='""'>"frase"</button><span>Sequência exata de palavras</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins="~">~termo</button><span>Excluir passagens com este termo (NÃO)</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" | ">a | b</button><span>OU lógico entre termos</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +r">+r</button><span>Respeitar ordem digitada das palavras</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +3">+0..+10</button><span>Proximidade em até N versículos vizinhos</span></div>
+          <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +c">+w +c +a</button><span>Inteiras (+w/-w), Maiúsc. (+c), Acentos (+a)</span></div>
+        </div>
+      </div>
+
+      <div class="mb-tags" id="mbActiveTags"></div>
+
       <select id="filter" aria-label="Filtrar eventos">
         <option value="all">Todos os eventos</option>
         <optgroup label="Paralelos">
@@ -594,6 +705,8 @@ function setNet(msg){
    Na primeira vez, o navegador baixa a ACF de um repositório público e guarda
    só os livros usados (Evangelhos, Atos 1 e 1 Coríntios 15) neste navegador. */
 const ACF_URLS = [
+  "/acf.json",
+  "../../acf.json",
   "https://cdn.jsdelivr.net/gh/thiagobodruk/bible@4df01c77a3d91e261db756e9230a77ad0f0bb582/json/pt_acf.json",
   "https://cdn.jsdelivr.net/gh/thiagobodruk/bible@master/json/pt_acf.json",
   "https://fastly.jsdelivr.net/gh/thiagobodruk/bible@master/json/pt_acf.json",
@@ -733,15 +846,498 @@ function buildRe(q){
 }
 function hlText(t){
   const re = state.re;
-  if(!re) return [esc(t), 0];
-  let out = "", last = 0, n = 0, m;
-  re.lastIndex = 0;
-  while((m = re.exec(t))){
-    if(!m[0]){ re.lastIndex++; continue; }
-    out += esc(t.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
-    last = m.index + m[0].length; n++;
+  if(re){
+    let out = "", last = 0, n = 0, m;
+    re.lastIndex = 0;
+    while((m = re.exec(t))){
+      if(!m[0]){ re.lastIndex++; continue; }
+      out += esc(t.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length; n++;
+    }
+    return [out + esc(t.slice(last)), n];
   }
-  return [out + esc(t.slice(last)), n];
+  if(mbState.activeParsed && mbState.activeParsed.hasPositive && !mbState.activeParsed.error){
+    return mbHighlightText(t, mbState.activeParsed);
+  }
+  return [esc(t), 0];
+}
+
+/* ================= Motor de Busca MyBible (Harmonia) ================= */
+const mbState = {
+  scope: LS.get("mbScope", "both"),
+  gospel: LS.get("mbGospel", "all"),
+  range: LS.get("mbRange", 0),
+  whole: LS.get("mbWhole", true),
+  caseSens: LS.get("mbCase", false),
+  accents: LS.get("mbAccents", false),
+  order: LS.get("mbOrder", false),
+  regex: LS.get("mbRegex", false),
+  history: LS.get("searchHist", []),
+  activeParsed: null,
+  activeRef: null,
+  lastItems: DATA,
+  runId: 0,
+  indexCache: new Map()
+};
+
+function mbBuildNormMap(orig, caseSens, accents){
+  const str = String(orig || "");
+  if(caseSens && accents){
+    const starts = new Array(str.length);
+    const ends = new Array(str.length);
+    for(let i = 0; i < str.length; i++){ starts[i] = i; ends[i] = i + 1; }
+    return {norm: str, starts, ends};
+  }
+  let out = "";
+  const starts = [], ends = [];
+  for(let i = 0; i < str.length; i++){
+    let ch = str[i];
+    if(!accents) ch = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if(!caseSens) ch = ch.toLowerCase();
+    if(!ch.length){
+      if(ends.length) ends[ends.length - 1] = i + 1;
+    } else {
+      for(let k = 0; k < ch.length; k++){
+        out += ch[k];
+        starts.push(i);
+        ends.push(i + 1);
+      }
+    }
+  }
+  return {norm: out, starts, ends};
+}
+
+function mbNormStr(s, caseSens, accents){
+  let out = String(s || "");
+  if(!accents) out = out.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if(!caseSens) out = out.toLowerCase();
+  return out;
+}
+
+function mbEscRe(s){
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function mbWordToReSrc(rawWord, opts){
+  const nw = mbNormStr(rawWord, opts.caseSens, opts.accents);
+  let src = "";
+  for(let i = 0; i < nw.length; i++){
+    const ch = nw[i];
+    if(ch === "*") src += "[\\p{L}\\p{N}]*";
+    else if(ch === "_" || ch === "?") src += "[\\p{L}\\p{N}]";
+    else src += mbEscRe(ch);
+  }
+  return src;
+}
+
+function mbCompileTerm(raw, isPhrase, opts){
+  let pat = "";
+  if(isPhrase){
+    const parts = raw.trim().split(/[^\p{L}\p{N}*_?]+/u).filter(Boolean);
+    if(!parts.length) return null;
+    const mapped = parts.map(p => p === "*" ? "(?:[\\p{L}\\p{N}]+(?:[^\\p{L}\\p{N}]+[\\p{L}\\p{N}]+){0,3})" : mbWordToReSrc(p, opts));
+    pat = mapped.join("[^\\p{L}\\p{N}]+");
+    if(opts.whole) pat = "(?<![\\p{L}\\p{N}])" + pat + "(?![\\p{L}\\p{N}])";
+  } else {
+    const src = mbWordToReSrc(raw, opts);
+    if(!src) return null;
+    pat = opts.whole ? "(?<![\\p{L}\\p{N}])" + src + "(?![\\p{L}\\p{N}])" : src;
+  }
+  const flags = opts.caseSens ? "gu" : "giu";
+  try{ return new RegExp(pat, flags); }
+  catch(_){
+    const fb = pat.replace(/\\p\{L\}/g, "a-zA-ZÀ-ÿ").replace(/\\p\{N\}/g, "0-9")
+      .replace(/\(\?<!\[[^\]]+\]\)/g, "\\b").replace(/\(\?!\[[^\]]+\]\)/g, "\\b");
+    return new RegExp(fb, opts.caseSens ? "g" : "gi");
+  }
+}
+
+function mbFindRegexHits(re, text, colorIdx){
+  const hits = [];
+  if(!re || !text) return hits;
+  re.lastIndex = 0;
+  let m, guard = 0;
+  while((m = re.exec(text)) && guard++ < 500){
+    if(m[0].length === 0){ re.lastIndex++; continue; }
+    hits.push([m.index, m.index + m[0].length, colorIdx]);
+  }
+  return hits;
+}
+
+function mbParseQuery(rawInput, uiOpts){
+  const raw = String(rawInput || "").trim();
+  const opts = {
+    whole: !!uiOpts.whole,
+    caseSens: !!uiOpts.caseSens,
+    accents: !!uiOpts.accents,
+    order: !!uiOpts.order,
+    range: Math.max(0, Math.min(20, parseInt(uiOpts.range, 10) || 0)),
+    regex: !!uiOpts.regex
+  };
+  const inlineFlags = [];
+  if(!raw) return {raw, opts, inlineFlags, ast: null, positiveRegexes: [], excludedTerms: [], hasPositive: false, error: null};
+
+  // Detecta sintaxe /regex/flags ou modo Regex ativado
+  const slashMatch = raw.match(/^\/(.+)\/([gimsuy]*)$/);
+  if(opts.regex || slashMatch){
+    const body = slashMatch ? slashMatch[1] : raw;
+    const userFlags = slashMatch ? slashMatch[2] : "";
+    if(slashMatch) opts.regex = true;
+    const caseFromFlag = slashMatch ? !userFlags.includes("i") : opts.caseSens;
+    opts.caseSens = caseFromFlag;
+    let flags = "g";
+    if(!opts.caseSens) flags += "i";
+    if(userFlags.includes("m")) flags += "m";
+    if(userFlags.includes("s")) flags += "s";
+    let re = null;
+    try{ re = new RegExp(body, flags + "u"); }
+    catch(e1){
+      try{ re = new RegExp(body, flags); }
+      catch(e2){ return {raw, opts, inlineFlags, ast: null, positiveRegexes: [], excludedTerms: [], hasPositive: false, error: "Regex inválida: " + e2.message}; }
+    }
+    const atom = {type: "term", raw: body, isPhrase: false, re, colorIdx: 0};
+    return {raw, opts, inlineFlags, ast: atom, positiveRegexes: [{re, colorIdx: 0}], excludedTerms: [], hasPositive: true, error: null};
+  }
+
+  // Tokenizador MyBible: suporta aspas ("..." com "" escapado), ~/- negação, | / OR / OU, parênteses, flags inline (+w/-w/+c/-c/+a/-a/+r/-r/+0..+20)
+  const tokens = [];
+  let i = 0;
+  const n = raw.length;
+  while(i < n){
+    while(i < n && /\s/.test(raw[i])) i++;
+    if(i >= n) break;
+    const ch = raw[i];
+    if(ch === "(" || ch === ")" || ch === "|"){
+      tokens.push({type: ch === "|" ? "OR" : ch, val: ch});
+      i++; continue;
+    }
+    if(ch === "~" || (ch === "-" && i + 1 < n && !/\s/.test(raw[i + 1]))){
+      // Verifica se é modificador inline -w, -c, -a, -r
+      const modM = raw.slice(i).match(/^-(w|c|a|r)(?=\s|$|[)|])/i);
+      if(ch === "-" && modM){
+        const fl = modM[1].toLowerCase();
+        if(fl === "w") opts.whole = false;
+        else if(fl === "c") opts.caseSens = false;
+        else if(fl === "a") opts.accents = false;
+        else if(fl === "r") opts.order = false;
+        inlineFlags.push("-" + fl);
+        i += modM[0].length;
+        continue;
+      }
+      tokens.push({type: "NOT", val: ch});
+      i++; continue;
+    }
+    if(ch === "+"){
+      const modM = raw.slice(i).match(/^\+(w|c|a|r|\d{1,2})(?=\s|$|[)|])/i);
+      if(modM){
+        const fl = modM[1].toLowerCase();
+        if(fl === "w") opts.whole = true;
+        else if(fl === "c") opts.caseSens = true;
+        else if(fl === "a") opts.accents = true;
+        else if(fl === "r") opts.order = true;
+        else opts.range = Math.max(0, Math.min(20, parseInt(fl, 10)));
+        inlineFlags.push("+" + fl);
+        i += modM[0].length;
+        continue;
+      }
+    }
+    if(ch === '"'){
+      i++;
+      let phrase = "";
+      while(i < n){
+        if(raw[i] === '"'){
+          if(i + 1 < n && raw[i + 1] === '"'){ phrase += '"'; i += 2; continue; }
+          i++; break;
+        }
+        phrase += raw[i++];
+      }
+      if(phrase.trim()) tokens.push({type: "PHRASE", val: phrase.trim()});
+      continue;
+    }
+    let word = "";
+    while(i < n && !/[\s()|"]/.test(raw[i])) word += raw[i++];
+    if(word === "OR" || word === "OU") tokens.push({type: "OR", val: word});
+    else if(word) tokens.push({type: "WORD", val: word});
+  }
+
+  if(!tokens.length) return {raw, opts, inlineFlags, ast: null, positiveRegexes: [], excludedTerms: [], hasPositive: false, error: null};
+
+  // Parser recursivo descendente: expr -> andExpr (OR andExpr)*
+  let pos = 0, colorSeq = 0;
+  const positiveRegexes = [], excludedTerms = [];
+
+  function parseOr(){
+    const items = [];
+    const first = parseAnd();
+    if(first) items.push(first);
+    while(pos < tokens.length && tokens[pos].type === "OR"){
+      pos++;
+      const nxt = parseAnd();
+      if(nxt) items.push(nxt);
+    }
+    if(!items.length) return null;
+    return items.length === 1 ? items[0] : {type: "or", items};
+  }
+  function parseAnd(){
+    const items = [];
+    while(pos < tokens.length && tokens[pos].type !== "OR" && tokens[pos].type !== ")"){
+      const f = parseFactor(false);
+      if(f) items.push(f);
+      else break;
+    }
+    if(!items.length) return null;
+    return items.length === 1 ? items[0] : {type: "and", items};
+  }
+  function parseFactor(negated){
+    if(pos >= tokens.length) return null;
+    const tk = tokens[pos];
+    if(tk.type === "NOT"){
+      pos++;
+      const child = parseFactor(!negated);
+      if(!child) return null;
+      return {type: "not", child};
+    }
+    if(tk.type === "("){
+      pos++;
+      const inner = parseOr();
+      if(pos < tokens.length && tokens[pos].type === ")") pos++;
+      return inner;
+    }
+    if(tk.type === "WORD" || tk.type === "PHRASE"){
+      pos++;
+      const re = mbCompileTerm(tk.val, tk.type === "PHRASE", opts);
+      if(!re) return null;
+      const colorIdx = negated ? -1 : (colorSeq++ % 4);
+      if(negated) excludedTerms.push(tk.val);
+      else positiveRegexes.push({re, colorIdx});
+      return {type: "term", raw: tk.val, isPhrase: tk.type === "PHRASE", re, colorIdx};
+    }
+    pos++;
+    return null;
+  }
+
+  const ast = parseOr();
+  if(!ast) return {raw, opts, inlineFlags, ast: null, positiveRegexes: [], excludedTerms: [], hasPositive: false, error: null};
+  return {raw, opts, inlineFlags, ast, positiveRegexes, excludedTerms, hasPositive: positiveRegexes.length > 0, error: null};
+}
+
+function mbEvalAst(node, normText, orderReq){
+  if(!node) return {ok: true, hits: []};
+  if(node.type === "term"){
+    const hits = mbFindRegexHits(node.re, normText, node.colorIdx);
+    return {ok: hits.length > 0, hits};
+  }
+  if(node.type === "not"){
+    const r = mbEvalAst(node.child, normText, false);
+    return {ok: !r.ok, hits: []};
+  }
+  if(node.type === "or"){
+    let ok = false;
+    const hits = [];
+    for(const item of node.items){
+      const r = mbEvalAst(item, normText, orderReq);
+      if(r.ok){ ok = true; for(const h of r.hits) hits.push(h); }
+    }
+    return {ok, hits};
+  }
+  if(node.type === "and"){
+    const posRes = [];
+    const allHits = [];
+    for(const item of node.items){
+      const r = mbEvalAst(item, normText, orderReq);
+      if(!r.ok) return {ok: false, hits: []};
+      if(item.type !== "not"){
+        posRes.push(r.hits);
+        for(const h of r.hits) allHits.push(h);
+      }
+    }
+    if(orderReq && posRes.length > 1){
+      let cursor = -1;
+      for(const arr of posRes){
+        if(!arr.length) continue;
+        const sorted = arr.slice().sort((a, b) => a[0] - b[0]);
+        const found = sorted.find(h => h[0] >= cursor);
+        if(!found) return {ok: false, hits: []};
+        cursor = found[1];
+      }
+    }
+    return {ok: true, hits: allHits};
+  }
+  return {ok: false, hits: []};
+}
+
+function mbMergeSpans(spans){
+  if(!spans.length) return [];
+  spans.sort((a, b) => a[0] - b[0] || (b[1] - b[0]) - (a[1] - a[0]));
+  const out = [];
+  let lastEnd = -1;
+  for(const sp of spans){
+    if(sp[0] >= lastEnd){ out.push(sp); lastEnd = sp[1]; }
+  }
+  return out;
+}
+
+function mbHighlightText(orig, parsed){
+  if(!parsed || !parsed.hasPositive || parsed.error) return [esc(orig), 0];
+  const map = mbBuildNormMap(orig, parsed.opts.caseSens, parsed.opts.accents);
+  const rawSpans = [];
+  for(const item of parsed.positiveRegexes){
+    const hits = mbFindRegexHits(item.re, map.norm, item.colorIdx);
+    for(const [ns, ne, ci] of hits){
+      if(ns < map.starts.length && ne > 0){
+        const os = map.starts[ns];
+        const oe = map.ends[Math.min(ne - 1, map.ends.length - 1)];
+        if(oe > os) rawSpans.push([os, oe, ci]);
+      }
+    }
+  }
+  const merged = mbMergeSpans(rawSpans);
+  if(!merged.length) return [esc(orig), 0];
+  let out = "", last = 0;
+  for(const [s, e, ci] of merged){
+    out += esc(orig.slice(last, s)) + `<mark class="hl-${ci % 4}">` + esc(orig.slice(s, e)) + "</mark>";
+    last = e;
+  }
+  return [out + esc(orig.slice(last)), merged.length];
+}
+
+function mbBuildSnippet(orig, parsed, maxLen){
+  const text = String(orig || "");
+  if(text.length <= maxLen) return mbHighlightText(text, parsed)[0];
+  const map = mbBuildNormMap(text, parsed.opts.caseSens, parsed.opts.accents);
+  let firstOrig = -1;
+  for(const item of parsed.positiveRegexes){
+    const hits = mbFindRegexHits(item.re, map.norm, item.colorIdx);
+    if(hits.length){
+      const os = map.starts[hits[0][0]];
+      if(firstOrig === -1 || os < firstOrig) firstOrig = os;
+    }
+  }
+  if(firstOrig === -1) return esc(text.slice(0, maxLen).trimEnd()) + "…";
+  const lead = Math.floor(maxLen * 0.34);
+  let start = Math.max(0, firstOrig - lead);
+  if(start > 0){
+    const sp = text.indexOf(" ", start);
+    if(sp > 0 && sp < firstOrig) start = sp + 1;
+  }
+  let end = Math.min(text.length, start + maxLen);
+  if(end < text.length){
+    const sp = text.lastIndexOf(" ", end);
+    if(sp > start + 24) end = sp;
+  }
+  const slice = text.slice(start, end);
+  return (start > 0 ? "…" : "") + mbHighlightText(slice, parsed)[0] + (end < text.length ? "…" : "");
+}
+
+function mbGetHarmoniaIndex(trId, trData){
+  if(mbState.indexCache.has(trId)) return mbState.indexCache.get(trId);
+  const byEvent = new Map();
+  function extractSegVerses(book, segs){
+    const bookData = trData[book];
+    if(!bookData) return [];
+    const segList = [];
+    for(const s of segs){
+      const verses = [];
+      for(let c = s.c1; c <= s.c2; c++){
+        const arr = bookData[c];
+        if(!arr || !arr.length) continue;
+        const max = arr.length;
+        const tMap = {}, host = {}, lab = {};
+        let lastHost = null;
+        arr.forEach((txt, idx) => {
+          const v = idx + 1;
+          if(txt){ tMap[v] = txt; lastHost = v; }
+          else if(txt === "" && lastHost){ host[v] = lastHost; lab[lastHost] = lastHost + "–" + v; }
+        });
+        const used = new Set();
+        const from = c === s.c1 ? s.v1 : 1;
+        const to = c === s.c2 ? Math.min(s.v2, max) : max;
+        for(let v = from; v <= to; v++){
+          const h = tMap[v] != null ? v : host[v];
+          if(h != null && !used.has(h)){
+            used.add(h);
+            verses.push({c, v: h, lab: lab[h] || String(h), text: tMap[h]});
+          }
+        }
+      }
+      if(verses.length) segList.push(verses);
+    }
+    return segList;
+  }
+  for(const ev of DATA){
+    const passages = [];
+    for(const g of GOSPELS){
+      if(!ev.p[g.key]) continue;
+      const segList = extractSegVerses(g.book, ev.p[g.key]);
+      for(const verses of segList) passages.push({colKey: g.key, book: g.book, abbr: g.abbr, verses});
+    }
+    ev.xp.forEach((x, idx) => {
+      const segList = extractSegVerses(x.book, x.segs);
+      for(const verses of segList) passages.push({colKey: "x" + idx, book: x.book, abbr: BOOKS[x.book].abbr, verses});
+    });
+    byEvent.set(ev.id, passages);
+  }
+  mbState.indexCache.set(trId, byEvent);
+  return byEvent;
+}
+
+function mbSearchPassage(passage, parsed){
+  const {opts, ast, hasPositive} = parsed;
+  const verses = passage.verses;
+  const matches = [];
+  const normVerses = verses.map(v => mbNormStr(v.text, opts.caseSens, opts.accents));
+  const range = opts.range;
+
+  if(range === 0){
+    for(let i = 0; i < verses.length; i++){
+      const r = mbEvalAst(ast, normVerses[i], opts.order);
+      if(r.ok){
+        matches.push({
+          colKey: passage.colKey,
+          abbr: passage.abbr,
+          ref: passage.abbr + " " + verses[i].c + ":" + verses[i].lab,
+          text: verses[i].text,
+          hits: Math.max(1, r.hits.length)
+        });
+      }
+    }
+    return matches;
+  }
+
+  // Proximidade em janela de +1..+20 versículos consecutivos dentro do segmento
+  for(let i = 0; i < verses.length; i++){
+    if(hasPositive){
+      let anyAtStart = false;
+      for(const p of parsed.positiveRegexes){
+        if(mbFindRegexHits(p.re, normVerses[i], p.colorIdx).length){ anyAtStart = true; break; }
+      }
+      if(!anyAtStart) continue;
+    }
+    const maxLen = Math.min(range, verses.length - 1 - i);
+    let matchedLen = -1, hitCount = 1;
+    let joinedNorm = "";
+    for(let len = 0; len <= maxLen; len++){
+      joinedNorm = len === 0 ? normVerses[i] : (joinedNorm + " " + normVerses[i + len]);
+      const r = mbEvalAst(ast, joinedNorm, opts.order);
+      if(r.ok){
+        matchedLen = len;
+        hitCount = Math.max(1, r.hits.length);
+        break;
+      }
+    }
+    if(matchedLen >= 0){
+      const vStart = verses[i], vEnd = verses[i + matchedLen];
+      const refStr = matchedLen === 0
+        ? `${passage.abbr} ${vStart.c}:${vStart.lab}`
+        : (vStart.c === vEnd.c
+            ? `${passage.abbr} ${vStart.c}:${vStart.lab}–${vEnd.lab}`
+            : `${passage.abbr} ${vStart.c}:${vStart.lab}–${vEnd.c}:${vEnd.lab}`);
+      const combinedText = verses.slice(i, i + matchedLen + 1).map(v => v.text).join(" ");
+      matches.push({colKey: passage.colKey, abbr: passage.abbr, ref: refStr, text: combinedText, hits: hitCount});
+      i += matchedLen;
+    }
+  }
+  return matches;
 }
 
 /* Palavras que se repetem entre os evangelhos exibidos */
@@ -764,11 +1360,35 @@ function commonWords(){
 }
 
 /* ================= Lista de eventos ================= */
-const ALIAS = {mt:"mt",mat:"mt",mateus:"mt",mc:"mk",mr:"mk",mk:"mk",mar:"mk",marcos:"mk",lc:"lc",lu:"lc",luc:"lc",lucas:"lc",jo:"jo",joa:"jo",joao:"jo",jn:"jo"};
+const ALIAS = {
+  mt:"mt",mat:"mt",mateus:"mt",
+  mc:"mk",mr:"mk",mk:"mk",mar:"mk",marcos:"mk",
+  lc:"lc",lu:"lc",luc:"lc",lucas:"lc",
+  jo:"jo",joa:"jo",joao:"jo",jn:"jo",
+  at:"ACT",atos:"ACT",act:"ACT",
+  "1co":"1CO","1cor":"1CO","1corintios":"1CO"
+};
 function parseQueryRef(q){
-  const m = norm(q).trim().match(/^([a-z]+)\.?\s*(\d+)(?:\s*[:.,]\s*(\d+))?$/);
+  if(!q || /[*_?~"|+\\/()]/.test(q)) return null;
+  const cleaned = norm(q).trim().replace(/^1\s+/, "1");
+  const m = cleaned.match(/^([1]?[a-z]+)\.?\s*(\d+)(?:\s*[:.,]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/);
   if(!m || !ALIAS[m[1]]) return null;
-  return {k: ALIAS[m[1]], c: +m[2], v: m[3] ? +m[3] : null};
+  const target = ALIAS[m[1]];
+  const isGospel = !!GBY[target];
+  const c = +m[2];
+  const v = m[3] ? +m[3] : null;
+  const v2 = m[4] ? +m[4] : v;
+  return {
+    k: isGospel ? target : null,
+    book: isGospel ? GBY[target].book : target,
+    abbr: isGospel ? GBY[target].abbr : BOOKS[target].abbr,
+    c, v, v2
+  };
+}
+function segsCoverRef(segs, c, v1, v2){
+  if(v1 == null) return segsCover(segs, c, null);
+  const endV = v2 != null && v2 >= v1 ? v2 : v1;
+  return segs.some(s => cmpCV(c, endV, s.c1, s.v1) >= 0 && cmpCV(c, v1, s.c2, s.v2) <= 0);
 }
 function matchFilter(ev, f){
   switch(f){
@@ -783,34 +1403,227 @@ function matchFilter(ev, f){
   if(f.startsWith("h-")) return !!ev[f.slice(2)];
   return true;
 }
-function currentResults(){
-  const q = $("q").value.trim(), f = $("filter").value;
-  const rq = q ? parseQueryRef(q) : null;
-  const words = rq ? [] : norm(q).split(/\s+/).filter(Boolean);
-  return {rq, items: DATA.filter(ev => {
-    if(!matchFilter(ev, f)) return false;
-    if(rq) return ev.p[rq.k] && segsCover(ev.p[rq.k], rq.c, rq.v);
-    if(/^\d+$/.test(q)) return ev.id === +q || ev.nt.includes(q);
-    return words.every(w => ev.nt.includes(w));
-  })};
+
+function mbSyncUI(){
+  const qEl = $("q"), clr = $("mbClearBtn");
+  if(clr && qEl) clr.classList.toggle("show", !!qEl.value.trim());
+  const optsBtn = $("mbOptsBtn");
+  const hasNonDefault = mbState.scope !== "both" || mbState.gospel !== "all" || mbState.range > 0 || !mbState.whole || mbState.caseSens || mbState.accents || mbState.order || mbState.regex;
+  if(optsBtn) optsBtn.classList.toggle("on", $("mbOptsPanel").classList.contains("open") || hasNonDefault);
 }
-function renderList(){
-  const {rq, items} = currentResults();
+
+function mbRenderTags(rq, parsed, usedTrFallback){
+  const box = $("mbActiveTags");
+  if(!box) return;
+  const tags = [];
+  if(parsed && parsed.error){
+    tags.push(`<span class="mb-tag err">${esc(parsed.error)}</span>`);
+  } else if(rq){
+    const rTxt = `${rq.abbr} ${rq.c}${rq.v != null ? ":" + rq.v + (rq.v2 && rq.v2 !== rq.v ? "–" + rq.v2 : "") : ""}`;
+    tags.push(`<span class="mb-tag">Ref.: ${esc(rTxt)}</span>`);
+  } else if(parsed && parsed.ast){
+    if(mbState.scope === "text") tags.push(`<span class="mb-tag">Só textos</span>`);
+    else if(mbState.scope === "title") tags.push(`<span class="mb-tag">Só títulos</span>`);
+    if(mbState.gospel !== "all") tags.push(`<span class="mb-tag">${esc(GBY[mbState.gospel].name)}</span>`);
+    if(parsed.opts.regex) tags.push(`<span class="mb-tag">Regex</span>`);
+    else {
+      if(!parsed.opts.whole) tags.push(`<span class="mb-tag">Parcial (-w)</span>`);
+      if(parsed.opts.caseSens) tags.push(`<span class="mb-tag">Maiúsc. (+c)</span>`);
+      if(parsed.opts.accents) tags.push(`<span class="mb-tag">Acentos (+a)</span>`);
+      if(parsed.opts.order) tags.push(`<span class="mb-tag">Ordem (+r)</span>`);
+    }
+    if(parsed.opts.range > 0) tags.push(`<span class="mb-tag">Proximidade +${parsed.opts.range}v</span>`);
+    if(parsed.excludedTerms.length) tags.push(`<span class="mb-tag ex">~${esc(parsed.excludedTerms.slice(0, 2).join(", "))}</span>`);
+    if(usedTrFallback) tags.push(`<span class="mb-tag">Texto: Bíblia Livre</span>`);
+  }
+  box.innerHTML = tags.join("");
+  box.classList.toggle("show", tags.length > 0);
+}
+
+function mbSaveHistory(q){
+  const s = String(q || "").trim();
+  if(!s) return;
+  mbState.history = [s, ...mbState.history.filter(x => x !== s)].slice(0, 10);
+  LS.set("searchHist", mbState.history);
+  mbRenderHistory();
+}
+
+function mbRenderHistory(){
+  const wrap = $("mbHistWrap"), list = $("mbHistList");
+  if(!wrap || !list) return;
+  if(!mbState.history.length){ wrap.style.display = "none"; list.innerHTML = ""; return; }
+  wrap.style.display = "grid";
+  list.innerHTML = mbState.history.map(q =>
+    `<button type="button" class="mb-hist-btn" data-hist="${esc(q)}" title="Usar busca: ${esc(q)}">${esc(q)}</button>`
+  ).join("");
+}
+
+function mbInsertSyntax(ins){
+  const inp = $("q");
+  if(!inp) return;
+  const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+  const e = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+  const v = inp.value;
+  if(ins === '""'){
+    const sel = v.slice(s, e);
+    inp.value = v.slice(0, s) + '"' + sel + '"' + v.slice(e);
+    const caret = sel ? s + sel.length + 2 : s + 1;
+    inp.focus(); inp.setSelectionRange(caret, caret);
+  } else {
+    inp.value = v.slice(0, s) + ins + v.slice(e);
+    const caret = s + ins.length;
+    inp.focus(); inp.setSelectionRange(caret, caret);
+  }
+  renderList();
+}
+
+async function renderList(){
+  const runId = ++mbState.runId;
+  const q = $("q").value.trim(), f = $("filter").value;
+  mbSyncUI();
+
+  if(!q){
+    mbState.activeParsed = null;
+    mbState.activeRef = null;
+    const items = DATA.filter(ev => matchFilter(ev, f));
+    mbState.lastItems = items;
+    mbRenderTags(null, null, false);
+    paintEventList(items, null, null, 0);
+    if(!state.re) repaintAll();
+    return;
+  }
+
+  const rq = parseQueryRef(q);
+  if(rq){
+    mbState.activeParsed = null;
+    mbState.activeRef = rq;
+    const items = DATA.filter(ev => {
+      if(!matchFilter(ev, f)) return false;
+      if(rq.k) return ev.p[rq.k] && segsCoverRef(ev.p[rq.k], rq.c, rq.v, rq.v2);
+      return ev.xp.some(x => x.book === rq.book && segsCoverRef(x.segs, rq.c, rq.v, rq.v2));
+    });
+    mbState.lastItems = items;
+    mbRenderTags(rq, null, false);
+    paintEventList(items, rq, null, 0);
+    repaintAll();
+    return;
+  }
+
+  mbState.activeRef = null;
+  const parsed = mbParseQuery(q, mbState);
+  mbState.activeParsed = parsed.error ? null : parsed;
+
+  if(parsed.error){
+    mbState.lastItems = [];
+    mbRenderTags(null, parsed, false);
+    $("list").innerHTML = `<div class="empty-list">${esc(parsed.error)}</div>`;
+    $("count").textContent = "Erro na expressão";
+    return;
+  }
+
+  const isPureId = /^\d+$/.test(q) && !parsed.opts.regex;
+  const needText = mbState.scope !== "title" && !!parsed.ast;
+  let idxMap = null, usedFallback = false;
+
+  if(needText){
+    let trId = state.tr, trData = BIB[trId];
+    if(!trData){
+      $("count").textContent = "Carregando texto bíblico para busca…";
+      try{ trData = await loadTranslation(trId); }
+      catch(_){
+        trId = "blivre"; usedFallback = true;
+        try{ trData = await loadTranslation("blivre"); }catch(__){ trData = null; }
+      }
+      if(runId !== mbState.runId) return;
+    }
+    if(trData) idxMap = mbGetHarmoniaIndex(trId, trData);
+  }
+
+  const matched = [];
+  const metaById = new Map();
+  let totalHits = 0;
+
+  for(const ev of DATA){
+    if(!matchFilter(ev, f)) continue;
+    if(mbState.gospel !== "all" && !ev[mbState.gospel]) continue;
+
+    let titleOk = false;
+    if(mbState.scope !== "text"){
+      if(isPureId && ev.id === +q){
+        titleOk = true;
+      } else if(parsed.ast){
+        const normTitle = mbNormStr(ev.t, parsed.opts.caseSens, parsed.opts.accents);
+        titleOk = mbEvalAst(parsed.ast, normTitle, parsed.opts.order).ok;
+      }
+    }
+
+    let textMatches = [];
+    if(needText && idxMap){
+      const passages = idxMap.get(ev.id) || [];
+      for(const p of passages){
+        if(mbState.gospel !== "all" && p.colKey !== mbState.gospel) continue;
+        const m = mbSearchPassage(p, parsed);
+        if(m.length) textMatches.push(...m);
+      }
+    }
+
+    const ok = mbState.scope === "title" ? titleOk : (mbState.scope === "text" ? textMatches.length > 0 : (titleOk || textMatches.length > 0));
+    if(ok){
+      matched.push(ev);
+      const evHits = textMatches.reduce((acc, m) => acc + m.hits, 0);
+      totalHits += evHits || (titleOk ? 1 : 0);
+      metaById.set(ev.id, {titleOk, textMatches, evHits});
+    }
+  }
+
+  if(runId !== mbState.runId) return;
+  mbState.lastItems = matched;
+  mbRenderTags(null, parsed, usedFallback);
+  paintEventList(matched, null, {parsed, metaById}, totalHits);
+  if(!state.re) repaintAll();
+}
+
+function paintEventList(items, rq, searchMeta, totalHits){
   let html = "";
   PERIODS.forEach(p => {
     const its = items.filter(e => e.id >= p.from && e.id <= p.to);
     if(!its.length) return;
     html += `<div class="grp"><div class="grp-h"><span>${esc(p.name)}</span><span>${p.from}–${p.to}</span></div>`;
     its.forEach(ev => {
-      const sub = rq ? `<span class="sub">${GBY[rq.k].abbr} ${esc(pretty(ev[rq.k]))}</span>` : "";
+      let titleHtml = esc(ev.t);
+      let sub = "", snip = "";
+      if(rq){
+        const refStr = rq.k ? `${GBY[rq.k].abbr} ${pretty(ev[rq.k])}` : ev.xp.filter(x => x.book === rq.book).map(x => `${BOOKS[x.book].abbr} ${pretty(x.ref)}`).join("; ");
+        sub = `<span class="sub">${esc(refStr)}</span>`;
+      } else if(searchMeta){
+        const m = searchMeta.metaById.get(ev.id);
+        if(m && m.titleOk && searchMeta.parsed.hasPositive) titleHtml = mbHighlightText(ev.t, searchMeta.parsed)[0];
+        if(m && m.textMatches.length){
+          const uniqueRefs = [];
+          for(const tm of m.textMatches){
+            if(!uniqueRefs.includes(tm.ref)) uniqueRefs.push(tm.ref);
+            if(uniqueRefs.length >= 3) break;
+          }
+          const extra = m.textMatches.length > uniqueRefs.length ? ` +${m.textMatches.length - uniqueRefs.length}` : "";
+          sub = `<span class="sub">${esc(uniqueRefs.join(" · "))}${extra} · ${m.evHits}×</span>`;
+          const first = m.textMatches[0];
+          snip = `<span class="snip">${mbBuildSnippet(first.text, searchMeta.parsed, 128)}</span>`;
+        }
+      }
       const dots = GK.map(k => `<i class="dot ${k}${ev[k] ? " on" : ""}"></i>`).join("");
       html += `<button class="ev${state.studied.has(ev.id) ? " done" : ""}${ev.id === state.current ? " active" : ""}" data-id="${ev.id}" title="${esc(GK.filter(k => ev[k]).map(k => GBY[k].abbr + " " + pretty(ev[k])).join(" · ") || "Sem texto nos evangelhos")}">
-        <span class="num">${ev.id}</span><span class="ttl">${esc(ev.t)}${sub}</span><span class="dots">${dots}</span></button>`;
+        <span class="num">${ev.id}</span><span class="ttl">${titleHtml}${sub}${snip}</span><span class="dots">${dots}</span></button>`;
     });
     html += "</div>";
   });
   $("list").innerHTML = html || `<div class="empty-list">Nenhum evento encontrado.${rq ? "<br>Essa passagem não aparece em nenhum evento." : ""}</div>`;
-  $("count").textContent = items.length === DATA.length ? DATA.length + " eventos" : items.length + " de " + DATA.length + " eventos";
+  if(items.length === DATA.length && !rq && !searchMeta){
+    $("count").textContent = DATA.length + " eventos";
+  } else if(searchMeta && totalHits > 0){
+    $("count").textContent = `${items.length} de ${DATA.length} eventos · ${totalHits} ${totalHits === 1 ? "ocorrência" : "ocorrências"}`;
+  } else {
+    $("count").textContent = items.length + " de " + DATA.length + " eventos";
+  }
 }
 function markActive(scroll){
   document.querySelectorAll(".ev.active").forEach(b => b.classList.remove("active"));
@@ -920,10 +1733,32 @@ function renderEvent(ev){
   Promise.allSettled(jobs).then(() => {
     if(token !== state.token) return;
     renderChips();
+    const jumpEl = document.querySelector("#view .v.ref-jump");
+    if(jumpEl) jumpEl.scrollIntoView({behavior: "smooth", block: "center"});
   });
 }
 
-function passageHTML(segs){
+function isVerseInActiveRef(colKey, c, vLab){
+  const rq = mbState.activeRef;
+  if(!rq) return false;
+  const ev = byId.get(state.current);
+  if(!ev) return false;
+  let colBook = null;
+  if(colKey[0] === "x"){
+    const x = ev.xp[+colKey.slice(1)];
+    colBook = x ? x.book : null;
+  } else {
+    colBook = GBY[colKey] ? GBY[colKey].book : null;
+  }
+  if(colBook !== rq.book || c !== rq.c) return false;
+  if(rq.v == null) return true;
+  const parts = String(vLab).split("–").map(Number);
+  const vStart = parts[0], vEnd = parts[1] || vStart;
+  const targetEnd = rq.v2 != null ? rq.v2 : rq.v;
+  return vEnd >= rq.v && vStart <= targetEnd;
+}
+
+function passageHTML(segs, colKey){
   let html = "", count = 0;
   const showLabels = segs.length > 1;
   segs.forEach(s => {
@@ -933,7 +1768,8 @@ function passageHTML(segs){
       if(s.multi && c !== lastC) html += `<div class="chap">Capítulo ${c}</div>`;
       lastC = c;
       const [h, n] = hlText(t); count += n;
-      html += `<span class="v"><sup class="vn">${v}</sup>${h}</span> `;
+      const jump = isVerseInActiveRef(colKey, c, v) ? " ref-jump" : "";
+      html += `<span class="v${jump}"><sup class="vn">${v}</sup>${h}</span> `;
     });
     if(s.missing.length) html += `<div class="warn">${s.missing.length === 1 ? "Versículo ausente" : "Versículos ausentes"} nesta tradução: ${esc(s.missing.join(", "))}. Algumas traduções seguem manuscritos antigos que não trazem esse trecho; ele aparece na ACF.</div>`;
   });
@@ -960,9 +1796,10 @@ function paintCol(key){
     body.innerHTML = `<div class="err"><strong>Não foi possível carregar.</strong><span>${esc(c.error)}</span><button class="btn" data-act="retry">Tentar novamente</button></div>`;
     hits.hidden = true; return;
   }
-  const {html, count} = passageHTML(c.segs);
+  const {html, count} = passageHTML(c.segs, key);
   body.innerHTML = html;
-  if(state.re){ hits.hidden = false; hits.textContent = count + "×"; hits.classList.toggle("zero", !count); hits.title = count + " ocorrência(s)"; }
+  const hasSearchHl = !!(state.re || (mbState.activeParsed && mbState.activeParsed.hasPositive && !mbState.activeParsed.error));
+  if(hasSearchHl){ hits.hidden = false; hits.textContent = count + "×"; hits.classList.toggle("zero", !count); hits.title = count + " ocorrência(s)"; }
   else hits.hidden = true;
 }
 function repaintAll(){ Object.keys(state.cols).forEach(paintCol); }
@@ -1072,7 +1909,7 @@ function renderWelcome(){
       </div>
       <div class="tips">
         <b>Dicas</b><br>
-        • Digite uma passagem na busca (como <em>Jo 3:16</em> ou <em>Mc 2</em>) para encontrar o evento em que ela aparece.<br>
+        • Busque referências (<em>Jo 3:16</em>, <em>Mt 5:3-12</em>, <em>At 1:9</em>) ou use sintaxe completa estilo MyBible nos títulos e textos dos evangelhos: <em>sant*</em>, <em>salv_</em>, <em>"Filho do homem"</em>, <em>~lei</em>, <em>pedro | joão</em>, <em>fariseu publicano +3</em>, <em>+r</em>, <em>+c</em>, <em>+a</em> e <em>/regex/</em>.<br>
         • Use <em>Destacar palavras</em> para marcar um termo nas quatro colunas ao mesmo tempo. As <em>palavras em comum</em> mostram o vocabulário compartilhado pelos relatos.<br>
         • Marque os eventos já estudados e acompanhe o progresso. Eles ficam guardados neste navegador.<br>
         • Atalhos: <kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>/</kbd> buscar · <kbd>H</kbd> destacar · <kbd>E</kbd> estudado
@@ -1102,21 +1939,99 @@ function init(){
     return `<li><b>${e.id}.</b> ${esc(parts.join("; "))}${e.why ? " — " + esc(e.why) : ""}</li>`;
   }).join("");
   applySettings();
+  $("mbScope").value = mbState.scope;
+  $("mbGospel").value = mbState.gospel;
+  $("mbRange").value = String(mbState.range);
+  $("mbWhole").checked = mbState.whole;
+  $("mbCase").checked = mbState.caseSens;
+  $("mbAccents").checked = mbState.accents;
+  $("mbOrder").checked = mbState.order;
+  $("mbRegex").checked = mbState.regex;
+  mbRenderHistory();
+  mbSyncUI();
   renderList();
   renderProgress();
 
   let qT;
-  $("q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { renderList(); markActive(false); }, 80); });
-  $("q").addEventListener("keydown", e => {
-    if(e.key === "Enter"){ const first = currentResults().items[0]; if(first) selectEvent(first.id); }
-    if(e.key === "Escape"){ $("q").value = ""; renderList(); markActive(true); }
+  $("q").addEventListener("input", () => {
+    mbSyncUI();
+    clearTimeout(qT);
+    qT = setTimeout(() => { renderList().then(() => markActive(false)); }, 110);
   });
-  $("filter").addEventListener("change", () => { renderList(); markActive(true); });
-  $("list").addEventListener("click", e => { const b = e.target.closest(".ev"); if(b) selectEvent(+b.dataset.id); });
+  $("q").addEventListener("keydown", e => {
+    if(e.key === "Enter"){
+      const qVal = $("q").value.trim();
+      if(qVal) mbSaveHistory(qVal);
+      const first = mbState.lastItems[0];
+      if(first) selectEvent(first.id);
+    }
+    if(e.key === "Escape"){
+      $("q").value = "";
+      renderList().then(() => markActive(true));
+    }
+  });
+  $("mbClearBtn").addEventListener("click", () => {
+    $("q").value = "";
+    $("q").focus();
+    renderList().then(() => markActive(true));
+  });
+  $("mbOptsBtn").addEventListener("click", () => {
+    const p = $("mbOptsPanel");
+    p.classList.toggle("open");
+    $("mbHelpPanel").classList.remove("open");
+    $("mbHelpBtn").classList.remove("on");
+    mbSyncUI();
+  });
+  $("mbHelpBtn").addEventListener("click", () => {
+    const p = $("mbHelpPanel");
+    const open = p.classList.toggle("open");
+    $("mbHelpBtn").classList.toggle("on", open);
+    $("mbOptsPanel").classList.remove("open");
+    mbSyncUI();
+  });
+  $("mbHelpPanel").addEventListener("click", e => {
+    const b = e.target.closest(".mb-ins");
+    if(b) mbInsertSyntax(b.dataset.ins);
+  });
+  const rerunMb = () => {
+    mbState.scope = $("mbScope").value; LS.set("mbScope", mbState.scope);
+    mbState.gospel = $("mbGospel").value; LS.set("mbGospel", mbState.gospel);
+    mbState.range = parseInt($("mbRange").value, 10) || 0; LS.set("mbRange", mbState.range);
+    mbState.whole = $("mbWhole").checked; LS.set("mbWhole", mbState.whole);
+    mbState.caseSens = $("mbCase").checked; LS.set("mbCase", mbState.caseSens);
+    mbState.accents = $("mbAccents").checked; LS.set("mbAccents", mbState.accents);
+    mbState.order = $("mbOrder").checked; LS.set("mbOrder", mbState.order);
+    mbState.regex = $("mbRegex").checked; LS.set("mbRegex", mbState.regex);
+    mbSyncUI();
+    renderList().then(() => markActive(false));
+  };
+  ["mbScope", "mbGospel", "mbRange", "mbWhole", "mbCase", "mbAccents", "mbOrder", "mbRegex"].forEach(id => {
+    $(id).addEventListener("change", rerunMb);
+  });
+  $("mbHistList").addEventListener("click", e => {
+    const b = e.target.closest(".mb-hist-btn");
+    if(!b) return;
+    $("q").value = b.dataset.hist;
+    renderList().then(() => markActive(false));
+  });
+  $("mbClearHist").addEventListener("click", () => {
+    mbState.history = [];
+    LS.set("searchHist", []);
+    mbRenderHistory();
+  });
+  $("filter").addEventListener("change", () => { renderList().then(() => markActive(true)); });
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest(".ev");
+    if(!b) return;
+    const qVal = $("q").value.trim();
+    if(qVal) mbSaveHistory(qVal);
+    selectEvent(+b.dataset.id);
+  });
 
   $("tr").addEventListener("change", e => {
     state.tr = e.target.value; LS.set("tr2", state.tr);
     const ev = byId.get(state.current); if(ev) renderEvent(ev);
+    if($("q").value.trim()) renderList().then(() => markActive(false));
   });
   $("acfFile").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = "";
@@ -1125,8 +2040,10 @@ function init(){
       setNet("Lendo o arquivo da ACF…");
       const data = acfFromFull(JSON.parse((await f.text()).replace(/^\uFEFF/, "")));
       setACF(data);
+      mbState.indexCache.delete("acf");
       state.tr = "acf"; $("tr").value = "acf"; LS.set("tr2", "acf");
       const ev = byId.get(state.current); if(ev) renderEvent(ev);
+      if($("q").value.trim()) renderList().then(() => markActive(false));
       toast("ACF carregada e guardada neste navegador");
     }catch(err){ toast("Arquivo inválido: " + err.message); }
     finally{ setNet(""); }
