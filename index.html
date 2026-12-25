@@ -4066,7 +4066,11 @@
           const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
           const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
           if (targetVEl && document.querySelector('main.reader-container').offsetParent !== null) {
-            safeScrollTo(targetVEl, true);
+            if (typeof centerBibleVerseInViewport === "function") {
+              centerBibleVerseInViewport(targetVEl, true);
+            } else {
+              safeScrollTo(targetVEl, true);
+            }
             document.querySelectorAll('.active-note-verse').forEach(el => el.classList.remove('active-note-verse'));
             targetVEl.classList.add("active-note-verse");
             if (window.innerWidth <= 768) closeNotesSidebar();
@@ -4225,6 +4229,19 @@
           } else {
             const lbl1 = document.getElementById("label-ref-janela-1");
             if (lbl1) lbl1.textContent = `${book} ${chapter}:${vNum}`;
+            const syncToggle = document.getElementById("sync-scroll-toggle");
+            if (!syncToggle || syncToggle.checked) {
+              const formattedBook = book.toLowerCase().replace(/\s+/g, "-");
+              const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`) ||
+                document.querySelector(`.verse-paragraph[data-chapter="${chapter}"][data-verse="${vNum}"]`);
+              if (targetVEl) {
+                document.querySelectorAll(".active-note-verse").forEach(el => el.classList.remove("active-note-verse"));
+                targetVEl.classList.add("active-note-verse");
+                if (typeof centerBibleVerseInViewport === "function") {
+                  centerBibleVerseInViewport(targetVEl, true);
+                }
+              }
+            }
           }
         });
 
@@ -5704,8 +5721,20 @@
                   current = current.offsetParent;
                 }
 
+                isSyncingBible = true;
                 container.scrollTop = Math.max(0, offsetTop - 20);
                 container.style.scrollBehavior = originalBehavior;
+                clearTimeout(syncBibleTimeout);
+                syncBibleTimeout = setTimeout(() => { isSyncingBible = false; }, 120);
+              }
+
+              const openedKey = `${book}_${chapter}_${verse}`;
+              lastNotesFocusedKey = openedKey;
+              lastBibleCenteredKey = openedKey;
+
+              const syncToggle = document.getElementById("sync-scroll-toggle");
+              if (vEl && window.innerWidth > 768 && (!syncToggle || syncToggle.checked) && typeof centerBibleVerseInViewport === "function") {
+                centerBibleVerseInViewport(vEl, true);
               }
 
               const ed = target.querySelector('.mobile-feed-editor');
@@ -8369,67 +8398,310 @@
       // ------------------------------------------------------------------------
       // 17. BOOTSTRAP DA APLICAÇÃO
       // ------------------------------------------------------------------------
-      // Sincronização de Scroll
+      // Sincronização Inteligente de Scroll (ancorada por versículo, centralizando o versículo no meio da janela à esquerda)
       let isSyncingBible = false;
       let isSyncingNotes = false;
       let syncBibleTimeout = null;
       let syncNotesTimeout = null;
+      let bibleScrollAnimRaf = null;
+      let notesScrollAnimRaf = null;
+      let bibleScrollAnimTarget = null;
+      let notesScrollAnimTarget = null;
+      let lastBibleCenteredKey = "";
+      let lastNotesFocusedKey = "";
+
+      function cancelBibleScrollAnim() {
+        if (bibleScrollAnimRaf) {
+          cancelAnimationFrame(bibleScrollAnimRaf);
+          bibleScrollAnimRaf = null;
+        }
+        bibleScrollAnimTarget = null;
+      }
+
+      function cancelNotesScrollAnim() {
+        if (notesScrollAnimRaf) {
+          cancelAnimationFrame(notesScrollAnimRaf);
+          notesScrollAnimRaf = null;
+        }
+        notesScrollAnimTarget = null;
+      }
+
+      function animateScrollPosition(kind, container, targetTop, durationMs = 220) {
+        if (!container) return;
+        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+        const clampedTarget = Math.max(0, Math.min(maxScroll, targetTop));
+        const activeRaf = kind === "bible" ? bibleScrollAnimRaf : notesScrollAnimRaf;
+        const activeTarget = kind === "bible" ? bibleScrollAnimTarget : notesScrollAnimTarget;
+
+        // Se já estamos animando suavemente para o mesmo destino, deixa a animação atual concluir sem reiniciar
+        if (activeRaf && activeTarget !== null && Math.abs(activeTarget - clampedTarget) <= 1.5) {
+          return;
+        }
+
+        const startTop = container.scrollTop;
+        const diff = clampedTarget - startTop;
+
+        const releaseLockSoon = (delay = 100) => {
+          if (kind === "bible") {
+            clearTimeout(syncNotesTimeout);
+            syncNotesTimeout = setTimeout(() => { isSyncingNotes = false; }, delay);
+          } else {
+            clearTimeout(syncBibleTimeout);
+            syncBibleTimeout = setTimeout(() => { isSyncingBible = false; }, delay);
+          }
+        };
+
+        if (kind === "bible") cancelBibleScrollAnim();
+        else cancelNotesScrollAnim();
+
+        if (Math.abs(diff) <= 1.5) {
+          if (activeRaf) releaseLockSoon(90);
+          return;
+        }
+
+        if (durationMs <= 0) {
+          if (kind === "bible") isSyncingNotes = true;
+          else isSyncingBible = true;
+          container.scrollTop = clampedTarget;
+          releaseLockSoon(90);
+          return;
+        }
+
+        if (kind === "bible") bibleScrollAnimTarget = clampedTarget;
+        else notesScrollAnimTarget = clampedTarget;
+
+        const startTime = performance.now();
+        const step = (now) => {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / durationMs);
+          // Ease-out cúbico suave
+          const eased = 1 - Math.pow(1 - t, 3);
+
+          if (kind === "bible") isSyncingNotes = true;
+          else isSyncingBible = true;
+
+          container.scrollTop = startTop + diff * eased;
+
+          if (t < 1) {
+            const id = requestAnimationFrame(step);
+            if (kind === "bible") bibleScrollAnimRaf = id;
+            else notesScrollAnimRaf = id;
+          } else {
+            if (kind === "bible") {
+              bibleScrollAnimRaf = null;
+              bibleScrollAnimTarget = null;
+            } else {
+              notesScrollAnimRaf = null;
+              notesScrollAnimTarget = null;
+            }
+            releaseLockSoon(100);
+          }
+        };
+
+        const id = requestAnimationFrame(step);
+        if (kind === "bible") bibleScrollAnimRaf = id;
+        else notesScrollAnimRaf = id;
+      }
+
+      function findMatchingBibleVerseEl(book, chapter, verse) {
+        if (!chapter || !verse) return null;
+        if (book) {
+          const formattedBook = book.toLowerCase().replace(/\s+/g, "-");
+          const byId = document.getElementById(`verse-${formattedBook}-${chapter}-${verse}`);
+          if (byId) return byId;
+        }
+        return document.querySelector(`.verse-paragraph[data-chapter="${chapter}"][data-verse="${verse}"]`);
+      }
+
+      function centerBibleVerseInViewport(verseEl, smooth = true) {
+        const bibleReader = document.getElementById("bible-reader");
+        if (!bibleReader || !verseEl) return;
+        const readerRect = bibleReader.getBoundingClientRect();
+        const vRect = verseEl.getBoundingClientRect();
+        if (readerRect.height <= 0) return;
+
+        // Posiciona o centro vertical do versículo exatamente no meio da tela à esquerda
+        const verseCenterInContent = bibleReader.scrollTop + (vRect.top - readerRect.top) + (vRect.height / 2);
+        const targetTop = verseCenterInContent - (bibleReader.clientHeight / 2);
+        animateScrollPosition("bible", bibleReader, targetTop, smooth ? 200 : 0);
+      }
+
+      function getCurrentNotesFeedCard(notesFeed) {
+        const cards = notesFeed.querySelectorAll(".mobile-feed-item");
+        if (!cards.length) return null;
+        const feedRect = notesFeed.getBoundingClientRect();
+        if (feedRect.height <= 0) return null;
+
+        // Linha focal no terço superior da janela da diagramação (captura com precisão cartões curtos ou muito altos)
+        const focalY = feedRect.top + Math.min(180, feedRect.height * 0.30);
+        let spanningCard = null;
+        let closestCard = null;
+        let minDist = Infinity;
+
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          if (card.style.display === "none" || card.offsetHeight === 0) continue;
+          const rect = card.getBoundingClientRect();
+          if (rect.top <= focalY && rect.bottom >= focalY) {
+            spanningCard = card;
+            break;
+          }
+          const dist = focalY < rect.top ? (rect.top - focalY) : (focalY - rect.bottom);
+          if (dist < minDist) {
+            minDist = dist;
+            closestCard = card;
+          }
+        }
+        return spanningCard || closestCard;
+      }
+
+      function getCenteredBibleVerseEl(bibleReader) {
+        const verses = bibleReader.querySelectorAll(".verse-paragraph");
+        if (!verses.length) return null;
+        const readerRect = bibleReader.getBoundingClientRect();
+        if (readerRect.height <= 0) return null;
+
+        // Linha focal exatamente no meio vertical do leitor bíblico à esquerda
+        const midY = readerRect.top + (readerRect.height / 2);
+        let closestVerse = null;
+        let minDist = Infinity;
+
+        for (let i = 0; i < verses.length; i++) {
+          const vEl = verses[i];
+          const rect = vEl.getBoundingClientRect();
+          if (rect.bottom < readerRect.top - 100 || rect.top > readerRect.bottom + 100) continue;
+          const vCenter = rect.top + (rect.height / 2);
+          const dist = Math.abs(vCenter - midY);
+          if (dist < minDist) {
+            minDist = dist;
+            closestVerse = vEl;
+          }
+        }
+        return closestVerse;
+      }
 
       function initBidirectionalScroll() {
         const bibleReader = document.getElementById("bible-reader");
         const notesFeed = document.getElementById("mobile-notes-feed");
-        
         if (!bibleReader || !notesFeed) return;
-        
-        bibleReader.addEventListener('scroll', () => {
-          const syncToggle = document.getElementById('sync-scroll-toggle');
-          
-          if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
-          if (notesFeed.style.display === "none") return;
-          if (syncToggle && !syncToggle.checked) return;
-          
-          if (isSyncingNotes) return; // Trava contra loop infinito
-          
-          isSyncingBible = true;
-          
-          const maxBibleScroll = bibleReader.scrollHeight - bibleReader.clientHeight;
-          const maxNotesScroll = notesFeed.scrollHeight - notesFeed.clientHeight;
-          
-          if (maxBibleScroll <= 0 || maxNotesScroll <= 0) return;
-          
-          const percentage = bibleReader.scrollTop / maxBibleScroll;
-          notesFeed.scrollTop = percentage * maxNotesScroll;
-          
-          clearTimeout(syncBibleTimeout);
-          syncBibleTimeout = setTimeout(() => {
-            isSyncingBible = false;
-          }, 50);
-        }, { passive: true });
-        
-        notesFeed.addEventListener('scroll', () => {
-          const syncToggle = document.getElementById('sync-scroll-toggle');
-          
-          if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
-          if (notesFeed.style.display === "none") return;
-          if (syncToggle && !syncToggle.checked) return;
-          
-          if (isSyncingBible) return; // Trava contra loop infinito
-          
-          isSyncingNotes = true;
-          
-          const maxBibleScroll = bibleReader.scrollHeight - bibleReader.clientHeight;
-          const maxNotesScroll = notesFeed.scrollHeight - notesFeed.clientHeight;
-          
-          if (maxBibleScroll <= 0 || maxNotesScroll <= 0) return;
-          
-          const percentage = notesFeed.scrollTop / maxNotesScroll;
-          bibleReader.scrollTop = percentage * maxBibleScroll;
-          
-          clearTimeout(syncNotesTimeout);
-          syncNotesTimeout = setTimeout(() => {
+
+        // Se o usuário assumir manualmente o controle em uma janela, cancela imediatamente qualquer animação nela
+        ["wheel", "touchstart", "pointerdown"].forEach(evt => {
+          bibleReader.addEventListener(evt, () => {
+            cancelBibleScrollAnim();
             isSyncingNotes = false;
-          }, 50);
+          }, { passive: true });
+          notesFeed.addEventListener(evt, () => {
+            cancelNotesScrollAnim();
+            isSyncingBible = false;
+          }, { passive: true });
+        });
+
+        let notesSyncRaf = null;
+        let bibleSyncRaf = null;
+
+        const syncBibleToActiveDiagram = (smooth = true) => {
+          const activeCard = getCurrentNotesFeedCard(notesFeed);
+          if (!activeCard) return;
+
+          const book = activeCard.dataset.book;
+          const chapter = activeCard.dataset.chapter;
+          const verse = activeCard.dataset.verse;
+          if (!chapter || !verse) return;
+
+          const targetVEl = findMatchingBibleVerseEl(book, chapter, verse);
+          if (!targetVEl) return;
+
+          const cardKey = `${book}_${chapter}_${verse}`;
+          if (cardKey !== lastNotesFocusedKey) {
+            lastNotesFocusedKey = cardKey;
+            lastBibleCenteredKey = cardKey;
+
+            document.querySelectorAll(".active-note-verse").forEach(el => el.classList.remove("active-note-verse"));
+            targetVEl.classList.add("active-note-verse");
+
+            notesFeed.querySelectorAll(".mobile-feed-item.active-feed-card").forEach(c => c.classList.remove("active-feed-card"));
+            activeCard.classList.add("active-feed-card");
+
+            const lbl1 = document.getElementById("label-ref-janela-1");
+            if (lbl1 && book) lbl1.textContent = `${book} ${chapter}:${verse}`;
+          }
+
+          // Mantém sempre o versículo correspondente à esquerda exatamente no meio da tela
+          centerBibleVerseInViewport(targetVEl, smooth);
+        };
+
+        const syncDiagramToCenteredBible = () => {
+          const centeredVerse = getCenteredBibleVerseEl(bibleReader);
+          if (!centeredVerse) return;
+
+          const book = centeredVerse.dataset.book;
+          const chapter = centeredVerse.dataset.chapter;
+          const verse = centeredVerse.dataset.verse;
+          if (!chapter || !verse) return;
+
+          const verseKey = `${book}_${chapter}_${verse}`;
+          if (verseKey === lastBibleCenteredKey) return;
+          lastBibleCenteredKey = verseKey;
+          lastNotesFocusedKey = verseKey;
+
+          const targetCard = document.getElementById(`mobile-feed-item-${chapter}-${verse}`);
+          if (!targetCard || targetCard.style.display === "none") return;
+
+          document.querySelectorAll(".active-note-verse").forEach(el => el.classList.remove("active-note-verse"));
+          centeredVerse.classList.add("active-note-verse");
+
+          notesFeed.querySelectorAll(".mobile-feed-item.active-feed-card").forEach(c => c.classList.remove("active-feed-card"));
+          targetCard.classList.add("active-feed-card");
+
+          const lbl1 = document.getElementById("label-ref-janela-1");
+          if (lbl1 && book) lbl1.textContent = `${book} ${chapter}:${verse}`;
+
+          const feedRect = notesFeed.getBoundingClientRect();
+          const cardRect = targetCard.getBoundingClientRect();
+          const targetScrollTop = notesFeed.scrollTop + (cardRect.top - feedRect.top) - 12;
+          animateScrollPosition("notes", notesFeed, targetScrollTop, 200);
+        };
+
+        // Rolar o texto bíblico à esquerda -> mostra à direita a diagramação do versículo no meio da tela
+        bibleReader.addEventListener("scroll", () => {
+          const syncToggle = document.getElementById("sync-scroll-toggle");
+          if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
+          if (notesFeed.style.display === "none") return;
+          if (syncToggle && !syncToggle.checked) return;
+          if (isSyncingNotes) return;
+
+          if (bibleSyncRaf) return;
+          bibleSyncRaf = requestAnimationFrame(() => {
+            bibleSyncRaf = null;
+            if (!isSyncingNotes) syncDiagramToCenteredBible();
+          });
         }, { passive: true });
+
+        // Rolar a diagramação à direita -> mantém o versículo correspondente no meio da tela à esquerda
+        notesFeed.addEventListener("scroll", () => {
+          const syncToggle = document.getElementById("sync-scroll-toggle");
+          if (!elNotesSidebar || !elNotesSidebar.classList.contains("open")) return;
+          if (notesFeed.style.display === "none") return;
+          if (syncToggle && !syncToggle.checked) return;
+          if (isSyncingBible) return;
+
+          if (notesSyncRaf) return;
+          notesSyncRaf = requestAnimationFrame(() => {
+            notesSyncRaf = null;
+            if (!isSyncingBible) syncBibleToActiveDiagram(true);
+          });
+        }, { passive: true });
+
+        // Ao reativar o checkbox Sync, centraliza imediatamente o versículo da diagramação atual
+        const syncToggleEl = document.getElementById("sync-scroll-toggle");
+        if (syncToggleEl) {
+          syncToggleEl.addEventListener("change", () => {
+            if (syncToggleEl.checked && elNotesSidebar && elNotesSidebar.classList.contains("open")) {
+              syncBibleToActiveDiagram(true);
+            }
+          });
+        }
       }
 
       // ========================================================================
