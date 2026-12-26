@@ -1523,6 +1523,227 @@
       border-color: var(--accent);
     }
 
+    /* Guia completo: Ajuda com buscas avançadas */
+    .search-guide-card {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .search-guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+
+    .search-guide-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+
+    .search-guide-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .search-guide-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .search-guide-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-guide-body {
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      line-height: 1.58;
+    }
+
+    .search-guide-body.full {
+      max-height: none;
+      border: 0;
+      padding: 0.15rem 0.25rem;
+      background: transparent;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .search-guide-intro {
+      margin: 0 0 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .search-guide-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-guide-toc-btn {
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--ui-bg);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-guide-toc-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-guide-sec {
+      margin: 0 0 0.95rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .search-guide-sec:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .search-guide-sec h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .search-guide-sec p {
+      margin: 0 0 0.45rem;
+      color: var(--text-secondary);
+    }
+
+    .search-guide-sec ul {
+      margin: 0.25rem 0 0.45rem;
+      padding-left: 1.2rem;
+      color: var(--text-secondary);
+    }
+
+    .search-guide-sec ul ul {
+      margin: 0.2rem 0 0.25rem;
+    }
+
+    .search-guide-sec li {
+      margin: 0.25rem 0;
+    }
+
+    .search-guide-sec strong {
+      color: var(--text-primary);
+    }
+
+    .search-guide-ex {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      font-weight: 700;
+      padding: 0.08rem 0.42rem;
+      border-radius: 4px;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: var(--transition);
+    }
+
+    .search-guide-ex:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .search-guide-tip {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--ui-bg);
+      border-left: 3px solid var(--accent);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .search-guide-empty-bar {
+      margin: 0.85rem 0.35rem 0.25rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--ui-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-guide-empty-bar-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-guide-empty-bar-text strong {
+      color: var(--text-primary);
+    }
+
+    #modal-search-guide {
+      z-index: 1200;
+    }
+
+    #modal-search-guide .modal-dialog {
+      max-width: 780px;
+      width: min(94vw, 780px);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #modal-search-guide .modal-body {
+      overflow-y: auto;
+      flex: 1;
+    }
+
     .mybible-active-summary {
       display: none;
       flex-wrap: wrap;
@@ -3659,7 +3880,7 @@
       <div class="modal-header">
         <h3 class="modal-title" id="modal-search-title">Busca Bíblica e de Diagramações (Ctrl+K)</h3>
         <div style="display:flex; align-items:center; gap:0.4rem;">
-          <button type="button" class="search-action-btn" id="btn-toggle-search-help" title="Guia de sintaxe estilo MyBible">? Sintaxe</button>
+          <button type="button" class="search-action-btn" id="btn-toggle-search-help" title="Abrir guia Ajuda com buscas avançadas e operadores">? Ajuda de Busca</button>
           <button class="modal-close-btn" data-close="modal-search">&times;</button>
         </div>
       </div>
@@ -3673,9 +3894,9 @@
           <button type="button" class="search-action-btn primary" id="btn-run-search" title="Executar busca (Enter)">Buscar</button>
         </div>
 
-        <!-- Guia Rápido de Sintaxe MyBible (Expansível) -->
+        <!-- Guia de Ajuda com Buscas Avançadas + Operadores Rápidos -->
         <div class="mybible-help-drawer" id="mybible-help-drawer">
-          <div style="font-weight:700; color:var(--text-primary);">Sintaxe Avançada (padrão MyBible) — clique em um operador para inserir:</div>
+          <div style="font-weight:700; color:var(--text-primary);">Atalhos rápidos de sintaxe (clique para inserir no campo):</div>
           <div class="mybible-help-grid">
             <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert="*">sant*</button><span>Curinga: qualquer sequência de letras</span></div>
             <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert="_">salv_</button><span>Sublinhado (_) ou ?: exatamente 1 letra</span></div>
@@ -3686,6 +3907,20 @@
             <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +3">+0 .. +10</button><span>Proximidade: termos em até N versículos vizinhos</span></div>
             <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +w">+w / -w</button><span>Palavras inteiras (ligar / desligar na consulta)</span></div>
             <div class="mybible-help-item"><button type="button" class="mybible-syntax-insert" data-insert=" +c">+c / +a</button><span>Diferenciar Maiúsc./Minúsc. (+c) ou Acentos (+a)</span></div>
+          </div>
+
+          <div class="search-guide-card" id="search-advanced-guide-inline">
+            <div class="search-guide-head">
+              <div class="search-guide-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Ajuda com buscas avançadas</span>
+              </div>
+              <div class="search-guide-actions">
+                <button type="button" class="search-guide-mini-btn" id="btn-expand-search-guide" title="Abrir guia completo em janela ampliada">⤢ Ampliar guia</button>
+                <a class="search-guide-mini-btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer" title="Abrir arquivo PDF original">↗ Abrir PDF</a>
+              </div>
+            </div>
+            <div class="search-guide-body" id="search-guide-inline-body"></div>
           </div>
         </div>
 
@@ -4004,6 +4239,22 @@
             <!-- Lista renderizada via JS -->
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIA COMPLETO DE AJUDA COM BUSCAS AVANÇADAS -->
+  <div class="modal-backdrop" id="modal-search-guide" role="dialog" aria-modal="true" aria-labelledby="modal-search-guide-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-search-guide-title">Ajuda com buscas avançadas</h3>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <a class="search-guide-mini-btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer" title="Abrir arquivo PDF original">↗ Abrir PDF</a>
+          <button class="modal-close-btn" data-close="modal-search-guide" aria-label="Fechar guia">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="search-guide-body full" id="search-guide-modal-body"></div>
       </div>
     </div>
   </div>
@@ -7342,16 +7593,16 @@
         });
       }
       
-      
       let googleTokenClient = null;
       let pendingDocsText = "";
 
       function initGoogleDocsClient() {
         if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
           console.error("GSI (Google Identity Services) não carregou a tempo.");
-          return;
+          return false;
         }
-        
+        if (googleTokenClient) return true;
+
         googleTokenClient = google.accounts.oauth2.initTokenClient({
           client_id: "220964388907-u7a4flg2mo2jdb77gjc8fssindcmv66p.apps.googleusercontent.com",
           scope: "https://www.googleapis.com/auth/documents",
@@ -7359,10 +7610,11 @@
             if (tokenResponse && tokenResponse.access_token) {
               exportToGoogleDocsAPI(tokenResponse.access_token, pendingDocsText, currentNoteContext);
             } else {
-              showToast("Falha ao obter autorização do Google.");
+              showToast("Autorização do Google Docs cancelada ou recusada.");
             }
-          },
+          }
         });
+        return true;
       }
 
       async function exportToGoogleDocsAPI(accessToken, htmlContent, ctx) {
@@ -7588,7 +7840,7 @@
           if (googleTokenClient) {
             googleTokenClient.requestAccessToken();
           } else {
-             showToast("Serviço Google Docs não disponível no momento.");
+            showToast("Serviço Google Docs não disponível no momento.");
           }
         });
       }
@@ -9682,10 +9934,27 @@
         el.searchFeedback.textContent = "Digite uma referência ou consulta (suporta *, _, \"frase\", ~excluir, |, +r, +0..+10)";
         el.searchCount.textContent = "";
 
+        const guideBannerHtml = `
+          <div class="search-guide-empty-bar">
+            <div class="search-guide-empty-bar-text">
+              <strong>Ajuda com buscas avançadas:</strong> consulte o guia completo com os 11 recursos (curingas, frases exatas, exclusão, OU, ordem, proximidade, maiúsculas, acentos, Regex e filtros) e exemplos clicáveis.
+            </div>
+            <div class="search-guide-actions">
+              <button type="button" class="search-action-btn primary" id="btn-empty-open-guide" style="padding:0.35rem 0.7rem; font-size:0.76rem;">Abrir guia completo</button>
+              <a class="search-guide-mini-btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer">↗ PDF</a>
+            </div>
+          </div>
+        `;
+
+        const bindEmptyGuideBtn = () => {
+          const b = document.getElementById("btn-empty-open-guide");
+          if (b) b.addEventListener("click", () => openModal("modal-search-guide"));
+        };
+
         const history = getSearchHistory();
         if (history.length === 0) {
           el.searchResultsBox.innerHTML = `
-            <div style="padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.84rem; line-height:1.6;">
+            <div style="padding:1.1rem 0.5rem 0.25rem; color:var(--text-muted); font-size:0.84rem; line-height:1.6;">
               <div style="font-weight:700; color:var(--text-secondary); margin-bottom:0.4rem;">Exemplos rápidos (padrão MyBible):</div>
               <div class="search-history-chips">
                 <button type="button" class="search-history-chip" data-example='graça fé ~lei'>graça fé ~lei</button>
@@ -9696,6 +9965,7 @@
                 <button type="button" class="search-history-chip" data-example='Senhor +c'>Senhor +c</button>
               </div>
             </div>
+            ${guideBannerHtml}
           `;
           el.searchResultsBox.querySelectorAll("[data-example]").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -9704,6 +9974,7 @@
               performSearch(el.searchInput.value, true);
             });
           });
+          bindEmptyGuideBtn();
           return;
         }
 
@@ -9715,6 +9986,7 @@
             </div>
             <div class="search-history-chips" id="search-history-chips"></div>
           </div>
+          ${guideBannerHtml}
         `;
         const chipsBox = document.getElementById("search-history-chips");
         history.forEach(item => {
@@ -9736,6 +10008,7 @@
             renderSearchEmptyState();
           });
         }
+        bindEmptyGuideBtn();
       }
 
       function updateSearchClearBtn() {
@@ -10498,6 +10771,197 @@
             const isOpen = helpDrawer.classList.toggle("open");
             btnToggleHelp.classList.toggle("active", isOpen);
           });
+        }
+
+        // Conteúdo completo do documento "Ajuda com buscas avançadas" (exemplos clicáveis)
+        const ADVANCED_SEARCH_GUIDE_HTML = `
+          <p class="search-guide-intro">
+            A melhor forma de dominar essa atualização é entender que cada operador funciona como um <strong>filtro que você digita diretamente na barra de busca</strong>, podendo combinar vários deles na mesma pesquisa. Abaixo está o guia prático de cada recurso com exemplos reais aplicados ao estudo bíblico (clique em qualquer exemplo destacado para testar na busca).
+          </p>
+
+          <div class="search-guide-toc" aria-label="Índice do guia">
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-1">1. Curingas</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-2">2. Frases exatas</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-3">3. Exclusão</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-4">4. Operador OU</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-5">5. Ordem (+r)</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-6">6. Proximidade</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-7">7. Palavras inteiras</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-8">8. Maiúsc. (+c)</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-9">9. Acentos (+a)</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-10">10. Regex</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-11">11. Filtros</button>
+            <button type="button" class="search-guide-toc-btn" data-guide-sec="sec-ex">Exemplos práticos</button>
+          </div>
+
+          <section class="search-guide-sec" data-sec="sec-1">
+            <h4>1. Curingas (*, _ e ?)</h4>
+            <p>Servem para substituir letras quando você não lembra a grafia exata ou quer pegar todas as variações de uma palavra (plural, conjugações verbais, prefixos/sufixos).</p>
+            <ul>
+              <li><strong>* (asterisco)</strong> — substitui zero, uma ou várias letras:
+                <ul>
+                  <li><button type="button" class="search-guide-ex" data-try-query="sant*">sant*</button> encontra <em>santo, santa, santos, santidade, santificar, santificação</em>.</li>
+                  <li><button type="button" class="search-guide-ex" data-try-query="am*r">am*r</button> encontra <em>amar, amor, amargar</em>.</li>
+                </ul>
+              </li>
+              <li><strong>? (interrogação)</strong> — substitui exatamente uma letra qualquer:
+                <ul>
+                  <li><button type="button" class="search-guide-ex" data-try-query="p?o">p?o</button> encontra <em>pão</em> ou <em>pio</em> (mas não <em>peão</em>, pois tem duas letras no meio).</li>
+                  <li><button type="button" class="search-guide-ex" data-try-query="s?r">s?r</button> encontra <em>ser</em> ou <em>sor</em>.</li>
+                </ul>
+              </li>
+              <li><strong>_ (sublinhado)</strong> — também atua como curinga de caractere único (dependendo da ferramenta, substitui exatamente uma letra ou um separador/espaço sem quebrar o padrão):
+                <ul>
+                  <li><button type="button" class="search-guide-ex" data-try-query="c_r">c_r</button> funciona de forma similar para testar variações pontuais de uma única posição.</li>
+                </ul>
+              </li>
+            </ul>
+            <div class="search-guide-tip">
+              <strong>Dica prática:</strong> Se quiser buscar uma raiz verbal no Antigo ou Novo Testamento sem perder tempos verbais, use o asterisco no final: <button type="button" class="search-guide-ex" data-try-query="profet*">profet*</button> (pega <em>profeta, profetas, profetiza, profetizar, profecia</em>).
+            </div>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-2">
+            <h4>2. Frases exatas ("...")</h4>
+            <p>Colocar o texto entre aspas obriga a ferramenta a trazer <strong>apenas</strong> os versículos onde aquelas palavras aparecem exatamente nessa sequência, lado a lado.</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query='"reino dos céus"'>"reino dos céus"</button> — traz apenas a expressão junta (não vai trazer um versículo que fale de <em>reino</em> no começo e de <em>céus</em> no final).</li>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query='"eu sou o caminho"'>"eu sou o caminho"</button> — ideal para localizar citações que você lembra de cabeça.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-3">
+            <h4>3. Exclusão (~termo)</h4>
+            <p>O til (~) colado antes da palavra <strong>elimina</strong> qualquer versículo ou diagramação que contenha aquele termo.</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="fé ~obras">fé ~obras</button> — busca passagens que falam de <em>fé</em>, mas descarta todas as que também mencionam <em>obras</em>.</li>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="amor ~inimigo">amor ~inimigo</button> — traz referências sobre amor, excluindo as que citam inimigo.</li>
+              <li><strong>Com frase exata:</strong> <button type="button" class="search-guide-ex" data-try-query='graça ~"lei de Moisés"'>graça ~"lei de Moisés"</button> — exclui ocorrências que contenham a expressão inteira.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-4">
+            <h4>4. Operador OU (|, OU ou OR)</h4>
+            <p>Serve para buscar <strong>qualquer um</strong> dos termos listados (um, outro, ou ambos no mesmo versículo). Os três formatos (|, OU, OR) têm a mesma função.</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="graça | misericórdia">graça | misericórdia</button></li>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="temor OU medo">temor OU medo</button></li>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="aliança OR concerto">aliança OR concerto</button> — muito útil quando você compara sinônimos ou variações entre traduções.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-5">
+            <h4>5. Ordem exata (+r)</h4>
+            <p>Quando você busca duas ou mais palavras sem aspas, normalmente a ferramenta aceita que elas apareçam em qualquer ordem no versículo. O modificador <strong>+r</strong> exige que elas apareçam <strong>na mesma ordem em que você digitou</strong>, mesmo que existam outras palavras entre elas.</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="Deus amou mundo +r">Deus amou mundo +r</button> — traz versículos onde <em>Deus</em> aparece antes de <em>amou</em>, e <em>amou</em> aparece antes de <em>mundo</em>. Se houver um versículo com <em>mundo</em> antes de <em>Deus</em>, ele é descartado.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-6">
+            <h4>6. Proximidade entre versículos (+0 até +10)</h4>
+            <p>Por padrão, a busca procura todos os termos dentro do mesmo versículo. Esse operador define a <strong>distância máxima em versículos</strong> entre as palavras buscadas:</p>
+            <ul>
+              <li><strong>+0</strong> — exige que todos os termos estejam no <strong>mesmo versículo</strong> (ex.: <button type="button" class="search-guide-ex" data-try-query="fé obras +0">fé obras +0</button>).</li>
+              <li><strong>+1</strong> — permite que um termo esteja em um versículo e o outro no versículo imediatamente seguinte (ex.: <button type="button" class="search-guide-ex" data-try-query="arrependei batizado +1">arrependei batizado +1</button>).</li>
+              <li><strong>+2 até +10</strong> — amplia a janela de contexto. Por exemplo, <button type="button" class="search-guide-ex" data-try-query="sacrifício perdão +5">sacrifício perdão +5</button> encontra trechos onde <em>sacrifício</em> aparece até 5 versículos de distância de <em>perdão</em>, excelente para localizar argumentos ou ideias desenvolvidas ao longo de um parágrafo.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-7">
+            <h4>7. Palavras inteiras (+w e -w)</h4>
+            <p>Controla se a ferramenta deve respeitar as fronteiras da palavra ou se pode encontrá-la "escondida" dentro de outra palavra maior.</p>
+            <ul>
+              <li><strong>+w (ativar palavras inteiras):</strong> <button type="button" class="search-guide-ex" data-try-query="mar +w">mar +w</button> encontra apenas a palavra <em>mar</em> (não vai trazer <em>amar, margem, martírio, marta</em>).</li>
+              <li><strong>-w (desativar palavras inteiras):</strong> <button type="button" class="search-guide-ex" data-try-query="ama -w">ama -w</button> permite que <em>ama</em> seja encontrada dentro de <em>amado, amar, chama, fama, clama</em>.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-8">
+            <h4>8. Maiúsculas e minúsculas (+c)</h4>
+            <p>Por padrão, buscas ignoram se a letra é maiúscula ou minúscula. Ao adicionar <strong>+c</strong>, a ferramenta passa a diferenciar (<em>case-sensitive</em>).</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="Senhor +c">Senhor +c</button> — separa referências que começam com <strong>S</strong> maiúsculo (geralmente aplicadas a Deus/Cristo) de <em>senhor</em> com <strong>s</strong> minúsculo (donos de terras, senhores humanos, maridos).</li>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="Espírito +c">Espírito +c</button> — ajuda a distinguir o Espírito Santo de usos como <em>espírito</em> (ânimo humano, vento ou espírito imundo).</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-9">
+            <h4>9. Acentos (+a)</h4>
+            <p>Ao adicionar <strong>+a</strong>, a busca passa a exigir correspondência exata de acentuação.</p>
+            <ul>
+              <li><strong>Exemplo:</strong> <button type="button" class="search-guide-ex" data-try-query="pão +a">pão +a</button> (evita qualquer resultado sem acento) ou <button type="button" class="search-guide-ex" data-try-query="é +a">é +a</button> (para não confundir com a conjunção <em>e</em>).</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-10">
+            <h4>10. Modo Regex (Expressões Regulares)</h4>
+            <p>É o recurso mais avançado. Ao ativar o modo Regex, você pode criar padrões lógicos complexos usando símbolos especiais:</p>
+            <ul>
+              <li><strong>Buscar duas palavras no início do versículo:</strong> <button type="button" class="search-guide-ex" data-try-query="^(Bem-aventurado|Eis que)" data-try-regex="1">^(Bem-aventurado|Eis que)</button></li>
+              <li><strong>Buscar palavras que terminam com determinado sufixo:</strong> <button type="button" class="search-guide-ex" data-try-query="\\w+ção\\b" data-try-regex="1">\\w+ção\\b</button> (pega palavras terminadas em <em>-ção</em>, como <em>salvação, redenção, oração</em>).</li>
+              <li><strong>Buscar um termo seguido de número:</strong> <button type="button" class="search-guide-ex" data-try-query="\\d+" data-try-regex="1">\\d+</button> (útil para localizar referências numéricas, anos ou medidas como <em>côvados</em>).</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-11">
+            <h4>11. Recursos de Filtro e Navegação (Interface)</h4>
+            <p>Além da sintaxe na barra de texto, a atualização trouxe controles visuais para refinar o resultado sem precisar reescrever a pesquisa:</p>
+            <ul>
+              <li><strong>Filtros por grupos e intervalos personalizados de livros:</strong> em vez de pesquisar na Bíblia inteira, você pode restringir a busca a um bloco (ex.: <em>Pentateuco, Evangelhos, Epístolas Paulinas</em>) ou a um intervalo específico (ex.: <em>de Isaías a Malaquias</em>, ou apenas <em>Romanos a Gálatas</em>).</li>
+              <li><strong>Filtro por seção da diagramação:</strong> permite isolar a busca apenas em uma parte específica das suas diagramações (por exemplo, pesquisar um termo apenas nos títulos, apenas no corpo do texto bíblico ou apenas nas notas/comentários).</li>
+              <li><strong>Distribuição clicável de ocorrências por livro:</strong> após pesquisar, o gráfico/lista mostra quantas vezes o termo aparece em cada livro. Clicar em um livro (ex.: <em>Salmos: 42</em>) filtra imediatamente a tela para mostrar apenas as ocorrências daquele livro.</li>
+              <li><strong>Destaques coloridos por termo:</strong> quando você busca múltiplas palavras (ex.: <button type="button" class="search-guide-ex" data-try-query="fé | esperança | amor">fé | esperança | amor</button>), cada termo recebe uma cor diferente no texto para facilitar a leitura visual do padrão na passagem.</li>
+              <li><strong>Histórico de buscas:</strong> guarda suas últimas pesquisas para você alternar entre estudos sem precisar redigitar fórmulas longas.</li>
+              <li><strong>Guia rápido de sintaxe clicável (? Ajuda de Busca):</strong> um botão de atalho na própria tela que exibe a "cola" dos operadores e este guia completo caso você esqueça algum código.</li>
+            </ul>
+          </section>
+
+          <section class="search-guide-sec" data-sec="sec-ex">
+            <h4>Exemplos práticos combinando tudo</h4>
+            <ul>
+              <li><strong>Estudar o Espírito Santo (excluindo espírito imundo):</strong> <button type="button" class="search-guide-ex" data-try-query="Espírito +c +w ~imundo ~maligno">Espírito +c +w ~imundo ~maligno</button></li>
+              <li><strong>Achar passagens sobre perdão e arrependimento no mesmo parágrafo (até 3 versículos de distância):</strong> <button type="button" class="search-guide-ex" data-try-query="arrepend* perd* +3">arrepend* perd* +3</button></li>
+              <li><strong>Comparar "aliança" ou "concerto" com a palavra "sangue" na mesma frase:</strong> <button type="button" class="search-guide-ex" data-try-query="aliança | concerto sangue +0">aliança | concerto sangue +0</button></li>
+              <li><strong>Buscar "fé" e "salvação" nessa exata ordem no versículo:</strong> <button type="button" class="search-guide-ex" data-try-query="fé salva* +r +0">fé salva* +r +0</button></li>
+            </ul>
+          </section>
+        `;
+
+        function bindSearchGuideContainer(container) {
+          if (!container) return;
+          container.innerHTML = ADVANCED_SEARCH_GUIDE_HTML;
+          container.addEventListener("click", (e) => {
+            const tocBtn = e.target.closest("[data-guide-sec]");
+            if (tocBtn) {
+              const target = container.querySelector(`[data-sec="${tocBtn.dataset.guideSec}"]`);
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+            const exBtn = e.target.closest("[data-try-query]");
+            if (!exBtn || !el.searchInput) return;
+            const query = exBtn.dataset.tryQuery || "";
+            const wantRegex = exBtn.dataset.tryRegex === "1";
+            const regexChk = document.getElementById("opt-search-regex");
+            if (regexChk) regexChk.checked = wantRegex;
+            el.searchInput.value = query;
+            updateSearchClearBtn();
+            closeModal("modal-search-guide");
+            if (helpDrawer && helpDrawer.classList.contains("open")) {
+              helpDrawer.classList.remove("open");
+              if (btnToggleHelp) btnToggleHelp.classList.remove("active");
+            }
+            performSearch(query, true);
+            el.searchInput.focus();
+          });
+        }
+
+        bindSearchGuideContainer(document.getElementById("search-guide-inline-body"));
+        bindSearchGuideContainer(document.getElementById("search-guide-modal-body"));
+
+        const btnExpandGuide = document.getElementById("btn-expand-search-guide");
+        if (btnExpandGuide) {
+          btnExpandGuide.addEventListener("click", () => openModal("modal-search-guide"));
         }
 
         document.querySelectorAll(".mybible-syntax-insert").forEach(btn => {

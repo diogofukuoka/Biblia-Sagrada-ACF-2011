@@ -70,6 +70,29 @@ select{cursor:pointer}
 .mb-hist{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .mb-hist-btn{font-size:.71rem;padding:2px 6px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mb-hist-btn:hover{border-color:var(--accent);color:var(--accent)}
+#mbHelpPanel{max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
+.sg-card{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:6px}
+.sg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sg-title{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;color:var(--ink)}
+.sg-actions{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sg-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:2px 7px;font-size:.69rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:3px;line-height:1.35}
+.sg-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sg-body{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;max-height:245px;overflow-y:auto;font-size:.76rem;line-height:1.55;color:var(--muted);overflow-wrap:break-word}
+.sg-body.full{max-height:none;border:0;padding:0;background:transparent;font-size:.88rem;line-height:1.64}
+.sg-toc{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sg-toc-btn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:5px;padding:2px 6px;font-size:.7rem;font-weight:600;cursor:pointer}
+.sg-toc-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sg-sec{margin:0 0 11px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
+.sg-sec:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.sg-sec h4{font-family:var(--serif);color:var(--ink);margin:0 0 4px;font-size:1.02em;line-height:1.28}
+.sg-sec p{margin:0 0 5px}
+.sg-sec ul{margin:3px 0 5px;padding-left:1.2em}
+.sg-sec ul ul{margin:2px 0 3px}
+.sg-sec li{margin:2px 0}
+.sg-sec strong{color:var(--ink)}
+.sg-ex{display:inline-flex;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;font-weight:700;padding:0 5px;border-radius:4px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);cursor:pointer;line-height:1.45}
+.sg-ex:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sg-tip{margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--panel2);border-left:3px solid var(--accent);font-size:.93em}
 
 .progress{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
 .bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -252,7 +275,7 @@ dialog::backdrop{background:rgba(20,15,10,.45)}
           <button type="button" class="mb-clear-btn" id="mbClearBtn" title="Limpar busca (Esc)" aria-label="Limpar busca">&times;</button>
         </div>
         <button type="button" class="mb-ico-btn" id="mbOptsBtn" title="Opções avançadas de busca (MyBible)" aria-label="Opções de busca">⚙</button>
-        <button type="button" class="mb-ico-btn" id="mbHelpBtn" title="Guia de sintaxe MyBible" aria-label="Ajuda de sintaxe">?</button>
+        <button type="button" class="mb-ico-btn" id="mbHelpBtn" title="Ajuda com buscas avançadas (guia completo + sintaxe)" aria-label="Ajuda com buscas avançadas">?</button>
       </div>
 
       <div class="mb-drawer" id="mbOptsPanel">
@@ -313,6 +336,19 @@ dialog::backdrop{background:rgba(20,15,10,.45)}
           <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +r">+r</button><span>Respeitar ordem digitada das palavras</span></div>
           <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +3">+0..+10</button><span>Proximidade em até N versículos vizinhos</span></div>
           <div class="mb-help-row"><button type="button" class="mb-ins" data-ins=" +c">+w +c +a</button><span>Inteiras (+w/-w), Maiúsc. (+c), Acentos (+a)</span></div>
+        </div>
+        <div class="sg-card" id="mbGuideCard">
+          <div class="sg-head">
+            <div class="sg-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Ajuda com buscas avançadas</span>
+            </div>
+            <div class="sg-actions">
+              <button type="button" class="sg-btn" id="mbGuideExpandBtn" title="Ler guia completo em janela ampliada">⤢ Ampliar</button>
+              <a class="sg-btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer" title="Abrir arquivo PDF original">↗ PDF</a>
+            </div>
+          </div>
+          <div class="sg-body" id="mbGuideInlineBody"></div>
         </div>
       </div>
 
@@ -1912,7 +1948,11 @@ function renderWelcome(){
         • Busque referências (<em>Jo 3:16</em>, <em>Mt 5:3-12</em>, <em>At 1:9</em>) ou use sintaxe completa estilo MyBible nos títulos e textos dos evangelhos: <em>sant*</em>, <em>salv_</em>, <em>"Filho do homem"</em>, <em>~lei</em>, <em>pedro | joão</em>, <em>fariseu publicano +3</em>, <em>+r</em>, <em>+c</em>, <em>+a</em> e <em>/regex/</em>.<br>
         • Use <em>Destacar palavras</em> para marcar um termo nas quatro colunas ao mesmo tempo. As <em>palavras em comum</em> mostram o vocabulário compartilhado pelos relatos.<br>
         • Marque os eventos já estudados e acompanhe o progresso. Eles ficam guardados neste navegador.<br>
-        • Atalhos: <kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>/</kbd> buscar · <kbd>H</kbd> destacar · <kbd>E</kbd> estudado
+        • Atalhos: <kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>/</kbd> buscar · <kbd>H</kbd> destacar · <kbd>E</kbd> estudado<br>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" data-act="openguide">📖 Ajuda com buscas avançadas (guia completo)</button>
+          <a class="btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">↗ Abrir PDF</a>
+        </div>
       </div>
     </div>`;
 }
@@ -1993,6 +2033,203 @@ function init(){
     const b = e.target.closest(".mb-ins");
     if(b) mbInsertSyntax(b.dataset.ins);
   });
+
+  // --- Guia completo: Ajuda com buscas avançadas (com exemplos clicáveis) ---
+  const MB_SEARCH_GUIDE_HTML = `
+    <p style="margin:0 0 8px;">A melhor forma de dominar essa atualização é entender que cada operador funciona como um <strong>filtro que você digita diretamente na barra de busca</strong>, podendo combinar vários deles na mesma pesquisa. Abaixo está o guia prático de cada recurso com exemplos reais aplicados ao estudo bíblico (clique em qualquer exemplo destacado para testar na busca).</p>
+    <div class="sg-toc" aria-label="Índice do guia">
+      <button type="button" class="sg-toc-btn" data-sg-sec="s1">1. Curingas</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s2">2. Frases exatas</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s3">3. Exclusão</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s4">4. Operador OU</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s5">5. Ordem (+r)</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s6">6. Proximidade</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s7">7. Palavras inteiras</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s8">8. Maiúsc. (+c)</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s9">9. Acentos (+a)</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s10">10. Regex</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="s11">11. Filtros</button>
+      <button type="button" class="sg-toc-btn" data-sg-sec="sex">Exemplos práticos</button>
+    </div>
+
+    <section class="sg-sec" data-sec="s1">
+      <h4>1. Curingas (*, _ e ?)</h4>
+      <p>Servem para substituir letras quando você não lembra a grafia exata ou quer pegar todas as variações de uma palavra (plural, conjugações verbais, prefixos/sufixos).</p>
+      <ul>
+        <li><strong>* (asterisco)</strong> — substitui zero, uma ou várias letras:
+          <ul>
+            <li><button type="button" class="sg-ex" data-try="sant*">sant*</button> encontra <em>santo, santa, santos, santidade, santificar, santificação</em>.</li>
+            <li><button type="button" class="sg-ex" data-try="am*r">am*r</button> encontra <em>amar, amor, amargar</em>.</li>
+          </ul>
+        </li>
+        <li><strong>? (interrogação)</strong> — substitui exatamente uma letra qualquer:
+          <ul>
+            <li><button type="button" class="sg-ex" data-try="p?o">p?o</button> encontra <em>pão</em> ou <em>pio</em> (mas não <em>peão</em>, pois tem duas letras no meio).</li>
+            <li><button type="button" class="sg-ex" data-try="s?r">s?r</button> encontra <em>ser</em> ou <em>sor</em>.</li>
+          </ul>
+        </li>
+        <li><strong>_ (sublinhado)</strong> — também atua como curinga de caractere único (dependendo da ferramenta, substitui exatamente uma letra ou um separador/espaço sem quebrar o padrão):
+          <ul>
+            <li><button type="button" class="sg-ex" data-try="c_r">c_r</button> funciona de forma similar para testar variações pontuais de uma única posição.</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="sg-tip"><strong>Dica prática:</strong> Se quiser buscar uma raiz verbal no Antigo ou Novo Testamento sem perder tempos verbais, use o asterisco no final: <button type="button" class="sg-ex" data-try="profet*">profet*</button> (pega <em>profeta, profetas, profetiza, profetizar, profecia</em>).</div>
+    </section>
+
+    <section class="sg-sec" data-sec="s2">
+      <h4>2. Frases exatas ("...")</h4>
+      <p>Colocar o texto entre aspas obriga a ferramenta a trazer <strong>apenas</strong> os versículos onde aquelas palavras aparecem exatamente nessa sequência, lado a lado.</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try='"reino dos céus"'>"reino dos céus"</button> — traz apenas a expressão junta (não vai trazer um versículo que fale de <em>reino</em> no começo e de <em>céus</em> no final).</li>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try='"eu sou o caminho"'>"eu sou o caminho"</button> — ideal para localizar citações que você lembra de cabeça.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s3">
+      <h4>3. Exclusão (~termo)</h4>
+      <p>O til (~) colado antes da palavra <strong>elimina</strong> qualquer versículo ou diagramação que contenha aquele termo.</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="fé ~obras">fé ~obras</button> — busca passagens que falam de <em>fé</em>, mas descarta todas as que também mencionam <em>obras</em>.</li>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="amor ~inimigo">amor ~inimigo</button> — traz referências sobre amor, excluindo as que citam inimigo.</li>
+        <li><strong>Com frase exata:</strong> <button type="button" class="sg-ex" data-try='graça ~"lei de Moisés"'>graça ~"lei de Moisés"</button> — exclui ocorrências que contenham a expressão inteira.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s4">
+      <h4>4. Operador OU (|, OU ou OR)</h4>
+      <p>Serve para buscar <strong>qualquer um</strong> dos termos listados (um, outro, ou ambos no mesmo versículo). Os três formatos (|, OU, OR) têm a mesma função.</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="graça | misericórdia">graça | misericórdia</button></li>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="temor OU medo">temor OU medo</button></li>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="aliança OR concerto">aliança OR concerto</button> — muito útil quando você compara sinônimos ou variações entre traduções.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s5">
+      <h4>5. Ordem exata (+r)</h4>
+      <p>Quando você busca duas ou mais palavras sem aspas, normalmente a ferramenta aceita que elas apareçam em qualquer ordem no versículo. O modificador <strong>+r</strong> exige que elas apareçam <strong>na mesma ordem em que você digitou</strong>, mesmo que existam outras palavras entre elas.</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="Deus amou mundo +r">Deus amou mundo +r</button> — traz versículos onde <em>Deus</em> aparece antes de <em>amou</em>, e <em>amou</em> aparece antes de <em>mundo</em>. Se houver um versículo com <em>mundo</em> antes de <em>Deus</em>, ele é descartado.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s6">
+      <h4>6. Proximidade entre versículos (+0 até +10)</h4>
+      <p>Por padrão, a busca procura todos os termos dentro do mesmo versículo. Esse operador define a <strong>distância máxima em versículos</strong> entre as palavras buscadas:</p>
+      <ul>
+        <li><strong>+0</strong> — exige que todos os termos estejam no <strong>mesmo versículo</strong> (ex.: <button type="button" class="sg-ex" data-try="fé obras +0">fé obras +0</button>).</li>
+        <li><strong>+1</strong> — permite que um termo esteja em um versículo e o outro no versículo imediatamente seguinte (ex.: <button type="button" class="sg-ex" data-try="arrependei batizado +1">arrependei batizado +1</button>).</li>
+        <li><strong>+2 até +10</strong> — amplia a janela de contexto. Por exemplo, <button type="button" class="sg-ex" data-try="sacrifício perdão +5">sacrifício perdão +5</button> encontra trechos onde <em>sacrifício</em> aparece até 5 versículos de distância de <em>perdão</em>, excelente para localizar argumentos ou ideias desenvolvidas ao longo de um parágrafo.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s7">
+      <h4>7. Palavras inteiras (+w e -w)</h4>
+      <p>Controla se a ferramenta deve respeitar as fronteiras da palavra ou se pode encontrá-la "escondida" dentro de outra palavra maior.</p>
+      <ul>
+        <li><strong>+w (ativar palavras inteiras):</strong> <button type="button" class="sg-ex" data-try="mar +w">mar +w</button> encontra apenas a palavra <em>mar</em> (não vai trazer <em>amar, margem, martírio, marta</em>).</li>
+        <li><strong>-w (desativar palavras inteiras):</strong> <button type="button" class="sg-ex" data-try="ama -w">ama -w</button> permite que <em>ama</em> seja encontrada dentro de <em>amado, amar, chama, fama, clama</em>.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s8">
+      <h4>8. Maiúsculas e minúsculas (+c)</h4>
+      <p>Por padrão, buscas ignoram se a letra é maiúscula ou minúscula. Ao adicionar <strong>+c</strong>, a ferramenta passa a diferenciar (<em>case-sensitive</em>).</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="Senhor +c">Senhor +c</button> — separa referências que começam com <strong>S</strong> maiúsculo (geralmente aplicadas a Deus/Cristo) de <em>senhor</em> com <strong>s</strong> minúsculo (donos de terras, senhores humanos, maridos).</li>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="Espírito +c">Espírito +c</button> — ajuda a distinguir o Espírito Santo de usos como <em>espírito</em> (ânimo humano, vento ou espírito imundo).</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s9">
+      <h4>9. Acentos (+a)</h4>
+      <p>Ao adicionar <strong>+a</strong>, a busca passa a exigir correspondência exata de acentuação.</p>
+      <ul>
+        <li><strong>Exemplo:</strong> <button type="button" class="sg-ex" data-try="pão +a">pão +a</button> (evita qualquer resultado sem acento) ou <button type="button" class="sg-ex" data-try="é +a">é +a</button> (para não confundir com a conjunção <em>e</em>).</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s10">
+      <h4>10. Modo Regex (Expressões Regulares)</h4>
+      <p>É o recurso mais avançado. Ao ativar o modo Regex, você pode criar padrões lógicos complexos usando símbolos especiais:</p>
+      <ul>
+        <li><strong>Buscar duas palavras no início do versículo:</strong> <button type="button" class="sg-ex" data-try="^(Bem-aventurado|Eis que)" data-regex="1">^(Bem-aventurado|Eis que)</button></li>
+        <li><strong>Buscar palavras que terminam com determinado sufixo:</strong> <button type="button" class="sg-ex" data-try="\\w+ção\\b" data-regex="1">\\w+ção\\b</button> (pega palavras terminadas em <em>-ção</em>, como <em>salvação, redenção, oração</em>).</li>
+        <li><strong>Buscar um termo seguido de número:</strong> <button type="button" class="sg-ex" data-try="\\d+" data-regex="1">\\d+</button> (útil para localizar referências numéricas, anos ou medidas como <em>côvados</em>).</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="s11">
+      <h4>11. Recursos de Filtro e Navegação (Interface)</h4>
+      <p>Além da sintaxe na barra de texto, a atualização trouxe controles visuais para refinar o resultado sem precisar reescrever a pesquisa:</p>
+      <ul>
+        <li><strong>Filtros por grupos e intervalos personalizados de livros:</strong> em vez de pesquisar na Bíblia inteira, você pode restringir a busca a um bloco (ex.: <em>Pentateuco, Evangelhos, Epístolas Paulinas</em>) ou a um intervalo específico (ex.: <em>de Isaías a Malaquias</em>, ou apenas <em>Romanos a Gálatas</em>).</li>
+        <li><strong>Filtro por seção da diagramação:</strong> permite isolar a busca apenas em uma parte específica das suas diagramações (por exemplo, pesquisar um termo apenas nos títulos, apenas no corpo do texto bíblico ou apenas nas notas/comentários).</li>
+        <li><strong>Distribuição clicável de ocorrências por livro:</strong> após pesquisar, o gráfico/lista mostra quantas vezes o termo aparece em cada livro. Clicar em um livro (ex.: <em>Salmos: 42</em>) filtra imediatamente a tela para mostrar apenas as ocorrências daquele livro.</li>
+        <li><strong>Destaques coloridos por termo:</strong> quando você busca múltiplas palavras (ex.: <button type="button" class="sg-ex" data-try="fé | esperança | amor">fé | esperança | amor</button>), cada termo recebe uma cor diferente no texto para facilitar a leitura visual do padrão na passagem.</li>
+        <li><strong>Histórico de buscas:</strong> guarda suas últimas pesquisas para você alternar entre estudos sem precisar redigitar fórmulas longas.</li>
+        <li><strong>Guia rápido de sintaxe clicável (?):</strong> um botão de atalho na própria tela que exibe a "cola" dos operadores e este guia completo caso você esqueça algum código.</li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" data-sec="sex">
+      <h4>Exemplos práticos combinando tudo</h4>
+      <ul>
+        <li><strong>Estudar o Espírito Santo (excluindo espírito imundo):</strong> <button type="button" class="sg-ex" data-try="Espírito +c +w ~imundo ~maligno">Espírito +c +w ~imundo ~maligno</button></li>
+        <li><strong>Achar passagens sobre perdão e arrependimento no mesmo parágrafo (até 3 versículos de distância):</strong> <button type="button" class="sg-ex" data-try="arrepend* perd* +3">arrepend* perd* +3</button></li>
+        <li><strong>Comparar "aliança" ou "concerto" com a palavra "sangue" na mesma frase:</strong> <button type="button" class="sg-ex" data-try="aliança | concerto sangue +0">aliança | concerto sangue +0</button></li>
+        <li><strong>Buscar "fé" e "salvação" nessa exata ordem no versículo:</strong> <button type="button" class="sg-ex" data-try="fé salva* +r +0">fé salva* +r +0</button></li>
+      </ul>
+    </section>
+  `;
+
+  function mbWireGuideBox(container, closeDlg) {
+    if (!container) return;
+    container.innerHTML = MB_SEARCH_GUIDE_HTML;
+    container.addEventListener("click", e => {
+      const toc = e.target.closest("[data-sg-sec]");
+      if (toc) {
+        const sec = container.querySelector(`[data-sec="${toc.dataset.sgSec}"]`);
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const ex = e.target.closest("[data-try]");
+      if (!ex) return;
+      const qVal = ex.dataset.try || "";
+      const wantRegex = ex.dataset.regex === "1";
+      mbState.regex = wantRegex;
+      $("mbRegex").checked = wantRegex;
+      LS.set("mbRegex", wantRegex);
+      $("q").value = qVal;
+      $("mbHelpPanel").classList.remove("open");
+      $("mbHelpBtn").classList.remove("on");
+      if (closeDlg && closeDlg.open) closeDlg.close();
+      mbSyncUI();
+      renderList().then(() => markActive(false));
+      $("q").focus();
+    });
+  }
+
+  function mbOpenSearchGuideDialog() {
+    let dlg = document.getElementById("mbSearchGuideDlg");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "mbSearchGuideDlg";
+      dlg.innerHTML = `<div class="dlg"><h3>Ajuda com buscas avançadas</h3><div class="sg-body full" id="mbGuideDlgBody"></div></div>
+        <div class="dlg-foot" style="justify-content:space-between;align-items:center;gap:8px;">
+          <a class="btn" href="/assets/aistudio/Ajuda_com_buscas_avan_adas_d3df65b4.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">↗ Abrir PDF original</a>
+          <button type="button" class="btn primary" id="mbGuideDlgClose">Fechar</button>
+        </div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector("#mbGuideDlgClose").addEventListener("click", () => dlg.close());
+      mbWireGuideBox(dlg.querySelector("#mbGuideDlgBody"), dlg);
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  mbWireGuideBox($("mbGuideInlineBody"), null);
+  $("mbGuideExpandBtn").addEventListener("click", mbOpenSearchGuideDialog);
   const rerunMb = () => {
     mbState.scope = $("mbScope").value; LS.set("mbScope", mbState.scope);
     mbState.gospel = $("mbGospel").value; LS.set("mbGospel", mbState.gospel);
@@ -2092,6 +2329,7 @@ function init(){
       setHighlight(has ? toks.filter(t => norm(t.replace(/"/g, "")) !== wn).join(" ") : (state.hl.trim() + " " + w).trim());
     }
     else if(act === "clearhl") setHighlight("");
+    else if(act === "openguide") mbOpenSearchGuideDialog();
   });
 
   document.addEventListener("keydown", e => {
