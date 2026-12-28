@@ -3002,6 +3002,653 @@
       display: none !important;
     }
 
+    /* ==========================================================================
+       MODO LEITURA PARALELA (DOIS TEXTOS LIVRES DA BÍBLIA LADO A LADO)
+       ========================================================================== */
+    body.mode-parallel .app-workspace,
+    body.mode-parallel .app-footer,
+    body.mode-parallel #btn-top-bible-trigger,
+    body.mode-parallel #target-window-select,
+    body.mode-parallel .sync-toggle-container,
+    body.mode-parallel #btn-admin-login,
+    body.mode-parallel #btn-open-search,
+    body.mode-parallel #btn-open-bookmarks,
+    body.mode-parallel #btn-open-datasource,
+    body.mode-parallel #btn-open-backup,
+    body.mode-parallel #btn-toggle-notes-panel {
+      display: none !important;
+    }
+
+    body.mode-parallel #top-bible-selector {
+      position: static;
+      flex: 0 0 0;
+      width: 0;
+      margin: 0;
+      overflow: visible;
+    }
+
+    @media (min-width: 769px) {
+      body.mode-parallel #top-picker-dropdown {
+        position: fixed;
+        top: 72px;
+        left: 50%;
+      }
+    }
+
+    .parallel-tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .parallel-tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .parallel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 1.25rem;
+      background-color: var(--ui-bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .parallel-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .parallel-hl-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 220px;
+      max-width: 380px;
+      min-width: 160px;
+    }
+
+    .parallel-hl-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .parallel-hl-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 28px 0 30px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .parallel-hl-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .parallel-hl-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .parallel-hl-clear {
+      position: absolute;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .parallel-hl-clear:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-elevated);
+    }
+
+    .parallel-hl-clear[hidden] {
+      display: none;
+    }
+
+    .parallel-hl-stats {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .parallel-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .parallel-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .parallel-tool-btn:hover {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .parallel-tool-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .parallel-mobile-switcher {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      padding: 0.4rem 0.75rem;
+      background-color: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .parallel-mobile-tab {
+      flex: 1;
+      height: 30px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .parallel-mobile-tab.active {
+      background-color: var(--ui-bg);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .parallel-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      background-color: var(--bg);
+      overflow: hidden;
+    }
+
+    .parallel-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--bg);
+    }
+
+    .parallel-pane + .parallel-pane {
+      border-left: 1px solid var(--border);
+    }
+
+    .parallel-pane-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.7rem 1.15rem;
+      background-color: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .parallel-pane-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 22px;
+    }
+
+    .parallel-pane-kicker {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      min-width: 0;
+      font-family: var(--font-ui);
+    }
+
+    .parallel-pane-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .parallel-pane-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .parallel-pane-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .parallel-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .parallel-link-btn:hover {
+      background-color: var(--ui-bg);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .parallel-pane-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .parallel-bible-trigger {
+      height: 36px;
+      padding: 0 0.75rem;
+      gap: 0.55rem;
+      flex: 0 1 auto;
+      max-width: 240px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .parallel-bible-trigger .trigger-primary-ref {
+      font-size: 0.86rem;
+    }
+
+    .parallel-bible-trigger.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .parallel-bible-trigger.active .trigger-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .parallel-ref-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .parallel-chapter-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .parallel-chap-step {
+      width: 30px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .parallel-chap-step + .parallel-chap-step {
+      border-left: 1px solid var(--border);
+    }
+
+    .parallel-chap-step:hover:not(:disabled) {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .parallel-chap-step:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .parallel-ref-form {
+      display: flex;
+      align-items: center;
+      flex: 1 1 155px;
+      min-width: 140px;
+      gap: 4px;
+    }
+
+    .parallel-ref-input {
+      flex: 1;
+      min-width: 0;
+      height: 33px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .parallel-ref-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .parallel-ref-go {
+      height: 33px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .parallel-ref-go:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .parallel-range-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 1.15rem;
+      background-color: var(--accent-soft);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .parallel-range-bar[hidden] {
+      display: none;
+    }
+
+    .parallel-range-reset {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+
+    .parallel-pane-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1.85rem 1.75rem 3rem;
+    }
+
+    .parallel-article {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    .parallel-chapter-header {
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .parallel-chapter-title {
+      font-family: var(--font-reading);
+      font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .parallel-chapter-meta {
+      margin-top: 0.3rem;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .parallel-verses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-family: var(--font-reading);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-base);
+      color: var(--text-primary);
+    }
+
+    .parallel-verse {
+      position: relative;
+      padding: 0.28rem 0.5rem;
+      margin: 0 -0.5rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .parallel-verse:hover {
+      background-color: var(--bg-surface-elevated);
+    }
+
+    .parallel-verse.is-focused {
+      background-color: var(--highlight-verse);
+    }
+
+    .parallel-vnum {
+      display: inline-block;
+      min-width: 1.45em;
+      margin-right: 0.35em;
+      font-family: var(--font-ui);
+      font-size: 0.72em;
+      font-weight: 700;
+      color: var(--verse-number);
+      vertical-align: super;
+      user-select: none;
+    }
+
+    .parallel-vtext {
+      word-break: break-word;
+    }
+
+    .parallel-hl {
+      background-color: rgba(245, 158, 11, 0.28);
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    html[data-theme="escuro"] .parallel-hl {
+      background-color: rgba(251, 191, 36, 0.32);
+    }
+
+    .parallel-pane-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 2rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .parallel-nav-foot-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .parallel-nav-foot-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .parallel-nav-foot-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .parallel-state-box {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+    }
+
+    .parallel-retry-btn {
+      margin-top: 0.85rem;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .parallel-retry-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      .parallel-toolbar {
+        padding: 0.5rem 0.75rem;
+      }
+      .parallel-mobile-switcher {
+        display: flex;
+      }
+      .parallel-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .parallel-pane + .parallel-pane {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .parallel-grid[data-mobile-view="left"] {
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .parallel-grid[data-mobile-view="left"] .parallel-pane[data-pane="right"] {
+        display: none;
+      }
+      .parallel-grid[data-mobile-view="right"] {
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .parallel-grid[data-mobile-view="right"] .parallel-pane[data-pane="left"] {
+        display: none;
+      }
+      .parallel-pane-head {
+        padding: 0.6rem 0.8rem;
+      }
+      .parallel-pane-scroll {
+        padding: 1.2rem 1rem 2rem;
+      }
+    }
+
     @media (max-width: 768px) {
       .app-mode-tabs {
         margin-left: 0.35rem;
@@ -3495,6 +4142,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Bíblia</span>
         </button>
+        <button type="button" class="app-mode-tab" id="tab-mode-parallel" data-app-tab="parallel" role="tab" aria-selected="false" title="Ler dois textos livres da Bíblia lado a lado">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Paralelo</span>
+        </button>
         <button type="button" class="app-mode-tab" id="tab-mode-harmonia" data-app-tab="harmonia" role="tab" aria-selected="false" title="Abrir A Harmonia dos Evangelhos (ACF)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
           <span>Harmonia<span class="tab-label-long"> dos Evangelhos</span></span>
@@ -3850,6 +4501,146 @@
         title="A Harmonia dos Evangelhos - ACF"
         data-src="/assets/aistudio/A_Harmonia_dos_Evangelhos_-_ACF_955a8f3e.html"
       ></iframe>
+    </section>
+
+    <!-- PAINEL DA ABA: LEITURA PARALELA (DOIS TEXTOS LIVRES DA BÍBLIA) -->
+    <section class="parallel-tab-panel" id="parallel-tab-panel" aria-label="Leitura Paralela da Bíblia" hidden>
+      <div class="parallel-toolbar">
+        <div class="parallel-toolbar-left">
+          <div class="parallel-hl-box">
+            <svg class="parallel-hl-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="parallel-hl-input" class="parallel-hl-input" placeholder="Destacar palavras nos dois textos..." autocomplete="off" aria-label="Destacar termos em ambos os textos paralelos" />
+            <button type="button" id="parallel-hl-clear" class="parallel-hl-clear" title="Limpar destaque" aria-label="Limpar destaque" hidden>&times;</button>
+          </div>
+          <span class="parallel-hl-stats" id="parallel-hl-stats"></span>
+        </div>
+
+        <div class="parallel-toolbar-actions">
+          <button type="button" class="parallel-tool-btn" id="btn-parallel-from-main" title="Carregar no Texto 1 o capítulo aberto na aba Bíblia">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Usar leitura atual</span>
+          </button>
+          <button type="button" class="parallel-tool-btn" id="btn-parallel-swap" title="Trocar Texto 1 e Texto 2 de lado">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+            <span>Inverter</span>
+          </button>
+          <button type="button" class="parallel-tool-btn" id="btn-parallel-sync" aria-pressed="false" title="Sincronizar proporcionalmente a rolagem dos dois textos">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Sincronizar rolagem</span>
+          </button>
+          <button type="button" class="parallel-tool-btn" id="btn-parallel-copy-both" title="Copiar os dois textos paralelos para a área de transferência">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar ambos</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Alternador rápido em telas estreitas -->
+      <div class="parallel-mobile-switcher" id="parallel-mobile-switcher" role="tablist" aria-label="Visualização dos textos paralelos">
+        <button type="button" class="parallel-mobile-tab active" data-mobile-view="both">Ambos</button>
+        <button type="button" class="parallel-mobile-tab" data-mobile-view="left">Texto 1</button>
+        <button type="button" class="parallel-mobile-tab" data-mobile-view="right">Texto 2</button>
+      </div>
+
+      <div class="parallel-grid" id="parallel-grid" data-mobile-view="both">
+        <!-- COLUNA 1: TEXTO LIVRE ESQUERDO -->
+        <div class="parallel-pane" data-pane="left">
+          <div class="parallel-pane-head">
+            <div class="parallel-pane-meta-row">
+              <div class="parallel-pane-kicker">
+                <span class="parallel-pane-label">Texto 1</span>
+                <span class="parallel-pane-sub" id="parallel-sub-left">ACF 2011</span>
+              </div>
+              <div class="parallel-pane-head-actions">
+                <button type="button" class="parallel-link-btn" data-parallel-action="copy" data-pane="left" title="Copiar este texto">Copiar</button>
+                <button type="button" class="parallel-link-btn" data-parallel-action="open-main" data-pane="left" title="Abrir esta passagem na aba principal Bíblia">Abrir na Bíblia</button>
+              </div>
+            </div>
+            <div class="parallel-pane-controls">
+              <button type="button" class="btn-top-bible-trigger parallel-bible-trigger" id="parallel-trigger-left" aria-haspopup="dialog" aria-expanded="false" title="Clique para escolher Livro, Capítulo e Versículo do Texto 1">
+                <div class="trigger-icon-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <path d="M12 6v6"/>
+                    <path d="M9 9h6"/>
+                  </svg>
+                </div>
+                <div class="trigger-text-group">
+                  <div class="trigger-primary-ref" id="parallel-trigger-ref-left">Gênesis 1:1</div>
+                </div>
+                <div class="trigger-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </button>
+              <div class="parallel-chapter-group">
+                <button type="button" class="parallel-chap-step" id="parallel-prev-left" title="Capítulo anterior" aria-label="Capítulo anterior do Texto 1">&#8249;</button>
+                <button type="button" class="parallel-chap-step" id="parallel-next-left" title="Próximo capítulo" aria-label="Próximo capítulo do Texto 1">&#8250;</button>
+              </div>
+              <form class="parallel-ref-form" id="parallel-ref-form-left" autocomplete="off">
+                <input type="text" class="parallel-ref-input" id="parallel-ref-left" placeholder="Ex.: Gn 1:1-10, Sl 23" aria-label="Ir para referência no Texto 1" />
+                <button type="submit" class="parallel-ref-go">Ir</button>
+              </form>
+            </div>
+          </div>
+          <div class="parallel-range-bar" id="parallel-range-left" hidden>
+            <span id="parallel-range-text-left"></span>
+            <button type="button" class="parallel-range-reset" data-parallel-action="clear-range" data-pane="left">Ver capítulo inteiro</button>
+          </div>
+          <div class="parallel-pane-scroll" id="parallel-scroll-left">
+            <article class="parallel-article" id="parallel-content-left"></article>
+          </div>
+        </div>
+
+        <!-- COLUNA 2: TEXTO LIVRE DIREITO -->
+        <div class="parallel-pane" data-pane="right">
+          <div class="parallel-pane-head">
+            <div class="parallel-pane-meta-row">
+              <div class="parallel-pane-kicker">
+                <span class="parallel-pane-label">Texto 2</span>
+                <span class="parallel-pane-sub" id="parallel-sub-right">ACF 2011</span>
+              </div>
+              <div class="parallel-pane-head-actions">
+                <button type="button" class="parallel-link-btn" data-parallel-action="copy" data-pane="right" title="Copiar este texto">Copiar</button>
+                <button type="button" class="parallel-link-btn" data-parallel-action="open-main" data-pane="right" title="Abrir esta passagem na aba principal Bíblia">Abrir na Bíblia</button>
+              </div>
+            </div>
+            <div class="parallel-pane-controls">
+              <button type="button" class="btn-top-bible-trigger parallel-bible-trigger" id="parallel-trigger-right" aria-haspopup="dialog" aria-expanded="false" title="Clique para escolher Livro, Capítulo e Versículo do Texto 2">
+                <div class="trigger-icon-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <path d="M12 6v6"/>
+                    <path d="M9 9h6"/>
+                  </svg>
+                </div>
+                <div class="trigger-text-group">
+                  <div class="trigger-primary-ref" id="parallel-trigger-ref-right">João 1:1</div>
+                </div>
+                <div class="trigger-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </button>
+              <div class="parallel-chapter-group">
+                <button type="button" class="parallel-chap-step" id="parallel-prev-right" title="Capítulo anterior" aria-label="Capítulo anterior do Texto 2">&#8249;</button>
+                <button type="button" class="parallel-chap-step" id="parallel-next-right" title="Próximo capítulo" aria-label="Próximo capítulo do Texto 2">&#8250;</button>
+              </div>
+              <form class="parallel-ref-form" id="parallel-ref-form-right" autocomplete="off">
+                <input type="text" class="parallel-ref-input" id="parallel-ref-right" placeholder="Ex.: Jo 1:1-14, Rm 8" aria-label="Ir para referência no Texto 2" />
+                <button type="submit" class="parallel-ref-go">Ir</button>
+              </form>
+            </div>
+          </div>
+          <div class="parallel-range-bar" id="parallel-range-right" hidden>
+            <span id="parallel-range-text-right"></span>
+            <button type="button" class="parallel-range-reset" data-parallel-action="clear-range" data-pane="right">Ver capítulo inteiro</button>
+          </div>
+          <div class="parallel-pane-scroll" id="parallel-scroll-right">
+            <article class="parallel-article" id="parallel-content-right"></article>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -6232,6 +7023,10 @@
 
         const backupTotalEl = document.getElementById("backup-total-count");
         if (backupTotalEl) backupTotalEl.textContent = totalNotes;
+
+        if (typeof refreshParallelStudyHighlights === "function") {
+          refreshParallelStudyHighlights();
+        }
       }
 
       // Inicializa com notas locais + eventuais operações pendentes de sincronização
@@ -6829,7 +7624,7 @@
       let openNotesSidebarObserverTimer = null;
 
       function ensureBibleTabActive() {
-        if (document.body.classList.contains("mode-harmonia")) {
+        if (document.body.classList.contains("mode-harmonia") || document.body.classList.contains("mode-parallel")) {
           const bibleTabBtn = document.querySelector('.app-mode-tab[data-app-tab="bible"]');
           if (bibleTabBtn) bibleTabBtn.click();
         }
@@ -8640,20 +9435,43 @@
       // ------------------------------------------------------------------------
       // 9.1 SELETOR UNIFICADO NO TOPO (LIVRO -> CAPÍTULO -> VERSÍCULO)
       // ------------------------------------------------------------------------
+      let onParallelPickerSelect = null;
+
       const pickerState = {
         selectedBook: null,
         selectedChapter: 1,
         selectedVerse: 1,
         activeStep: 1, // 1: Livro, 2: Capítulo, 3: Versículo
         testamentFilter: "todos",
-        searchQuery: ""
+        searchQuery: "",
+        parallelTarget: null // null (aba Bíblia) | "left" | "right"
       };
 
-      function openTopPicker(step = 1) {
-        const curBookObj = getBookInfo(state.currentBook) || BIBLE_BOOKS[18];
-        pickerState.selectedBook = curBookObj;
-        pickerState.selectedChapter = state.currentChapter || 1;
-        pickerState.selectedVerse = state.currentVerse || state.targetVerse || 1;
+      function syncParallelTriggerHighlight(activeSide) {
+        ["left", "right"].forEach((side) => {
+          const btn = document.getElementById(`parallel-trigger-${side}`);
+          if (!btn) return;
+          const isOpenForSide = activeSide === side;
+          btn.classList.toggle("active", isOpenForSide);
+          btn.setAttribute("aria-expanded", isOpenForSide ? "true" : "false");
+        });
+      }
+
+      function openTopPicker(step = 1, parallelOpts = null) {
+        if (parallelOpts && parallelOpts.side) {
+          pickerState.parallelTarget = parallelOpts.side;
+          pickerState.selectedBook = getBookInfo(parallelOpts.book) || BIBLE_BOOKS[0];
+          pickerState.selectedChapter = parallelOpts.chapter || 1;
+          pickerState.selectedVerse = parallelOpts.verse || 1;
+          syncParallelTriggerHighlight(parallelOpts.side);
+        } else {
+          pickerState.parallelTarget = null;
+          const curBookObj = getBookInfo(state.currentBook) || BIBLE_BOOKS[18];
+          pickerState.selectedBook = curBookObj;
+          pickerState.selectedChapter = state.currentChapter || 1;
+          pickerState.selectedVerse = state.currentVerse || state.targetVerse || 1;
+          syncParallelTriggerHighlight(null);
+        }
 
         if (el.topSelector) el.topSelector.classList.add("active");
         if (el.topPickerDropdown) el.topPickerDropdown.classList.add("open");
@@ -8663,6 +9481,8 @@
       }
 
       function closeTopPicker() {
+        pickerState.parallelTarget = null;
+        syncParallelTriggerHighlight(null);
         if (el.topSelector) el.topSelector.classList.remove("active");
         if (el.topPickerDropdown) el.topPickerDropdown.classList.remove("open");
         if (el.topPickerBackdrop) el.topPickerBackdrop.classList.remove("active");
@@ -8670,10 +9490,10 @@
 
       function toggleTopPicker() {
         const isOpen = el.topPickerDropdown && el.topPickerDropdown.classList.contains("open");
-        if (isOpen) {
+        if (isOpen && !pickerState.parallelTarget) {
           closeTopPicker();
         } else {
-          openTopPicker(1);
+          openTopPicker(1, null);
         }
       }
 
@@ -8681,14 +9501,17 @@
         pickerState.activeStep = step;
 
         const bookObj = pickerState.selectedBook || getBookInfo(state.currentBook) || BIBLE_BOOKS[0];
+        const sidePrefix = pickerState.parallelTarget === "left"
+          ? "Texto 1 · "
+          : (pickerState.parallelTarget === "right" ? "Texto 2 · " : "");
 
         if (el.appHeaderTitle) {
           if (step === 1) {
-            el.appHeaderTitle.textContent = "Selecionar Livro";
+            el.appHeaderTitle.textContent = `${sidePrefix}Selecionar Livro`;
           } else if (step === 2) {
-            el.appHeaderTitle.textContent = bookObj.name;
+            el.appHeaderTitle.textContent = `${sidePrefix}${bookObj.name}`;
           } else if (step === 3) {
-            el.appHeaderTitle.textContent = `${bookObj.name} ${pickerState.selectedChapter}`;
+            el.appHeaderTitle.textContent = `${sidePrefix}${bookObj.name} ${pickerState.selectedChapter}`;
           }
         }
 
@@ -8861,11 +9684,18 @@
       }
 
       function applySelectionAndNavigate(bookName, chapterNum, verseNum) {
+        const targetParallelSide = pickerState.parallelTarget;
         closeTopPicker();
-        ensureBibleTabActive();
 
         const targetV = parseInt(verseNum, 10) || 1;
         const targetC = parseInt(chapterNum, 10) || 1;
+
+        if (targetParallelSide && typeof onParallelPickerSelect === "function") {
+          onParallelPickerSelect(targetParallelSide, bookName, targetC, targetV);
+          return;
+        }
+
+        ensureBibleTabActive();
 
         const targetSelect = document.getElementById("target-window-select");
         if (targetSelect && targetSelect.value === "secondary") {
@@ -11550,17 +12380,24 @@
       }
 
       // ========================================================================
-      // CONTROLE DE ABAS DO APLICATIVO (BÍBLIA ACF | A HARMONIA DOS EVANGELHOS)
+      // CONTROLE DE ABAS DO APLICATIVO (BÍBLIA ACF | PARALELO | HARMONIA)
       // ========================================================================
+      let onEnterParallelTab = null;
+      let refreshParallelStudyHighlights = null;
+
       function initAppModeTabs() {
         const tabsWrap = document.getElementById("app-mode-tabs");
         const harmoniaPanel = document.getElementById("harmonia-tab-panel");
         const harmoniaIframe = document.getElementById("harmonia-iframe");
+        const parallelPanel = document.getElementById("parallel-tab-panel");
         if (!tabsWrap || !harmoniaPanel) return;
 
         const switchAppTab = (tabName) => {
+          closeTopPicker();
           const isHarmonia = tabName === "harmonia";
+          const isParallel = tabName === "parallel";
           document.body.classList.toggle("mode-harmonia", isHarmonia);
+          document.body.classList.toggle("mode-parallel", isParallel);
 
           tabsWrap.querySelectorAll(".app-mode-tab").forEach((btn) => {
             const active = btn.dataset.appTab === tabName;
@@ -11579,6 +12416,17 @@
             harmoniaPanel.classList.remove("active");
             harmoniaPanel.hidden = true;
           }
+
+          if (parallelPanel) {
+            if (isParallel) {
+              parallelPanel.hidden = false;
+              parallelPanel.classList.add("active");
+              if (typeof onEnterParallelTab === "function") onEnterParallelTab();
+            } else {
+              parallelPanel.classList.remove("active");
+              parallelPanel.hidden = true;
+            }
+          }
         };
 
         tabsWrap.addEventListener("click", (e) => {
@@ -11587,15 +12435,734 @@
           switchAppTab(btn.dataset.appTab || "bible");
         });
 
-        // Clicar na marca volta para a aba Bíblia caso esteja na Harmonia
+        // Clicar na marca volta para a aba Bíblia caso esteja em outro módulo
         const brandHome = document.getElementById("brand-home");
         if (brandHome) {
           brandHome.addEventListener("click", () => {
-            if (document.body.classList.contains("mode-harmonia")) {
+            if (document.body.classList.contains("mode-harmonia") || document.body.classList.contains("mode-parallel")) {
               switchAppTab("bible");
             }
           });
         }
+      }
+
+      // ========================================================================
+      // LEITOR PARALELO (DOIS TEXTOS LIVRES DA BÍBLIA LADO A LADO)
+      // ========================================================================
+      function initParallelReader() {
+        const panel = document.getElementById("parallel-tab-panel");
+        if (!panel) return;
+
+        const STORAGE_KEY = "acf_parallel_state_v1";
+        const SIDES = ["left", "right"];
+
+        const defaultState = {
+          left: { book: "Gênesis", chapter: 1, verseStart: 0, verseEnd: 0, focusVerse: 0 },
+          right: { book: "João", chapter: 1, verseStart: 0, verseEnd: 0, focusVerse: 0 },
+          syncScroll: false,
+          highlight: ""
+        };
+
+        const loadSavedState = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return JSON.parse(JSON.stringify(defaultState));
+            const parsed = JSON.parse(raw);
+            const sanitizePane = (p, fallback) => {
+              const bObj = getBookInfo(p && p.book) || getBookInfo(fallback.book) || BIBLE_BOOKS[0];
+              const chap = Math.max(1, Math.min(bObj.chapters, parseInt(p && p.chapter, 10) || fallback.chapter));
+              const vStart = Math.max(0, parseInt(p && p.verseStart, 10) || 0);
+              const vEnd = vStart > 0 ? Math.max(vStart, parseInt(p && p.verseEnd, 10) || vStart) : 0;
+              const fVerse = Math.max(0, parseInt(p && p.focusVerse, 10) || 0);
+              return { book: bObj.name, chapter: chap, verseStart: vStart, verseEnd: vEnd, focusVerse: fVerse };
+            };
+            return {
+              left: sanitizePane(parsed.left, defaultState.left),
+              right: sanitizePane(parsed.right, defaultState.right),
+              syncScroll: Boolean(parsed.syncScroll),
+              highlight: typeof parsed.highlight === "string" ? parsed.highlight : ""
+            };
+          } catch (_) {
+            return JSON.parse(JSON.stringify(defaultState));
+          }
+        };
+
+        const pState = loadSavedState();
+        const paneVerses = { left: [], right: [] };
+        const paneHits = { left: 0, right: 0 };
+        const paneReqSeq = { left: 0, right: 0 };
+        let parallelInitializedRender = false;
+        let syncingScrollSide = null;
+        let syncScrollTimer = null;
+
+        const saveParallelState = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(pState));
+          } catch (_) {}
+        };
+
+        const stripAccentsLower = (s) =>
+          String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+        const findParallelBook = (rawName) => {
+          const raw = String(rawName || "").trim();
+          if (!raw) return null;
+          const lower = raw.toLowerCase();
+          const noAccent = stripAccentsLower(raw);
+          const compact = noAccent.replace(/[\s.]+/g, "");
+
+          // 1. Nome exato com acento (distingue "Jó" de "Jo"/"João")
+          let found = BIBLE_BOOKS.find(b => b.name.toLowerCase() === lower);
+          if (found) return found;
+
+          // 2. Abreviação oficial (ex.: "jo" -> João, "job" -> Jó, "1co" / "1 co" -> 1 Coríntios)
+          found = BIBLE_BOOKS.find(b => b.abbrev.toLowerCase() === compact || b.abbrev.toLowerCase() === lower);
+          if (found) return found;
+
+          // 3. Nome exato sem acento ou ID
+          found = BIBLE_BOOKS.find(b => {
+            const bn = stripAccentsLower(b.name);
+            return bn === noAccent || bn.replace(/\s+/g, "") === compact || b.id.toLowerCase() === compact;
+          });
+          if (found) return found;
+
+          // 4. Prefixo sem acento (ex.: "gen", "salm", "1 cor", "apoc")
+          found = BIBLE_BOOKS.find(b => {
+            const bn = stripAccentsLower(b.name);
+            return bn.startsWith(noAccent) || bn.replace(/\s+/g, "").startsWith(compact);
+          });
+          return found || null;
+        };
+
+        const parseParallelReference = (rawInput) => {
+          const clean = String(rawInput || "").trim().replace(/\s+/g, " ");
+          if (!clean) return null;
+          const match = clean.match(/^([1-3]?\s*[A-Za-zÀ-ÿ]+(?:\s+[A-Za-zÀ-ÿ]+)*)\s+(\d+)(?:[:.,]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?$/);
+          if (!match) {
+            // Permite digitar apenas o nome do livro (abre capítulo 1)
+            const onlyBook = findParallelBook(clean);
+            if (onlyBook) {
+              return { book: onlyBook.name, chapter: 1, verseStart: 0, verseEnd: 0, focusVerse: 0 };
+            }
+            return null;
+          }
+          const bookObj = findParallelBook(match[1]);
+          if (!bookObj) return null;
+          const chapter = parseInt(match[2], 10);
+          if (isNaN(chapter) || chapter < 1 || chapter > bookObj.chapters) return null;
+
+          const v1 = match[3] ? parseInt(match[3], 10) : 0;
+          const v2 = match[4] ? parseInt(match[4], 10) : 0;
+
+          if (v1 > 0 && v2 >= v1) {
+            return { book: bookObj.name, chapter, verseStart: v1, verseEnd: v2, focusVerse: v1 };
+          }
+          if (v1 > 0) {
+            // Versículo único: mostra o capítulo inteiro e destaca/rola até o versículo
+            return { book: bookObj.name, chapter, verseStart: 0, verseEnd: 0, focusVerse: v1 };
+          }
+          return { book: bookObj.name, chapter, verseStart: 0, verseEnd: 0, focusVerse: 0 };
+        };
+
+        const parseHighlightTerms = (raw) => {
+          const terms = [];
+          const str = String(raw || "").trim();
+          if (!str) return terms;
+          const re = /"([^"]+)"|(\S+)/g;
+          let m;
+          while ((m = re.exec(str)) !== null) {
+            const t = (m[1] || m[2] || "").trim();
+            if (t.length >= 2) terms.push(t);
+          }
+          return terms;
+        };
+
+        const applyParallelTermsToNode = (rootEl, terms) => {
+          if (!rootEl || !terms.length) return 0;
+          const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+          const textNodes = [];
+          let fullText = "";
+          let curNode;
+          while ((curNode = walker.nextNode())) {
+            const val = curNode.nodeValue || "";
+            if (!val) continue;
+            textNodes.push({ node: curNode, start: fullText.length, end: fullText.length + val.length });
+            fullText += val;
+          }
+          if (!fullText) return 0;
+
+          const map = buildNormIndexMap(fullText, false, false);
+          const normText = map.norm;
+          const ranges = [];
+
+          for (const rawTerm of terms) {
+            const normTerm = normalizeSearchStr(rawTerm, false, false);
+            if (!normTerm) continue;
+            let pos = 0;
+            while (pos <= normText.length - normTerm.length) {
+              const idx = normText.indexOf(normTerm, pos);
+              if (idx === -1) break;
+              const oStart = map.origStart[idx];
+              const oEnd = map.origEnd[idx + normTerm.length - 1];
+              if (oStart !== undefined && oEnd !== undefined) {
+                ranges.push([oStart, oEnd]);
+              }
+              pos = idx + normTerm.length;
+            }
+          }
+
+          if (!ranges.length) return 0;
+          ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+          const merged = [ranges[0].slice()];
+          for (let i = 1; i < ranges.length; i++) {
+            const prev = merged[merged.length - 1];
+            if (ranges[i][0] <= prev[1]) {
+              prev[1] = Math.max(prev[1], ranges[i][1]);
+            } else {
+              merged.push(ranges[i].slice());
+            }
+          }
+
+          // Aplica <mark class="parallel-hl"> preservando 100% os spans de Grifos e Sublinhados
+          for (let nIdx = textNodes.length - 1; nIdx >= 0; nIdx--) {
+            const tn = textNodes[nIdx];
+            const overlaps = [];
+            for (let rIdx = 0; rIdx < merged.length; rIdx++) {
+              const [rStart, rEnd] = merged[rIdx];
+              const ovStart = Math.max(rStart, tn.start);
+              const ovEnd = Math.min(rEnd, tn.end);
+              if (ovEnd > ovStart) {
+                overlaps.push([ovStart - tn.start, ovEnd - tn.start]);
+              }
+            }
+            if (!overlaps.length) continue;
+
+            const val = tn.node.nodeValue || "";
+            const frag = document.createDocumentFragment();
+            let cursor = 0;
+            for (const [s, e] of overlaps) {
+              if (s > cursor) frag.appendChild(document.createTextNode(val.slice(cursor, s)));
+              const mark = document.createElement("mark");
+              mark.className = "parallel-hl";
+              mark.textContent = val.slice(s, e);
+              frag.appendChild(mark);
+              cursor = e;
+            }
+            if (cursor < val.length) frag.appendChild(document.createTextNode(val.slice(cursor)));
+            if (tn.node.parentNode) tn.node.parentNode.replaceChild(frag, tn.node);
+          }
+
+          return merged.length;
+        };
+
+        const refs = {
+          hlInput: document.getElementById("parallel-hl-input"),
+          hlClear: document.getElementById("parallel-hl-clear"),
+          hlStats: document.getElementById("parallel-hl-stats"),
+          btnFromMain: document.getElementById("btn-parallel-from-main"),
+          btnSwap: document.getElementById("btn-parallel-swap"),
+          btnSync: document.getElementById("btn-parallel-sync"),
+          btnCopyBoth: document.getElementById("btn-parallel-copy-both"),
+          mobileSwitcher: document.getElementById("parallel-mobile-switcher"),
+          grid: document.getElementById("parallel-grid"),
+          pane: {}
+        };
+
+        SIDES.forEach((side) => {
+          refs.pane[side] = {
+            triggerBtn: document.getElementById(`parallel-trigger-${side}`),
+            triggerRef: document.getElementById(`parallel-trigger-ref-${side}`),
+            prevBtn: document.getElementById(`parallel-prev-${side}`),
+            nextBtn: document.getElementById(`parallel-next-${side}`),
+            refForm: document.getElementById(`parallel-ref-form-${side}`),
+            refInput: document.getElementById(`parallel-ref-${side}`),
+            sub: document.getElementById(`parallel-sub-${side}`),
+            rangeBar: document.getElementById(`parallel-range-${side}`),
+            rangeText: document.getElementById(`parallel-range-text-${side}`),
+            scroll: document.getElementById(`parallel-scroll-${side}`),
+            content: document.getElementById(`parallel-content-${side}`)
+          };
+        });
+
+        const formatPaneTriggerRef = (cfg) => {
+          if (cfg.verseStart > 0 && cfg.verseEnd >= cfg.verseStart) {
+            return `${cfg.book} ${cfg.chapter}:${cfg.verseStart}–${cfg.verseEnd}`;
+          }
+          const v = cfg.focusVerse > 0 ? cfg.focusVerse : 1;
+          return `${cfg.book} ${cfg.chapter}:${v}`;
+        };
+
+        const updatePaneTriggerLabel = (side) => {
+          const dom = refs.pane[side];
+          if (dom && dom.triggerRef) {
+            dom.triggerRef.textContent = formatPaneTriggerRef(pState[side]);
+          }
+        };
+
+        const updateHighlightStats = () => {
+          if (!refs.hlStats) return;
+          const terms = parseHighlightTerms(pState.highlight);
+          if (!terms.length) {
+            refs.hlStats.textContent = "";
+            return;
+          }
+          const total = paneHits.left + paneHits.right;
+          refs.hlStats.textContent = total > 0
+            ? `Texto 1: ${paneHits.left} · Texto 2: ${paneHits.right}`
+            : "Nenhuma ocorrência nos dois textos";
+        };
+
+        const getVisibleVerses = (side) => {
+          const cfg = pState[side];
+          const all = paneVerses[side] || [];
+          if (!all.length) return [];
+          const out = [];
+          for (let i = 0; i < all.length; i++) {
+            const vNum = i + 1;
+            if (cfg.verseStart > 0 && cfg.verseEnd >= cfg.verseStart) {
+              if (vNum < cfg.verseStart || vNum > cfg.verseEnd) continue;
+            }
+            out.push({ number: vNum, text: all[i] });
+          }
+          return out;
+        };
+
+        const formatPaneHeaderRef = (cfg) => {
+          if (cfg.verseStart > 0 && cfg.verseEnd >= cfg.verseStart) {
+            return `${cfg.book} ${cfg.chapter}:${cfg.verseStart}–${cfg.verseEnd}`;
+          }
+          return `${cfg.book} ${cfg.chapter}`;
+        };
+
+        const renderPaneMarkup = (side, scrollToFocus = false) => {
+          const dom = refs.pane[side];
+          const cfg = pState[side];
+          const bookObj = getBookInfo(cfg.book) || BIBLE_BOOKS[0];
+          const visible = getVisibleVerses(side);
+          const terms = parseHighlightTerms(pState.highlight);
+
+          const versesHtml = visible.map((v) => {
+            const noteKey = `${cfg.book}_${cfg.chapter}_${v.number}`;
+            const rawNote = userNotes && isNonEmptyNoteHtml(userNotes[noteKey]) ? userNotes[noteKey] : "";
+            const built = buildAnnotatedVerseHtml(v.text, rawNote);
+            const focusedClass = cfg.focusVerse === v.number ? " is-focused" : "";
+            const hlClass = built.hasHighlights ? " has-study-highlights" : "";
+            return `<p class="parallel-verse${focusedClass}${hlClass}" data-pane="${side}" data-p-verse="${v.number}" data-book="${escapeHtml(cfg.book)}" data-chapter="${cfg.chapter}" data-verse="${v.number}"><span class="parallel-vnum">${v.number}</span><span class="parallel-vtext">${built.html}</span></p>`;
+          }).join("");
+
+          const testamentLabel = bookObj.testament === "AT" ? "Antigo Testamento" : "Novo Testamento";
+          const countLabel = `${visible.length} ${visible.length === 1 ? "versículo" : "versículos"}`;
+          if (dom.sub) {
+            dom.sub.textContent = `${formatPaneHeaderRef(cfg)} · ${countLabel}`;
+          }
+          updatePaneTriggerLabel(side);
+
+          if (dom.rangeBar && dom.rangeText) {
+            if (cfg.verseStart > 0 && cfg.verseEnd >= cfg.verseStart) {
+              dom.rangeText.textContent = `Trecho filtrado: ${cfg.book} ${cfg.chapter}:${cfg.verseStart}–${cfg.verseEnd}`;
+              dom.rangeBar.hidden = false;
+            } else {
+              dom.rangeBar.hidden = true;
+            }
+          }
+
+          const hasPrev = !(bookObj.id === BIBLE_BOOKS[0].id && cfg.chapter === 1);
+          const lastBook = BIBLE_BOOKS[BIBLE_BOOKS.length - 1];
+          const hasNext = !(bookObj.id === lastBook.id && cfg.chapter === lastBook.chapters);
+
+          if (dom.prevBtn) dom.prevBtn.disabled = !hasPrev;
+          if (dom.nextBtn) dom.nextBtn.disabled = !hasNext;
+
+          dom.content.innerHTML = `
+            <header class="parallel-chapter-header">
+              <h2 class="parallel-chapter-title">${escapeHtml(formatPaneHeaderRef(cfg))}</h2>
+              <div class="parallel-chapter-meta">${testamentLabel} · Almeida Corrigida Fiel · ${countLabel}</div>
+            </header>
+            <div class="parallel-verses-list">${versesHtml}</div>
+            <footer class="parallel-pane-footer">
+              <button type="button" class="parallel-nav-foot-btn" data-parallel-step="prev" data-pane="${side}"${hasPrev ? "" : " disabled"}>&#8249; Capítulo anterior</button>
+              <button type="button" class="parallel-nav-foot-btn" data-parallel-step="next" data-pane="${side}"${hasNext ? "" : " disabled"}>Próximo capítulo &#8250;</button>
+            </footer>
+          `;
+
+          let hitCount = 0;
+          if (terms.length) {
+            dom.content.querySelectorAll(".parallel-vtext").forEach((vTextEl) => {
+              hitCount += applyParallelTermsToNode(vTextEl, terms);
+            });
+          }
+          paneHits[side] = hitCount;
+          updateHighlightStats();
+
+          if (scrollToFocus && cfg.focusVerse > 0) {
+            requestAnimationFrame(() => {
+              const targetEl = dom.content.querySelector(`.parallel-verse[data-p-verse="${cfg.focusVerse}"]`);
+              if (targetEl) {
+                targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            });
+          }
+        };
+
+        const loadAndRenderPane = async (side, options = {}) => {
+          const dom = refs.pane[side];
+          const cfg = pState[side];
+          const bookObj = getBookInfo(cfg.book) || BIBLE_BOOKS[0];
+          cfg.book = bookObj.name;
+          cfg.chapter = Math.max(1, Math.min(bookObj.chapters, cfg.chapter));
+
+          updatePaneTriggerLabel(side);
+
+          const mySeq = ++paneReqSeq[side];
+          dom.content.innerHTML = `<div class="parallel-state-box">Carregando ${escapeHtml(cfg.book)} ${cfg.chapter}...</div>`;
+
+          try {
+            const verses = await loadChapterVerses(cfg.book, cfg.chapter, true);
+            if (mySeq !== paneReqSeq[side]) return;
+
+            if (!Array.isArray(verses) || verses.length === 0) {
+              paneVerses[side] = [];
+              paneHits[side] = 0;
+              updateHighlightStats();
+              dom.content.innerHTML = `
+                <div class="parallel-state-box">
+                  Não foi possível carregar ${escapeHtml(cfg.book)} ${cfg.chapter}.
+                  <div><button type="button" class="parallel-retry-btn" data-parallel-action="retry" data-pane="${side}">Tentar novamente</button></div>
+                </div>
+              `;
+              return;
+            }
+
+            paneVerses[side] = verses;
+            if (cfg.verseStart > verses.length) {
+              cfg.verseStart = 0;
+              cfg.verseEnd = 0;
+            } else if (cfg.verseEnd > verses.length) {
+              cfg.verseEnd = verses.length;
+            }
+            if (cfg.focusVerse > verses.length) {
+              cfg.focusVerse = 0;
+            }
+
+            renderPaneMarkup(side, Boolean(options.scrollToFocus));
+            if (options.resetScroll && dom.scroll && !cfg.focusVerse) {
+              dom.scroll.scrollTop = 0;
+            }
+            saveParallelState();
+          } catch (_) {
+            if (mySeq !== paneReqSeq[side]) return;
+            paneVerses[side] = [];
+            dom.content.innerHTML = `
+              <div class="parallel-state-box">
+                Erro ao carregar ${escapeHtml(cfg.book)} ${cfg.chapter}.
+                <div><button type="button" class="parallel-retry-btn" data-parallel-action="retry" data-pane="${side}">Tentar novamente</button></div>
+              </div>
+            `;
+          }
+        };
+
+        const stepChapter = (side, delta) => {
+          const cfg = pState[side];
+          const bIdx = BIBLE_BOOKS.findIndex(b => b.name === cfg.book);
+          if (bIdx === -1) return;
+          let nextIdx = bIdx;
+          let nextChap = cfg.chapter + delta;
+
+          if (nextChap < 1) {
+            if (bIdx === 0) return;
+            nextIdx = bIdx - 1;
+            nextChap = BIBLE_BOOKS[nextIdx].chapters;
+          } else if (nextChap > BIBLE_BOOKS[bIdx].chapters) {
+            if (bIdx === BIBLE_BOOKS.length - 1) return;
+            nextIdx = bIdx + 1;
+            nextChap = 1;
+          }
+
+          cfg.book = BIBLE_BOOKS[nextIdx].name;
+          cfg.chapter = nextChap;
+          cfg.verseStart = 0;
+          cfg.verseEnd = 0;
+          cfg.focusVerse = 0;
+          loadAndRenderPane(side, { resetScroll: true });
+        };
+
+        const formatPaneForCopy = (side) => {
+          const cfg = pState[side];
+          const visible = getVisibleVerses(side);
+          if (!visible.length) return "";
+          const header = `${formatPaneHeaderRef(cfg)} (ACF)`;
+          const body = visible.map(v => `${v.number} ${v.text}`).join("\n");
+          return `${header}\n${body}`;
+        };
+
+        const copyToClipboard = async (text, successMsg) => {
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); showToast(successMsg); } catch (__) {}
+            document.body.removeChild(ta);
+          }
+        };
+
+        // Liga eventos do seletor sequencial e controles por coluna
+        SIDES.forEach((side) => {
+          const dom = refs.pane[side];
+          updatePaneTriggerLabel(side);
+
+          if (dom.triggerBtn) {
+            dom.triggerBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const isOpen = el.topPickerDropdown && el.topPickerDropdown.classList.contains("open");
+              if (isOpen && pickerState.parallelTarget === side) {
+                closeTopPicker();
+              } else {
+                const cfg = pState[side];
+                openTopPicker(1, {
+                  side,
+                  book: cfg.book,
+                  chapter: cfg.chapter,
+                  verse: cfg.focusVerse || cfg.verseStart || 1
+                });
+              }
+            });
+          }
+
+          if (dom.prevBtn) dom.prevBtn.addEventListener("click", () => stepChapter(side, -1));
+          if (dom.nextBtn) dom.nextBtn.addEventListener("click", () => stepChapter(side, 1));
+
+          if (dom.refForm && dom.refInput) {
+            dom.refForm.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const parsed = parseParallelReference(dom.refInput.value);
+              if (!parsed) {
+                showToast("Referência não reconhecida. Ex.: Rm 8:1-17 ou Sl 23");
+                return;
+              }
+              pState[side] = parsed;
+              dom.refInput.value = "";
+              loadAndRenderPane(side, { resetScroll: true, scrollToFocus: parsed.focusVerse > 0 });
+            });
+          }
+
+          // Clique em versículo destaca; duplo clique copia o versículo
+          if (dom.content) {
+            dom.content.addEventListener("click", (e) => {
+              const stepBtn = e.target.closest("[data-parallel-step]");
+              if (stepBtn) {
+                stepChapter(side, stepBtn.dataset.parallelStep === "prev" ? -1 : 1);
+                return;
+              }
+              const retryBtn = e.target.closest('[data-parallel-action="retry"]');
+              if (retryBtn) {
+                loadAndRenderPane(side);
+                return;
+              }
+              const verseEl = e.target.closest(".parallel-verse");
+              if (!verseEl) return;
+              const vNum = parseInt(verseEl.dataset.pVerse, 10) || 0;
+              pState[side].focusVerse = pState[side].focusVerse === vNum ? 0 : vNum;
+              dom.content.querySelectorAll(".parallel-verse.is-focused").forEach(el => el.classList.remove("is-focused"));
+              if (pState[side].focusVerse === vNum) verseEl.classList.add("is-focused");
+              updatePaneTriggerLabel(side);
+              saveParallelState();
+            });
+
+            dom.content.addEventListener("dblclick", (e) => {
+              const verseEl = e.target.closest(".parallel-verse");
+              if (!verseEl) return;
+              const vNum = parseInt(verseEl.dataset.pVerse, 10) || 0;
+              const text = (paneVerses[side] || [])[vNum - 1];
+              if (!text) return;
+              const cfg = pState[side];
+              copyToClipboard(`${cfg.book} ${cfg.chapter}:${vNum} — ${text} (ACF)`, `Versículo ${cfg.book} ${cfg.chapter}:${vNum} copiado.`);
+            });
+          }
+
+          // Rolagem proporcional sincronizada entre os dois textos
+          if (dom.scroll) {
+            dom.scroll.addEventListener("scroll", () => {
+              if (!pState.syncScroll) return;
+              if (syncingScrollSide && syncingScrollSide !== side) return;
+              const otherSide = side === "left" ? "right" : "left";
+              const otherScroll = refs.pane[otherSide].scroll;
+              if (!otherScroll) return;
+              const maxSrc = dom.scroll.scrollHeight - dom.scroll.clientHeight;
+              const maxDst = otherScroll.scrollHeight - otherScroll.clientHeight;
+              if (maxSrc <= 0 || maxDst <= 0) return;
+
+              syncingScrollSide = side;
+              const ratio = dom.scroll.scrollTop / maxSrc;
+              otherScroll.scrollTop = Math.round(ratio * maxDst);
+              clearTimeout(syncScrollTimer);
+              syncScrollTimer = setTimeout(() => { syncingScrollSide = null; }, 60);
+            }, { passive: true });
+          }
+        });
+
+        // Ações nos cabeçalhos das colunas (Copiar, Abrir na Bíblia, Limpar trecho)
+        panel.addEventListener("click", (e) => {
+          const actionBtn = e.target.closest("[data-parallel-action]");
+          if (!actionBtn) return;
+          const action = actionBtn.dataset.parallelAction;
+          const side = actionBtn.dataset.pane;
+          if (!side || !pState[side]) return;
+
+          if (action === "copy") {
+            const formatted = formatPaneForCopy(side);
+            copyToClipboard(formatted, `${formatPaneHeaderRef(pState[side])} copiado.`);
+          } else if (action === "open-main") {
+            const cfg = pState[side];
+            state.currentBook = cfg.book;
+            state.currentChapter = cfg.chapter;
+            state.targetVerse = cfg.focusVerse || cfg.verseStart || 1;
+            ensureBibleTabActive();
+            renderCurrentChapter();
+          } else if (action === "clear-range") {
+            pState[side].verseStart = 0;
+            pState[side].verseEnd = 0;
+            renderPaneMarkup(side, false);
+            saveParallelState();
+          }
+        });
+
+        // Barra superior: destaque simultâneo em ambos os textos
+        const applyHighlightChange = () => {
+          pState.highlight = refs.hlInput ? refs.hlInput.value : "";
+          if (refs.hlClear) refs.hlClear.hidden = !pState.highlight.trim();
+          SIDES.forEach((side) => {
+            if (paneVerses[side].length) renderPaneMarkup(side, false);
+          });
+          saveParallelState();
+        };
+
+        if (refs.hlInput) {
+          refs.hlInput.value = pState.highlight;
+          if (refs.hlClear) refs.hlClear.hidden = !pState.highlight.trim();
+          refs.hlInput.addEventListener("input", applyHighlightChange);
+          refs.hlInput.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && refs.hlInput.value) {
+              refs.hlInput.value = "";
+              applyHighlightChange();
+            }
+          });
+        }
+
+        if (refs.hlClear && refs.hlInput) {
+          refs.hlClear.addEventListener("click", () => {
+            refs.hlInput.value = "";
+            applyHighlightChange();
+            refs.hlInput.focus();
+          });
+        }
+
+        if (refs.btnFromMain) {
+          refs.btnFromMain.addEventListener("click", () => {
+            const curBook = getBookInfo(state.currentBook) || BIBLE_BOOKS[0];
+            pState.left = {
+              book: curBook.name,
+              chapter: Math.max(1, Math.min(curBook.chapters, state.currentChapter || 1)),
+              verseStart: 0,
+              verseEnd: 0,
+              focusVerse: state.currentVerse > 1 ? state.currentVerse : 0
+            };
+            loadAndRenderPane("left", { resetScroll: true, scrollToFocus: pState.left.focusVerse > 0 });
+            showToast(`Texto 1 atualizado para ${pState.left.book} ${pState.left.chapter}.`);
+          });
+        }
+
+        if (refs.btnSwap) {
+          refs.btnSwap.addEventListener("click", () => {
+            const tmp = pState.left;
+            pState.left = pState.right;
+            pState.right = tmp;
+            const tmpV = paneVerses.left;
+            paneVerses.left = paneVerses.right;
+            paneVerses.right = tmpV;
+
+            SIDES.forEach((side) => {
+              updatePaneTriggerLabel(side);
+              renderPaneMarkup(side, false);
+            });
+            saveParallelState();
+          });
+        }
+
+        // Recebe a seleção feita no seletor sequencial unificado (Livro -> Capítulo -> Versículo)
+        onParallelPickerSelect = (side, bookName, chapterNum, verseNum) => {
+          if (!pState[side]) return;
+          const bObj = getBookInfo(bookName) || BIBLE_BOOKS[0];
+          const chap = Math.max(1, Math.min(bObj.chapters, parseInt(chapterNum, 10) || 1));
+          const v = Math.max(1, parseInt(verseNum, 10) || 1);
+          pState[side] = {
+            book: bObj.name,
+            chapter: chap,
+            verseStart: 0,
+            verseEnd: 0,
+            focusVerse: v
+          };
+          loadAndRenderPane(side, { resetScroll: true, scrollToFocus: true });
+        };
+
+        if (refs.btnSync) {
+          refs.btnSync.setAttribute("aria-pressed", pState.syncScroll ? "true" : "false");
+          refs.btnSync.addEventListener("click", () => {
+            pState.syncScroll = !pState.syncScroll;
+            refs.btnSync.setAttribute("aria-pressed", pState.syncScroll ? "true" : "false");
+            saveParallelState();
+            showToast(pState.syncScroll ? "Rolagem paralela sincronizada." : "Rolagem paralela independente.");
+          });
+        }
+
+        if (refs.btnCopyBoth) {
+          refs.btnCopyBoth.addEventListener("click", () => {
+            const t1 = formatPaneForCopy("left");
+            const t2 = formatPaneForCopy("right");
+            if (!t1 && !t2) return;
+            copyToClipboard(`${t1}\n\n${"—".repeat(24)}\n\n${t2}`, "Ambos os textos paralelos copiados.");
+          });
+        }
+
+        // Alternador mobile (Ambos / Texto 1 / Texto 2)
+        if (refs.mobileSwitcher && refs.grid) {
+          refs.mobileSwitcher.addEventListener("click", (e) => {
+            const tab = e.target.closest(".parallel-mobile-tab");
+            if (!tab) return;
+            const view = tab.dataset.mobileView || "both";
+            refs.grid.setAttribute("data-mobile-view", view);
+            refs.mobileSwitcher.querySelectorAll(".parallel-mobile-tab").forEach((b) => {
+              b.classList.toggle("active", b === tab);
+            });
+          });
+        }
+
+        // Atualiza Grifos e Sublinhados nas duas colunas sempre que diagramações forem carregadas/editadas
+        refreshParallelStudyHighlights = () => {
+          if (!parallelInitializedRender) return;
+          SIDES.forEach((side) => {
+            if (paneVerses[side] && paneVerses[side].length) {
+              renderPaneMarkup(side, false);
+            }
+          });
+        };
+
+        // Carrega os dois textos sob demanda ao abrir a aba Paralelo pela primeira vez
+        onEnterParallelTab = () => {
+          if (!parallelInitializedRender) {
+            parallelInitializedRender = true;
+            loadAndRenderPane("left", { resetScroll: true, scrollToFocus: pState.left.focusVerse > 0 });
+            loadAndRenderPane("right", { resetScroll: true, scrollToFocus: pState.right.focusVerse > 0 });
+          } else {
+            refreshParallelStudyHighlights();
+          }
+        };
       }
 
       // ========================================================================
@@ -11693,7 +13260,7 @@
             tooltip.classList.remove("visible");
             tooltip.setAttribute("aria-hidden", "true");
           }
-          document.querySelectorAll(".verse-paragraph.study-tip-host").forEach(el => el.classList.remove("study-tip-host"));
+          document.querySelectorAll(".verse-paragraph.study-tip-host, .parallel-verse.study-tip-host").forEach(el => el.classList.remove("study-tip-host"));
           document.querySelectorAll(".verse-diag.seg-active, .verse-phras.seg-active").forEach(el => el.classList.remove("seg-active"));
           document.querySelectorAll(".note-verse-analysis.note-line-spotlight").forEach(el => el.classList.remove("note-line-spotlight"));
           activeHoverKey = "";
@@ -11715,9 +13282,10 @@
           tooltip.style.top = `${top}px`;
         }
 
-        const readerEl = document.getElementById("bible-reader");
-        if (readerEl) {
-          readerEl.addEventListener("mouseover", (e) => {
+        function bindStudyTooltipHost(hostEl, scrollEls = []) {
+          if (!hostEl) return;
+
+          hostEl.addEventListener("mouseover", (e) => {
             const diagEl = e.target.closest(".verse-diag");
             const phrasEl = e.target.closest(".verse-phras");
             if (!diagEl && !phrasEl) {
@@ -11725,7 +13293,7 @@
               return;
             }
 
-            const verseEl = (diagEl || phrasEl).closest(".verse-paragraph");
+            const verseEl = (diagEl || phrasEl).closest(".verse-paragraph, .parallel-verse");
             const diagIdx = diagEl ? diagEl.dataset.diagIdx : undefined;
             const phrasIdx = phrasEl ? phrasEl.dataset.phrasIdx : undefined;
             const showDiag = STUDY_HL_PREFS.showDiag && diagIdx !== undefined;
@@ -11736,12 +13304,15 @@
               return;
             }
 
-            const hoverKey = `${verseEl ? verseEl.id : ""}|${showDiag ? diagIdx : ""}|${showPhras ? phrasIdx : ""}`;
+            const verseIdentity = verseEl
+              ? (verseEl.id || `parallel-${verseEl.dataset.pane || ""}-${verseEl.dataset.book || ""}-${verseEl.dataset.chapter || ""}-${verseEl.dataset.verse || ""}`)
+              : "";
+            const hoverKey = `${verseIdentity}|${showDiag ? diagIdx : ""}|${showPhras ? phrasIdx : ""}`;
             if (hoverKey === activeHoverKey) return;
             hideStudyTooltip();
             activeHoverKey = hoverKey;
 
-            // Realça todos os pedaços contínuos do mesmo segmento no versículo e recolhe o popup de ações
+            // Realça todos os pedaços contínuos do mesmo segmento no versículo
             if (verseEl) {
               verseEl.classList.add("study-tip-host");
               if (showDiag) {
@@ -11751,22 +13322,24 @@
                 verseEl.querySelectorAll(`.verse-phras[data-phras-idx="${phrasIdx}"]`).forEach(s => s.classList.add("seg-active"));
               }
 
-              // Realça a(s) linha(s) correspondente(s) no painel direito, se aberto
-              const b = verseEl.dataset.book;
-              const c = verseEl.dataset.chapter;
-              const v = verseEl.dataset.verse;
-              if (b && c && v) {
-                const editors = document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(b)}"][data-chapter="${c}"][data-verse="${v}"]`);
-                editors.forEach(ed => {
-                  if (showDiag) {
-                    const lineI = ed.querySelector(`[data-note-sec="I"][data-note-idx="${diagIdx}"]`);
-                    if (lineI) lineI.classList.add("note-line-spotlight");
-                  }
-                  if (showPhras) {
-                    const lineII = ed.querySelector(`[data-note-sec="II"][data-note-idx="${phrasIdx}"]`);
-                    if (lineII) lineII.classList.add("note-line-spotlight");
-                  }
-                });
+              // Realça a(s) linha(s) correspondente(s) no painel direito, se aberto na aba Bíblia
+              if (verseEl.classList.contains("verse-paragraph")) {
+                const b = verseEl.dataset.book;
+                const c = verseEl.dataset.chapter;
+                const v = verseEl.dataset.verse;
+                if (b && c && v) {
+                  const editors = document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(b)}"][data-chapter="${c}"][data-verse="${v}"]`);
+                  editors.forEach(ed => {
+                    if (showDiag) {
+                      const lineI = ed.querySelector(`[data-note-sec="I"][data-note-idx="${diagIdx}"]`);
+                      if (lineI) lineI.classList.add("note-line-spotlight");
+                    }
+                    if (showPhras) {
+                      const lineII = ed.querySelector(`[data-note-sec="II"][data-note-idx="${phrasIdx}"]`);
+                      if (lineII) lineII.classList.add("note-line-spotlight");
+                    }
+                  });
+                }
               }
             }
 
@@ -11808,15 +13381,26 @@
             }
           });
 
-          readerEl.addEventListener("mousemove", (e) => {
+          hostEl.addEventListener("mousemove", (e) => {
             if (activeHoverKey && tooltip && tooltip.classList.contains("visible")) {
               positionStudyTooltip(e.clientX, e.clientY);
             }
           });
 
-          readerEl.addEventListener("mouseleave", hideStudyTooltip);
-          readerEl.addEventListener("scroll", hideStudyTooltip, { passive: true });
+          hostEl.addEventListener("mouseleave", hideStudyTooltip);
+          scrollEls.forEach((sEl) => {
+            if (sEl) sEl.addEventListener("scroll", hideStudyTooltip, { passive: true });
+          });
         }
+
+        const readerEl = document.getElementById("bible-reader");
+        bindStudyTooltipHost(readerEl, [readerEl]);
+
+        const parallelGridEl = document.getElementById("parallel-grid");
+        bindStudyTooltipHost(parallelGridEl, [
+          document.getElementById("parallel-scroll-left"),
+          document.getElementById("parallel-scroll-right")
+        ]);
 
         // Hover no painel direito destaca instantaneamente o trecho exato no texto bíblico à esquerda
         const notesSidebarEl = document.getElementById("notes-sidebar");
@@ -11866,6 +13450,7 @@
         renderSidebarBooks();
         initEventListeners();
         initAppModeTabs();
+        initParallelReader();
         initStudyHighlightControlsAndInteractions();
         initGlobalTooltips();
         initBidirectionalScroll();
