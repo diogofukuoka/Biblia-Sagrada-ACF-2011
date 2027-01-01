@@ -154,52 +154,55 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .header-brand {
+    .header-actions-wrap {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      cursor: pointer;
+      margin-left: auto;
       flex-shrink: 0;
+      position: relative;
     }
 
-    .header-logo-icon {
-      width: 28px;
-      height: 28px;
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .header-title-group {
-      display: flex;
+    .btn-toolbar-arrow {
+      display: none;
       align-items: center;
-      gap: 0.6rem;
-    }
-
-    .header-title-group h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--ui-bg);
       color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
 
-    .brand-accent {
+    .btn-toolbar-arrow:hover {
+      border-color: var(--accent);
       color: var(--accent);
+      background-color: var(--bg-surface-elevated);
     }
 
-    .version-badge {
-      display: inline-block;
-      font-size: 0.65rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      background-color: var(--border);
-      color: var(--text-secondary);
+    .btn-toolbar-arrow:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-toolbar-arrow svg {
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .header-actions-wrap.open .btn-toolbar-arrow {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .header-actions-wrap.open .btn-toolbar-arrow svg {
+      transform: rotate(180deg);
     }
 
     .header-actions {
@@ -207,7 +210,23 @@
       align-items: center;
       gap: 0.5rem;
       flex-shrink: 0;
-      margin-left: auto;
+    }
+
+    .toolbar-item-label,
+    .toolbar-sub-chevron,
+    .sync-label-full {
+      display: none;
+    }
+
+    @keyframes toolbarDropdownIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .header-group-divider {
@@ -2424,14 +2443,6 @@
       font-weight: 500;
       margin-right: 4px;
     }
-    @media (max-width: 640px) {
-      .sync-toggle-label {
-        display: none;
-      }
-      .header-brand {
-        display: none !important;
-      }
-    }
     .notes-content {
       flex: 1;
       padding: 46px 10px 10px;
@@ -2767,27 +2778,15 @@
 
     @media (max-width: 768px) {
       header.app-header {
-        padding: 0 0.5rem;
-      }
-      .version-badge {
-        display: none;
-      }
-      .header-title-group h1 {
-        font-size: 1rem;
-      }
-      .header-actions {
-        gap: 0.25rem;
-      }
-      .btn-icon {
-        width: 32px;
-        height: 32px;
+        padding: 0 0.6rem;
       }
       .top-bible-selector {
-        margin: 0 0.5rem;
+        margin: 0 0.45rem;
       }
       .btn-top-bible-trigger {
-        padding: 0 0.5rem;
-        gap: 0.25rem;
+        height: 40px;
+        padding: 0 0.6rem;
+        gap: 0.3rem;
       }
       .trigger-primary-ref {
         font-size: 0.85rem;
@@ -2932,7 +2931,7 @@
       align-items: center;
       gap: 2px;
       padding: 3px;
-      margin-left: 0.75rem;
+      margin-left: 0;
       background-color: var(--bg-surface-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -2998,6 +2997,7 @@
     body.mode-harmonia .app-workspace,
     body.mode-harmonia .app-footer,
     body.mode-harmonia #top-bible-selector,
+    body.mode-harmonia .header-actions-wrap,
     body.mode-harmonia .header-actions {
       display: none !important;
     }
@@ -3651,16 +3651,26 @@
 
     @media (max-width: 768px) {
       .app-mode-tabs {
-        margin-left: 0.35rem;
+        margin-left: 0;
         padding: 2px;
       }
       .app-mode-tab {
-        height: 28px;
+        height: 30px;
         padding: 0 8px;
-        font-size: 0.75rem;
+        font-size: 0.76rem;
         gap: 4px;
       }
       .app-mode-tab .tab-label-long {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-mode-tab {
+        padding: 0 7px;
+        font-size: 0.74rem;
+      }
+      .app-mode-tab svg {
         display: none;
       }
     }
@@ -4378,9 +4388,172 @@
       color: var(--text-muted);
       text-decoration: line-through;
     }
+    /* Em tablets e smartphones (telas estreitas), recolhe as opções da barra de ferramentas
+       em uma lista suspensa vertical aberta pelo ícone de seta à direita */
     @media (max-width: 1024px) {
-      .quick-hl-toggles {
+      header.app-header {
+        padding: 0 0.85rem;
+      }
+
+      .btn-toolbar-arrow {
+        display: inline-flex;
+      }
+
+      .header-actions {
         display: none;
+        position: fixed;
+        top: 62px;
+        right: 10px;
+        width: min(292px, calc(100vw - 20px));
+        max-height: calc(100vh - 78px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        padding: 8px;
+        background-color: var(--ui-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        z-index: 420;
+      }
+
+      .header-actions.open {
+        display: flex;
+        animation: toolbarDropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .header-actions .quick-hl-toggles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin: 0 0 6px 0;
+        padding: 0 0 8px 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        width: 100%;
+      }
+
+      .header-actions .quick-hl-btn {
+        justify-content: center;
+        height: 38px;
+        font-size: 0.8rem;
+      }
+
+      .header-actions .sync-toggle-container {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        margin: 0 !important;
+        border-radius: var(--radius-sm);
+        justify-content: space-between;
+        flex-direction: row-reverse;
+        color: var(--text-primary);
+        font-size: 0.88rem;
+        font-weight: 500;
+        transition: background-color 0.15s ease;
+      }
+
+      .header-actions .sync-toggle-container:hover {
+        background-color: var(--bg-surface-elevated);
+      }
+
+      .header-actions .sync-label-short {
+        display: none;
+      }
+
+      .header-actions .sync-label-full {
+        display: inline;
+      }
+
+      .header-actions .study-hl-menu-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+      }
+
+      .header-actions .btn-icon {
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 9px 12px;
+        justify-content: flex-start;
+        gap: 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: var(--font-ui);
+        font-size: 0.88rem;
+        font-weight: 500;
+        text-align: left;
+      }
+
+      .header-actions .btn-icon svg {
+        flex-shrink: 0;
+        color: var(--text-secondary);
+      }
+
+      .header-actions .btn-icon.hl-active-indicator svg {
+        color: var(--accent);
+      }
+
+      .header-actions .btn-icon:hover {
+        background-color: var(--bg-surface-elevated);
+      }
+
+      .header-actions .toolbar-item-label {
+        display: inline;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-actions .toolbar-sub-chevron {
+        display: inline-flex;
+        align-items: center;
+        color: var(--text-muted);
+        transition: transform 0.18s ease;
+      }
+
+      .header-actions #btn-study-highlights[aria-expanded="true"] .toolbar-sub-chevron {
+        transform: rotate(180deg);
+        color: var(--accent);
+      }
+
+      .header-actions .study-hl-popover {
+        position: static;
+        width: 100%;
+        margin: 4px 0 6px;
+        padding: 10px;
+        box-shadow: none;
+        background-color: var(--bg-surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+
+      .header-actions .header-backup-btn .notes-count-badge {
+        position: static;
+        margin-left: auto;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 6px;
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.app-header {
+        padding: 0 0.5rem;
+      }
+      .top-bible-selector {
+        margin: 0 0.35rem;
+      }
+      .btn-toolbar-arrow {
+        width: 38px;
+        height: 38px;
       }
     }
 
@@ -4396,18 +4569,6 @@
   <div id="app-container">
     <!-- CABEÇALHO SUPERIOR -->
     <header class="app-header" id="main-header">
-      <div class="header-brand" id="brand-home" title="Voltar ao início">
-        <svg class="header-logo-icon" viewBox="0 0 24 24">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          <path d="M12 6v6" />
-          <path d="M9 9h6" />
-        </svg>
-        <div class="header-title-group">
-          <h1>Bíblia <span class="brand-accent">ACF</span></h1>
-          <span class="version-badge" title="Versão oficial Almeida Corrigida Fiel 2011">ACF 2011</span>
-        </div>
-      </div>
 
       <!-- ABAS PRINCIPAIS DO APLICATIVO -->
       <nav class="app-mode-tabs" id="app-mode-tabs" role="tablist" aria-label="Módulos do aplicativo">
@@ -4486,110 +4647,133 @@
         </div>
       </div>
 
-      <div class="header-actions">
-        <!-- Controles diretos de 1 clique: Grifos (Seção I) e Sublinhados (Seção II) -->
-        <div class="quick-hl-toggles" id="quick-hl-toggles" role="group" aria-label="Visualização de grifos e sublinhados">
-          <button type="button" class="quick-hl-btn active" id="quick-toggle-diag" aria-pressed="true" title="Ativar/desativar grifos de fundo (I. Diagramador Bíblico)">
-            <span class="qh-swatch-bg" aria-hidden="true"></span>
-            <span>Grifos</span>
-          </button>
-          <button type="button" class="quick-hl-btn active" id="quick-toggle-phras" aria-pressed="true" title="Ativar/desativar sublinhados (II. Análise de Fraseamento)">
-            <span class="qh-swatch-ul" aria-hidden="true">S</span>
-            <span>Sublinhados</span>
-          </button>
-        </div>
+      <div class="header-actions-wrap" id="header-actions-wrap">
+        <button type="button" class="btn-toolbar-arrow" id="btn-toolbar-arrow" aria-haspopup="true" aria-expanded="false" aria-controls="header-actions" aria-label="Abrir opções da barra de ferramentas" title="Opções da barra de ferramentas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
 
-        <!-- Toggle Sync Scroll -->
-        <div class="sync-toggle-container" title="Sincronizar Rolagem" style="margin-right: 4px;">
-          <input type="checkbox" id="sync-scroll-toggle" checked style="cursor: pointer; width: 16px; height: 16px;">
-          <label for="sync-scroll-toggle" class="sync-toggle-label" style="cursor: pointer;">Sync</label>
-        </div>
+        <div class="header-actions" id="header-actions">
+          <!-- Controles diretos de 1 clique: Grifos (Seção I) e Sublinhados (Seção II) -->
+          <div class="quick-hl-toggles" id="quick-hl-toggles" role="group" aria-label="Visualização de grifos e sublinhados">
+            <button type="button" class="quick-hl-btn active" id="quick-toggle-diag" aria-pressed="true" title="Ativar/desativar grifos de fundo (I. Diagramador Bíblico)">
+              <span class="qh-swatch-bg" aria-hidden="true"></span>
+              <span>Grifos</span>
+            </button>
+            <button type="button" class="quick-hl-btn active" id="quick-toggle-phras" aria-pressed="true" title="Ativar/desativar sublinhados (II. Análise de Fraseamento)">
+              <span class="qh-swatch-ul" aria-hidden="true">S</span>
+              <span>Sublinhados</span>
+            </button>
+          </div>
 
-        <!-- Controle Inteligente de Destaques (Menu completo - também útil no mobile) -->
-        <div class="study-hl-menu-wrap" id="study-hl-menu-wrap">
-          <button type="button" class="btn-icon hl-active-indicator" id="btn-study-highlights" title="Opções de visualização: Grifos (I. Diagramador), Sublinhados (II. Fraseamento) e Dicas" aria-haspopup="true" aria-expanded="false" aria-label="Configurar grifos e sublinhados">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m9 11-6 6v3h9l3-3"/>
-              <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
-            </svg>
-          </button>
-          <div class="study-hl-popover" id="study-hl-popover" role="dialog" aria-label="Camadas de destaque no texto bíblico">
-            <div class="study-hl-pop-title">Visualização no Texto Bíblico</div>
-            <label class="study-hl-option">
-              <input type="checkbox" id="toggle-diag-highlights" checked>
-              <span class="study-hl-option-text">
-                <span class="study-hl-option-title">Grifos (Fundo) <span class="hl-preview-chip">I</span></span>
-                <span class="study-hl-option-sub">Partes entre colchetes de I. Diagramador Bíblico</span>
-              </span>
-            </label>
-            <label class="study-hl-option">
-              <input type="checkbox" id="toggle-phras-underlines" checked>
-              <span class="study-hl-option-text">
-                <span class="study-hl-option-title">Sublinhados <span class="hl-preview-ul">II</span></span>
-                <span class="study-hl-option-sub">Partes entre colchetes de II. Fraseamento (Phrasing)</span>
-              </span>
-            </label>
-            <label class="study-hl-option">
-              <input type="checkbox" id="toggle-study-tooltips" checked>
-              <span class="study-hl-option-text">
-                <span class="study-hl-option-title">Dica ao passar o mouse</span>
-                <span class="study-hl-option-sub">Exibe rótulos e explicações da análise no verso</span>
-              </span>
+          <!-- Toggle Sync Scroll -->
+          <div class="sync-toggle-container" title="Sincronizar Rolagem" style="margin-right: 4px;">
+            <input type="checkbox" id="sync-scroll-toggle" checked style="cursor: pointer; width: 16px; height: 16px;">
+            <label for="sync-scroll-toggle" class="sync-toggle-label" style="cursor: pointer;">
+              <span class="sync-label-short">Sync</span>
+              <span class="sync-label-full">Sincronizar rolagem</span>
             </label>
           </div>
+
+          <!-- Controle Inteligente de Destaques (Menu completo - também útil no mobile) -->
+          <div class="study-hl-menu-wrap" id="study-hl-menu-wrap">
+            <button type="button" class="btn-icon hl-active-indicator" id="btn-study-highlights" title="Opções de visualização: Grifos (I. Diagramador), Sublinhados (II. Fraseamento) e Dicas" aria-haspopup="true" aria-expanded="false" aria-label="Configurar grifos e sublinhados">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 11-6 6v3h9l3-3"/>
+                <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+              </svg>
+              <span class="toolbar-item-label">Destaques e Dicas</span>
+              <span class="toolbar-sub-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="study-hl-popover" id="study-hl-popover" role="dialog" aria-label="Camadas de destaque no texto bíblico">
+              <div class="study-hl-pop-title">Visualização no Texto Bíblico</div>
+              <label class="study-hl-option">
+                <input type="checkbox" id="toggle-diag-highlights" checked>
+                <span class="study-hl-option-text">
+                  <span class="study-hl-option-title">Grifos (Fundo) <span class="hl-preview-chip">I</span></span>
+                  <span class="study-hl-option-sub">Partes entre colchetes de I. Diagramador Bíblico</span>
+                </span>
+              </label>
+              <label class="study-hl-option">
+                <input type="checkbox" id="toggle-phras-underlines" checked>
+                <span class="study-hl-option-text">
+                  <span class="study-hl-option-title">Sublinhados <span class="hl-preview-ul">II</span></span>
+                  <span class="study-hl-option-sub">Partes entre colchetes de II. Fraseamento (Phrasing)</span>
+                </span>
+              </label>
+              <label class="study-hl-option">
+                <input type="checkbox" id="toggle-study-tooltips" checked>
+                <span class="study-hl-option-text">
+                  <span class="study-hl-option-title">Dica ao passar o mouse</span>
+                  <span class="study-hl-option-sub">Exibe rótulos e explicações da análise no verso</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Mantido oculto para compatibilidade com seletores JS existentes -->
+          <button class="btn-nav-trigger" id="btn-toggle-sidebar" style="display: none;" aria-label="Abrir seletor de Livro e Capítulo">
+            <span id="header-cur-ref">Salmos 23</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <button class="btn-icon" id="btn-admin-login" title="Login de Administrador (Firebase)" aria-label="Login" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="toolbar-item-label">Login (Admin)</span>
+          </button>
+          <!-- Botão Busca Inteligente -->
+          <button class="btn-icon" id="btn-open-search" title="Buscar versículos ou termos (Ctrl+K)" aria-label="Buscar" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="toolbar-item-label">Buscar na Bíblia</span>
+          </button>
+
+          <!-- Botão Tamanho da Fonte / Acessibilidade -->
+          <button class="btn-icon" id="btn-open-font" title="Ajuste de Acessibilidade e Fonte" aria-label="Ajustar Fonte" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="m4 15 5.5-11 5.5 11"/><path d="M6.5 11h6"/><path d="M16 15l2.5-5 2.5 5"/><path d="M17.2 13h2.6"/></svg>
+            <span class="toolbar-item-label">Fonte e Acessibilidade</span>
+          </button>
+
+          <!-- Botão Alternador de Tema (Claro / Sépia / Escuro) -->
+          <button class="btn-icon" id="btn-theme-toggle" title="Alternar Tema (Claro, Sépia, Escuro)" aria-label="Tema">
+            <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span class="toolbar-item-label">Alternar Tema</span>
+          </button>
+
+          <!-- Botão Marcadores e Histórico -->
+          <button class="btn-icon" id="btn-open-bookmarks" title="Marcadores e Histórico de Leitura" aria-label="Marcadores" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span class="toolbar-item-label">Marcadores e Histórico</span>
+          </button>
+
+          <!-- Botão Importador / Gerenciador Offline -->
+          <button class="btn-icon" id="btn-open-datasource" title="Carregar JSON ACF Completo (Modo Offline)" aria-label="Gerenciador de Dados" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span class="toolbar-item-label">Dados Offline (JSON)</span>
+          </button>
+
+          <!-- Botão Backup, Exportação e Índice de Diagramação -->
+          <button class="btn-icon header-backup-btn" id="btn-open-backup" title="Backup, Download e Índice de Todas as Diagramações" aria-label="Backup de Diagramação" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            <span class="toolbar-item-label">Backup e Diagramações</span>
+            <span class="notes-count-badge" id="header-notes-count-badge">0</span>
+          </button>
+
+          <!-- Botão Abrir/Fechar Painel de Diagramação (Direita) -->
+          <button class="btn-icon" id="btn-toggle-notes-panel" title="Abrir/Fechar Painel de Diagramação e Comentários" aria-label="Painel de Comentários" data-close-toolbar-menu="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="15" y1="3" x2="15" y2="21"/>
+            </svg>
+            <span class="toolbar-item-label">Painel de Diagramação</span>
+          </button>
         </div>
-        
-        <!-- Mantido oculto para compatibilidade com seletores JS existentes -->
-        <button class="btn-nav-trigger" id="btn-toggle-sidebar" style="display: none;" aria-label="Abrir seletor de Livro e Capítulo">
-          <span id="header-cur-ref">Salmos 23</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-
-        <button class="btn-icon" id="btn-admin-login" title="Login de Administrador (Firebase)" aria-label="Login">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </button>
-        <!-- Botão Busca Inteligente -->
-        <button class="btn-icon" id="btn-open-search" title="Buscar versículos ou termos (Ctrl+K)" aria-label="Buscar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-
-        <!-- Botão Tamanho da Fonte / Acessibilidade -->
-        <button class="btn-icon" id="btn-open-font" title="Ajuste de Acessibilidade e Fonte" aria-label="Ajustar Fonte">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="m4 15 5.5-11 5.5 11"/><path d="M6.5 11h6"/><path d="M16 15l2.5-5 2.5 5"/><path d="M17.2 13h2.6"/></svg>
-        </button>
-
-        <!-- Botão Alternador de Tema (Claro / Sépia / Escuro) -->
-        <button class="btn-icon" id="btn-theme-toggle" title="Alternar Tema (Claro, Sépia, Escuro)" aria-label="Tema">
-          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        </button>
-
-        <!-- Botão Marcadores e Histórico -->
-        <button class="btn-icon" id="btn-open-bookmarks" title="Marcadores e Histórico de Leitura" aria-label="Marcadores">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-        </button>
-
-        <!-- Botão Importador / Gerenciador Offline -->
-        <button class="btn-icon" id="btn-open-datasource" title="Carregar JSON ACF Completo (Modo Offline)" aria-label="Gerenciador de Dados">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </button>
-
-        <!-- Botão Backup, Exportação e Índice de Diagramação -->
-        <button class="btn-icon header-backup-btn" id="btn-open-backup" title="Backup, Download e Índice de Todas as Diagramações" aria-label="Backup de Diagramação">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-            <polyline points="17 21 17 13 7 13 7 21"/>
-            <polyline points="7 3 7 8 15 8"/>
-          </svg>
-          <span class="notes-count-badge" id="header-notes-count-badge">0</span>
-        </button>
-
-        <!-- Botão Abrir/Fechar Painel de Diagramação (Direita) -->
-        <button class="btn-icon" id="btn-toggle-notes-panel" title="Abrir/Fechar Painel de Diagramação e Comentários" aria-label="Painel de Comentários">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <line x1="15" y1="3" x2="15" y2="21"/>
-          </svg>
-        </button>
       </div>
     </header>
 
@@ -7698,8 +7882,9 @@
             if (user) {
               if (user.email === ADMIN_EMAIL) {
                 isAdmin = true;
-                elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+                elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="toolbar-item-label">Sair (Admin)</span>';
                 elBtnAdminLogin.title = "Sair (Admin)";
+                elBtnAdminLogin.setAttribute("data-tooltip", "Sair (Admin)");
                 showToast("Autenticado como Admin");
                 updateEditorsPermission();
                 // Envia automaticamente qualquer diagramação/exclusão pendente para a nuvem
@@ -7708,15 +7893,17 @@
                 }
               } else {
                 isAdmin = false;
-                elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+                elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="toolbar-item-label">Sair (Visitante)</span>';
                 elBtnAdminLogin.title = "Sair (Visitante)";
+                elBtnAdminLogin.setAttribute("data-tooltip", "Sair (Visitante)");
                 showToast("Autenticado como Visitante: " + user.email);
                 updateEditorsPermission();
               }
             } else {
               isAdmin = false;
-              elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+              elBtnAdminLogin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="toolbar-item-label">Login (Admin)</span>';
               elBtnAdminLogin.title = "Login de Administrador (Firebase)";
+              elBtnAdminLogin.setAttribute("data-tooltip", "Login de Administrador (Firebase)");
               updateEditorsPermission();
             }
           });
@@ -9776,6 +9963,7 @@
       }
 
       function openTopPicker(step = 1, parallelOpts = null) {
+        if (typeof closeToolbarDropdown === "function") closeToolbarDropdown();
         if (parallelOpts && parallelOpts.side) {
           pickerState.parallelTarget = parallelOpts.side;
           pickerState.selectedBook = getBookInfo(parallelOpts.book) || BIBLE_BOOKS[0];
@@ -11800,13 +11988,15 @@
         el.btnToggleSidebar.addEventListener("click", toggleSidebar);
         el.sidebarOverlay.addEventListener("click", closeSidebar);
 
-        // Voltar ao início / Brand
-        el.brandHome.addEventListener("click", () => {
-          state.currentBook = "Salmos";
-          state.currentChapter = 23;
-          state.targetVerse = 1;
-          renderCurrentChapter();
-        });
+        // Voltar ao início / Brand (mantido protegido caso ausente)
+        if (el.brandHome) {
+          el.brandHome.addEventListener("click", () => {
+            state.currentBook = "Salmos";
+            state.currentChapter = 23;
+            state.targetVerse = 1;
+            renderCurrentChapter();
+          });
+        }
 
         // Abas de Testamento (somente barra lateral)
         document.querySelectorAll(".testament-tab[data-testament]").forEach(tab => {
@@ -12318,6 +12508,8 @@
           
           // Ignora inputs e textareas para evitar piscar enquanto o usuário digita
           if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
+          // Em telas estreitas, os itens dentro da lista suspensa vertical já exibem rótulos completos
+          if (window.innerWidth <= 1024 && target.closest("#header-actions.open")) return;
           
           let text = target.getAttribute("data-tooltip") || target.getAttribute("title") || target.getAttribute("aria-label");
           if (!text) return;
@@ -12712,6 +12904,7 @@
 
         const switchAppTab = (tabName) => {
           closeTopPicker();
+          if (typeof closeToolbarDropdown === "function") closeToolbarDropdown();
           const isHarmonia = tabName === "harmonia";
           const isParallel = tabName === "parallel";
           document.body.classList.toggle("mode-harmonia", isHarmonia);
@@ -14210,6 +14403,72 @@
         }
       }
 
+      var closeToolbarDropdown = null;
+
+      function initResponsiveToolbarDropdown() {
+        const wrap = document.getElementById("header-actions-wrap");
+        const arrowBtn = document.getElementById("btn-toolbar-arrow");
+        const actionsMenu = document.getElementById("header-actions");
+        if (!wrap || !arrowBtn || !actionsMenu) return;
+
+        const setOpen = (isOpen) => {
+          wrap.classList.toggle("open", isOpen);
+          actionsMenu.classList.toggle("open", isOpen);
+          arrowBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          arrowBtn.setAttribute(
+            "aria-label",
+            isOpen ? "Fechar opções da barra de ferramentas" : "Abrir opções da barra de ferramentas"
+          );
+          if (!isOpen) {
+            const studyPop = document.getElementById("study-hl-popover");
+            const studyBtn = document.getElementById("btn-study-highlights");
+            if (studyPop && studyPop.classList.contains("open")) {
+              studyPop.classList.remove("open");
+              if (studyBtn) studyBtn.setAttribute("aria-expanded", "false");
+            }
+          }
+        };
+
+        closeToolbarDropdown = () => {
+          if (wrap.classList.contains("open")) setOpen(false);
+        };
+
+        arrowBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = !wrap.classList.contains("open");
+          if (willOpen) closeTopPicker();
+          setOpen(willOpen);
+        });
+
+        actionsMenu.addEventListener("click", (e) => {
+          if (window.innerWidth > 1024) return;
+          const actionBtn = e.target.closest('[data-close-toolbar-menu="true"]');
+          if (actionBtn) {
+            setOpen(false);
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!wrap.classList.contains("open")) return;
+          if (!wrap.contains(e.target)) {
+            setOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && wrap.classList.contains("open")) {
+            setOpen(false);
+            arrowBtn.focus();
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 1024 && wrap.classList.contains("open")) {
+            setOpen(false);
+          }
+        });
+      }
+
       function init() {
         applyTheme(state.theme);
         applyFontSize(state.fontSize);
@@ -14217,6 +14476,7 @@
         applyFontFamily(state.fontFamily);
         renderSidebarBooks();
         initEventListeners();
+        initResponsiveToolbarDropdown();
         initAppModeTabs();
         initParallelReader();
         initStudyHighlightControlsAndInteractions();
