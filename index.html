@@ -3981,8 +3981,8 @@
 
     .study-seg-dialog {
       width: 100%;
-      max-width: 480px;
-      max-height: min(82vh, 620px);
+      max-width: 500px;
+      max-height: min(86vh, 680px);
       display: flex;
       flex-direction: column;
       background-color: var(--ui-bg);
@@ -4008,10 +4008,10 @@
 
     .study-seg-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.9rem 1.05rem;
+      padding: 0.75rem 1.05rem;
       background-color: var(--bg-surface-elevated);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
@@ -4022,7 +4022,7 @@
     }
 
     .study-seg-ref {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.25;
@@ -4030,13 +4030,76 @@
     }
 
     .study-seg-quote {
-      margin-top: 0.2rem;
+      display: none;
+    }
+
+    .study-seg-verse-preview {
+      padding: 0.75rem 1.05rem 0.85rem;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
       font-family: var(--font-reading);
-      font-size: 0.85rem;
-      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.72;
       color: var(--text-secondary);
-      line-height: 1.35;
+      max-height: 132px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
       word-break: break-word;
+    }
+
+    .study-seg-verse-preview .study-seg-verse-num {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      vertical-align: super;
+      margin-right: 4px;
+      user-select: none;
+    }
+
+    /* Suaviza os outros grifos/sublinhados do versículo sem usar opacity (evita esmaecer filhos aninhados) */
+    .study-seg-verse-preview .verse-diag.diag-hl:not(.study-preview-diag-active) {
+      background-color: color-mix(in srgb, var(--border) 48%, transparent);
+      cursor: pointer;
+    }
+
+    .study-seg-verse-preview .verse-phras.phras-ul:not(.study-preview-phras-active) {
+      border-bottom-width: 1.5px;
+      border-bottom-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+      cursor: pointer;
+    }
+
+    .study-seg-verse-preview .verse-diag.study-preview-diag-active,
+    .study-seg-verse-preview .verse-phras.study-preview-phras-active {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .study-seg-verse-preview .verse-diag.study-preview-diag-active {
+      padding: 1px 4px;
+      border-radius: 4px;
+      filter: brightness(0.92) saturate(1.38);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    [data-theme="escuro"] .study-seg-verse-preview .verse-diag.study-preview-diag-active {
+      filter: brightness(1.28) saturate(1.25);
+    }
+
+    .study-seg-verse-preview .verse-phras.study-preview-phras-active {
+      border-bottom-width: 3.5px;
+      padding-bottom: 2px;
+    }
+
+    .study-seg-verse-preview .verse-phras.study-preview-phras-active.study-preview-only {
+      background-color: var(--accent-soft);
+      border-radius: 4px 4px 0 0;
+      padding: 1px 4px 2px;
+    }
+
+    .study-seg-verse-preview .verse-phras.study-preview-phras-active.study-preview-only .verse-diag.diag-hl:not(.study-preview-diag-active) {
+      background-color: transparent;
     }
 
     .study-seg-close {
@@ -4229,7 +4292,11 @@
         padding: 0.65rem;
       }
       .study-seg-dialog {
-        max-height: 80vh;
+        max-height: 85vh;
+      }
+      .study-seg-verse-preview {
+        max-height: 116px;
+        font-size: 0.92rem;
       }
     }
 
@@ -5114,6 +5181,7 @@
         </div>
         <button type="button" class="study-seg-close" id="study-seg-close" aria-label="Fechar análise">&times;</button>
       </div>
+      <div class="study-seg-verse-preview" id="study-seg-verse-preview" aria-label="Versículo completo com trecho destacado"></div>
       <div class="study-seg-body" id="study-seg-body"></div>
       <div class="study-seg-nav" id="study-seg-nav">
         <button type="button" class="study-seg-nav-btn" id="study-seg-prev" aria-label="Palavra ou frase grifada anterior">
@@ -13778,6 +13846,7 @@
         const studyPopupBackdrop = document.getElementById("study-segment-popup");
         const studyPopupRef = document.getElementById("study-seg-ref");
         const studyPopupQuote = document.getElementById("study-seg-quote");
+        const studyPopupVersePreview = document.getElementById("study-seg-verse-preview");
         const studyPopupBody = document.getElementById("study-seg-body");
         const studyPopupClose = document.getElementById("study-seg-close");
         const studyPopupDone = document.getElementById("study-seg-done");
@@ -13936,7 +14005,59 @@
           if (studyPopupQuote) {
             const cleanQuote = quoteSnippet.replace(/\s+/g, " ").trim();
             studyPopupQuote.textContent = cleanQuote ? `“${cleanQuote}”` : "";
-            studyPopupQuote.style.display = cleanQuote ? "" : "none";
+          }
+
+          // Renderiza o versículo inteiro na parte superior do pop-up destacando o trecho ativo
+          if (studyPopupVersePreview) {
+            const textRoot = verseEl.querySelector(".verse-text, .parallel-vtext");
+            studyPopupVersePreview.innerHTML = "";
+            if (textRoot) {
+              const numSpan = document.createElement("span");
+              numSpan.className = "study-seg-verse-num";
+              numSpan.textContent = String(verse);
+              studyPopupVersePreview.appendChild(numSpan);
+
+              const cloned = textRoot.cloneNode(true);
+              cloned.querySelectorAll(".seg-active, .seg-spotlight").forEach((node) => {
+                node.classList.remove("seg-active", "seg-spotlight");
+              });
+
+              const activeDiagIdx = diagEl && diagEl.dataset.diagIdx !== undefined ? diagEl.dataset.diagIdx : null;
+              const activePhrasIdx = phrasEl && phrasEl.dataset.phrasIdx !== undefined ? phrasEl.dataset.phrasIdx : null;
+
+              let firstActiveNode = null;
+              if (activeDiagIdx !== null) {
+                cloned.querySelectorAll(`.verse-diag[data-diag-idx="${activeDiagIdx}"]`).forEach((node) => {
+                  node.classList.add("study-preview-diag-active");
+                  if (!firstActiveNode) firstActiveNode = node;
+                });
+              }
+              if (activePhrasIdx !== null) {
+                cloned.querySelectorAll(`.verse-phras[data-phras-idx="${activePhrasIdx}"]`).forEach((node) => {
+                  node.classList.add("study-preview-phras-active");
+                  if (activeDiagIdx === null) node.classList.add("study-preview-only");
+                  if (!firstActiveNode) firstActiveNode = node;
+                });
+              }
+
+              while (cloned.firstChild) {
+                studyPopupVersePreview.appendChild(cloned.firstChild);
+              }
+              studyPopupVersePreview.style.display = "";
+
+              if (firstActiveNode) {
+                requestAnimationFrame(() => {
+                  if (typeof firstActiveNode.scrollIntoView === "function") {
+                    firstActiveNode.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  }
+                });
+              }
+            } else if (verseEl.dataset.rawText) {
+              studyPopupVersePreview.innerHTML = `<span class="study-seg-verse-num">${verse}</span>${escapeHtml(verseEl.dataset.rawText)}`;
+              studyPopupVersePreview.style.display = "";
+            } else {
+              studyPopupVersePreview.style.display = "none";
+            }
           }
 
           let bodyHtml = "";
@@ -14113,6 +14234,21 @@
           renderStudySegmentPopupItem(item.verseEl, item.diagEl, item.phrasEl, true);
         }
 
+        if (studyPopupVersePreview) {
+          studyPopupVersePreview.addEventListener("click", (e) => {
+            const currentItem = popupNavIndex >= 0 ? popupNavList[popupNavIndex] : null;
+            if (!currentItem || !currentItem.verseEl) return;
+            const segs = getActiveStudySegmentsFromTarget(e.target);
+            if (!segs) return;
+            const targetKey = buildStudySegmentKey(currentItem.verseEl, segs.diagEl, segs.phrasEl);
+            const matchedIdx = popupNavList.findIndex(item => item.key === targetKey);
+            if (matchedIdx !== -1 && matchedIdx !== popupNavIndex) {
+              popupNavIndex = matchedIdx;
+              const nextItem = popupNavList[popupNavIndex];
+              renderStudySegmentPopupItem(nextItem.verseEl, nextItem.diagEl, nextItem.phrasEl, true);
+            }
+          });
+        }
         if (studyPopupCopy) studyPopupCopy.addEventListener("click", copyStudyPopupFormatted);
         if (studyPopupPrev) studyPopupPrev.addEventListener("click", () => stepStudySegmentPopup(-1));
         if (studyPopupNext) studyPopupNext.addEventListener("click", () => stepStudySegmentPopup(1));
