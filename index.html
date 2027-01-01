@@ -3742,6 +3742,7 @@
       display: inline;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
+      touch-action: manipulation;
       transition: filter 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-bottom-width 0.12s ease;
     }
 
@@ -3948,6 +3949,278 @@
     .vst-expl {
       color: var(--text-secondary);
       margin-top: 2px;
+    }
+
+    /* Pop-up de Estudo por Toque Duplo (Tablet e Celular — Títulos I e II) */
+    .study-seg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    .study-seg-backdrop.open {
+      display: flex;
+    }
+
+    .study-seg-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: min(82vh, 620px);
+      display: flex;
+      flex-direction: column;
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      font-family: var(--font-ui);
+      animation: studySegPopIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes studySegPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .study-seg-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1.05rem;
+      background-color: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .study-seg-head-text {
+      min-width: 0;
+    }
+
+    .study-seg-ref {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .study-seg-quote {
+      margin-top: 0.2rem;
+      font-family: var(--font-reading);
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .study-seg-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .study-seg-close:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .study-seg-body {
+      padding: 1rem 1.1rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .study-seg-section + .study-seg-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .study-seg-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .study-seg-snippet {
+      font-family: var(--font-reading);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+      line-height: 1.4;
+    }
+
+    .study-seg-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.35;
+    }
+
+    .study-seg-expl {
+      margin-top: 0.3rem;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .study-seg-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 1.05rem;
+      background-color: var(--ui-bg);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .study-seg-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      min-width: 96px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .study-seg-nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .study-seg-nav-btn:disabled {
+      opacity: 0.36;
+      cursor: default;
+    }
+
+    .study-seg-counter {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .study-seg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem 1.05rem;
+      background-color: var(--bg-surface-elevated);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .study-seg-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .study-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--ui-bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .study-seg-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .study-seg-btn.copied {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .study-seg-btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .study-seg-btn.primary:hover {
+      color: #ffffff;
+      filter: brightness(1.06);
+    }
+
+    @media (max-width: 560px) {
+      .study-seg-backdrop {
+        align-items: flex-end;
+        padding: 0.65rem;
+      }
+      .study-seg-dialog {
+        max-height: 80vh;
+      }
     }
 
     /* Popover compacto de camadas de destaque */
@@ -4646,6 +4919,41 @@
 
   <!-- TOOLTIP INTELIGENTE DE ANÁLISE NO TEXTO BÍBLICO -->
   <div id="verse-study-tooltip" class="verse-study-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- POP-UP DE ANÁLISE (TÍTULOS I E II) POR TOQUE DUPLO EM CELULAR E TABLET -->
+  <div id="study-segment-popup" class="study-seg-backdrop" role="dialog" aria-modal="true" aria-labelledby="study-seg-ref" aria-hidden="true">
+    <div class="study-seg-dialog">
+      <div class="study-seg-header">
+        <div class="study-seg-head-text">
+          <h3 class="study-seg-ref" id="study-seg-ref">Análise do Trecho</h3>
+          <div class="study-seg-quote" id="study-seg-quote"></div>
+        </div>
+        <button type="button" class="study-seg-close" id="study-seg-close" aria-label="Fechar análise">&times;</button>
+      </div>
+      <div class="study-seg-body" id="study-seg-body"></div>
+      <div class="study-seg-nav" id="study-seg-nav">
+        <button type="button" class="study-seg-nav-btn" id="study-seg-prev" aria-label="Palavra ou frase grifada anterior">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Anterior</span>
+        </button>
+        <span class="study-seg-counter" id="study-seg-counter"></span>
+        <button type="button" class="study-seg-nav-btn" id="study-seg-next" aria-label="Próxima palavra ou frase grifada">
+          <span>Próximo</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="study-seg-footer">
+        <button type="button" class="study-seg-btn" id="study-seg-copy" title="Copiar conteúdo formatado deste pop-up">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="study-seg-copy-label">Copiar</span>
+        </button>
+        <div class="study-seg-footer-right">
+          <button type="button" class="study-seg-btn" id="study-seg-open-full">Ver diagramação completa</button>
+          <button type="button" class="study-seg-btn primary" id="study-seg-done">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==========================================================================
        MODAIS E DIÁLOGOS FLUTUANTES
@@ -6865,6 +7173,7 @@
           let attrs = ` data-diag-idx="${diag.itemIndex}" data-diag-color="${diag.colorIdx}"`;
           if (diag.label) attrs += ` data-diag-label="${escapeHtml(diag.label)}"`;
           if (diag.explanation) attrs += ` data-diag-expl="${escapeHtml(diag.explanation)}"`;
+          if (diag.snippet) attrs += ` data-diag-snippet="${escapeHtml(diag.snippet)}"`;
           out += `<span class="${classes.join(" ")}"${attrs}>${escapeHtml(chunk)}</span>`;
         }
         return out;
@@ -6908,6 +7217,7 @@
           let attrs = ` data-phras-idx="${pr.itemIndex}" data-phras-color="${pr.colorIdx}"`;
           if (pr.label) attrs += ` data-phras-label="${escapeHtml(pr.label)}"`;
           if (pr.explanation) attrs += ` data-phras-expl="${escapeHtml(pr.explanation)}"`;
+          if (pr.snippet) attrs += ` data-phras-snippet="${escapeHtml(pr.snippet)}"`;
           html += `<span class="verse-phras phras-ul phras-ul-c${pr.colorIdx}"${attrs}>${innerHtml}</span>`;
 
           pos = pEnd;
@@ -8947,7 +9257,15 @@
             e.stopPropagation();
             openNotesSidebar(bookName, chapterNum, verseNum, verseText);
           });
-          p.addEventListener("click", () => {
+          p.addEventListener("click", (e) => {
+            if (typeof handleStudyDoubleTapOrClick === "function") {
+              const handled = handleStudyDoubleTapOrClick(e, p, () => {
+                const selection = window.getSelection ? window.getSelection().toString() : "";
+                if (selection && selection.trim().length > 0) return;
+                openNotesSidebar(bookName, chapterNum, verseNum, verseText);
+              });
+              if (handled) return;
+            }
             const selection = window.getSelection ? window.getSelection().toString() : "";
             if (selection && selection.trim().length > 0) return;
             openNotesSidebar(bookName, chapterNum, verseNum, verseText);
@@ -12967,17 +13285,27 @@
               }
               const verseEl = e.target.closest(".parallel-verse");
               if (!verseEl) return;
-              const vNum = parseInt(verseEl.dataset.pVerse, 10) || 0;
-              pState[side].focusVerse = pState[side].focusVerse === vNum ? 0 : vNum;
-              dom.content.querySelectorAll(".parallel-verse.is-focused").forEach(el => el.classList.remove("is-focused"));
-              if (pState[side].focusVerse === vNum) verseEl.classList.add("is-focused");
-              updatePaneTriggerLabel(side);
-              saveParallelState();
+              const toggleFocus = () => {
+                const vNum = parseInt(verseEl.dataset.pVerse, 10) || 0;
+                pState[side].focusVerse = pState[side].focusVerse === vNum ? 0 : vNum;
+                dom.content.querySelectorAll(".parallel-verse.is-focused").forEach(el => el.classList.remove("is-focused"));
+                if (pState[side].focusVerse === vNum) verseEl.classList.add("is-focused");
+                updatePaneTriggerLabel(side);
+                saveParallelState();
+              };
+              if (typeof handleStudyDoubleTapOrClick === "function") {
+                const handled = handleStudyDoubleTapOrClick(e, verseEl, toggleFocus);
+                if (handled) return;
+              }
+              toggleFocus();
             });
 
             dom.content.addEventListener("dblclick", (e) => {
               const verseEl = e.target.closest(".parallel-verse");
               if (!verseEl) return;
+              if (typeof isStudyTouchDoubleTapHandled === "function" && isStudyTouchDoubleTapHandled(e)) {
+                return;
+              }
               const vNum = parseInt(verseEl.dataset.pVerse, 10) || 0;
               const text = (paneVerses[side] || [])[vNum - 1];
               if (!text) return;
@@ -13251,6 +13579,443 @@
           });
         }
 
+        // ======================================================================
+        // POP-UP POR TOQUE DUPLO RÁPIDO (TABLET E CELULAR — TÍTULOS I E II)
+        // ======================================================================
+        const studyPopupBackdrop = document.getElementById("study-segment-popup");
+        const studyPopupRef = document.getElementById("study-seg-ref");
+        const studyPopupQuote = document.getElementById("study-seg-quote");
+        const studyPopupBody = document.getElementById("study-seg-body");
+        const studyPopupClose = document.getElementById("study-seg-close");
+        const studyPopupDone = document.getElementById("study-seg-done");
+        const studyPopupOpenFull = document.getElementById("study-seg-open-full");
+        const studyPopupPrev = document.getElementById("study-seg-prev");
+        const studyPopupNext = document.getElementById("study-seg-next");
+        const studyPopupCounter = document.getElementById("study-seg-counter");
+        const studyPopupCopy = document.getElementById("study-seg-copy");
+        const studyPopupCopyLabel = document.getElementById("study-seg-copy-label");
+
+        let lastPointerWasTouch = false;
+        let lastStudyDoubleTapAt = 0;
+        let pendingTapState = null;
+        let popupContextVerse = null;
+        let popupNavList = [];
+        let popupNavIndex = -1;
+        let popupCopyFeedbackTimer = null;
+
+        document.addEventListener("pointerdown", (e) => {
+          lastPointerWasTouch = (e.pointerType === "touch" || e.pointerType === "pen");
+        }, { passive: true, capture: true });
+
+        function isTabletOrMobileInteraction() {
+          if (lastPointerWasTouch) return true;
+          if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+          if (navigator.maxTouchPoints > 0 && window.innerWidth <= 1280) return true;
+          return window.innerWidth <= 1024;
+        }
+
+        function getActiveStudySegmentsFromTarget(target) {
+          if (!target || typeof target.closest !== "function") return null;
+          const diagEl = target.closest(".verse-diag");
+          const phrasEl = target.closest(".verse-phras");
+          if (!diagEl && !phrasEl) return null;
+
+          const showDiag = Boolean(
+            STUDY_HL_PREFS.showDiag &&
+            diagEl &&
+            diagEl.dataset.diagIdx !== undefined &&
+            (diagEl.dataset.diagLabel || diagEl.dataset.diagExpl)
+          );
+          const showPhras = Boolean(
+            STUDY_HL_PREFS.showPhras &&
+            phrasEl &&
+            phrasEl.dataset.phrasIdx !== undefined &&
+            (phrasEl.dataset.phrasLabel || phrasEl.dataset.phrasExpl)
+          );
+
+          if (!showDiag && !showPhras) return null;
+          return { diagEl: showDiag ? diagEl : null, phrasEl: showPhras ? phrasEl : null };
+        }
+
+        function buildStudySegmentKey(verseEl, diagEl, phrasEl) {
+          const book = (verseEl && verseEl.dataset.book) || "";
+          const chapter = (verseEl && verseEl.dataset.chapter) || "";
+          const verse = (verseEl && (verseEl.dataset.verse || verseEl.dataset.pVerse)) || "";
+          const pane = (verseEl && verseEl.dataset.pane) || "";
+          const dKey = diagEl && diagEl.dataset.diagIdx !== undefined ? diagEl.dataset.diagIdx : "";
+          const pKey = phrasEl && phrasEl.dataset.phrasIdx !== undefined ? phrasEl.dataset.phrasIdx : "";
+          return `${pane}|${book}|${chapter}|${verse}|${dKey}|${pKey}`;
+        }
+
+        function collectNavigableStudySegments(verseEl) {
+          if (!verseEl) return [];
+          const containerEl =
+            verseEl.closest(".parallel-article") ||
+            verseEl.closest("#bible-reader") ||
+            verseEl.parentElement;
+          if (!containerEl) return [];
+
+          const items = [];
+          const seenKeys = new Set();
+          const verses = containerEl.querySelectorAll(".verse-paragraph, .parallel-verse");
+
+          verses.forEach((vEl) => {
+            const textRoot = vEl.querySelector(".verse-text, .parallel-vtext");
+            if (!textRoot) return;
+            const walker = document.createTreeWalker(textRoot, NodeFilter.SHOW_TEXT, null);
+            let node;
+            while ((node = walker.nextNode())) {
+              if (!node.nodeValue || !node.nodeValue.trim()) continue;
+              const parentEl = node.parentElement;
+              if (!parentEl) continue;
+              const segs = getActiveStudySegmentsFromTarget(parentEl);
+              if (!segs) continue;
+              const key = buildStudySegmentKey(vEl, segs.diagEl, segs.phrasEl);
+              if (seenKeys.has(key)) continue;
+              seenKeys.add(key);
+              items.push({
+                verseEl: vEl,
+                diagEl: segs.diagEl,
+                phrasEl: segs.phrasEl,
+                key
+              });
+            }
+          });
+
+          return items;
+        }
+
+        function updateStudyPopupNavUI() {
+          const total = popupNavList.length;
+          if (studyPopupPrev) studyPopupPrev.disabled = popupNavIndex <= 0;
+          if (studyPopupNext) studyPopupNext.disabled = popupNavIndex < 0 || popupNavIndex >= total - 1;
+          if (studyPopupCounter) {
+            studyPopupCounter.textContent = total > 0 && popupNavIndex >= 0
+              ? `${popupNavIndex + 1} de ${total}`
+              : "";
+          }
+        }
+
+        function closeStudySegmentPopup() {
+          if (studyPopupBackdrop) {
+            studyPopupBackdrop.classList.remove("open");
+            studyPopupBackdrop.setAttribute("aria-hidden", "true");
+          }
+          popupContextVerse = null;
+          popupNavList = [];
+          popupNavIndex = -1;
+          hideStudyTooltip();
+        }
+
+        function renderStudySegmentPopupItem(verseEl, diagEl, phrasEl, scrollToSegment = false) {
+          if (!studyPopupBackdrop || !studyPopupBody || !verseEl) return;
+          hideStudyTooltip();
+
+          const book = verseEl.dataset.book || "";
+          const chapter = parseInt(verseEl.dataset.chapter, 10) || 1;
+          const verse = parseInt(verseEl.dataset.verse || verseEl.dataset.pVerse, 10) || 1;
+          const isParallelVerse = verseEl.classList.contains("parallel-verse");
+
+          // Destaca visualmente os segmentos correspondentes no versículo enquanto o pop-up está aberto
+          verseEl.classList.add("study-tip-host");
+          if (diagEl && diagEl.dataset.diagIdx !== undefined) {
+            verseEl.querySelectorAll(`.verse-diag[data-diag-idx="${diagEl.dataset.diagIdx}"]`).forEach(s => s.classList.add("seg-active"));
+          }
+          if (phrasEl && phrasEl.dataset.phrasIdx !== undefined) {
+            verseEl.querySelectorAll(`.verse-phras[data-phras-idx="${phrasEl.dataset.phrasIdx}"]`).forEach(s => s.classList.add("seg-active"));
+          }
+
+          if (scrollToSegment) {
+            const anchorEl = diagEl || phrasEl || verseEl;
+            if (anchorEl && typeof anchorEl.scrollIntoView === "function") {
+              anchorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+
+          if (studyPopupRef) {
+            studyPopupRef.textContent = book ? `${book} ${chapter}:${verse}` : "Análise do Trecho";
+          }
+
+          const quoteSnippet =
+            (diagEl && (diagEl.dataset.diagSnippet || diagEl.textContent)) ||
+            (phrasEl && (phrasEl.dataset.phrasSnippet || phrasEl.textContent)) ||
+            "";
+          if (studyPopupQuote) {
+            const cleanQuote = quoteSnippet.replace(/\s+/g, " ").trim();
+            studyPopupQuote.textContent = cleanQuote ? `“${cleanQuote}”` : "";
+            studyPopupQuote.style.display = cleanQuote ? "" : "none";
+          }
+
+          let bodyHtml = "";
+          if (diagEl) {
+            const cIdx = diagEl.dataset.diagColor || "0";
+            const dSnippet = (diagEl.dataset.diagSnippet || "").trim();
+            bodyHtml += `
+              <div class="study-seg-section">
+                <div class="study-seg-kicker">
+                  <span class="vst-swatch-bg" style="background: var(--diag-bg-${cIdx});"></span>
+                  <span>I. Diagramador Bíblico</span>
+                </div>
+                ${dSnippet ? `<div class="study-seg-snippet">[ ${escapeHtml(dSnippet)} ]</div>` : ""}
+                ${diagEl.dataset.diagLabel ? `<div class="study-seg-label">${escapeHtml(diagEl.dataset.diagLabel)}</div>` : ""}
+                ${diagEl.dataset.diagExpl ? `<div class="study-seg-expl">${escapeHtml(diagEl.dataset.diagExpl)}</div>` : ""}
+              </div>
+            `;
+          }
+
+          if (phrasEl) {
+            const cIdx = phrasEl.dataset.phrasColor || "0";
+            const pSnippet = (phrasEl.dataset.phrasSnippet || "").trim();
+            bodyHtml += `
+              <div class="study-seg-section">
+                <div class="study-seg-kicker">
+                  <span class="vst-swatch-ul" style="background: var(--phras-ul-${cIdx});"></span>
+                  <span>II. Fraseamento (Phrasing)</span>
+                </div>
+                ${pSnippet ? `<div class="study-seg-snippet">[ ${escapeHtml(pSnippet)} ]</div>` : ""}
+                ${phrasEl.dataset.phrasLabel ? `<div class="study-seg-label">${escapeHtml(phrasEl.dataset.phrasLabel)}</div>` : ""}
+                ${phrasEl.dataset.phrasExpl ? `<div class="study-seg-expl">${escapeHtml(phrasEl.dataset.phrasExpl)}</div>` : ""}
+              </div>
+            `;
+          }
+
+          if (!bodyHtml) return;
+          studyPopupBody.innerHTML = bodyHtml;
+          studyPopupBody.scrollTop = 0;
+          const cleanQuoteFinal = quoteSnippet.replace(/\s+/g, " ").trim();
+          popupContextVerse = {
+            book,
+            chapter,
+            verse,
+            rawText: verseEl.dataset.rawText || "",
+            isParallelVerse,
+            quote: cleanQuoteFinal,
+            sectionI: diagEl ? {
+              snippet: (diagEl.dataset.diagSnippet || "").trim(),
+              label: (diagEl.dataset.diagLabel || "").trim(),
+              explanation: (diagEl.dataset.diagExpl || "").trim()
+            } : null,
+            sectionII: phrasEl ? {
+              snippet: (phrasEl.dataset.phrasSnippet || "").trim(),
+              label: (phrasEl.dataset.phrasLabel || "").trim(),
+              explanation: (phrasEl.dataset.phrasExpl || "").trim()
+            } : null
+          };
+
+          if (studyPopupCopy) {
+            clearTimeout(popupCopyFeedbackTimer);
+            studyPopupCopy.classList.remove("copied");
+            if (studyPopupCopyLabel) studyPopupCopyLabel.textContent = "Copiar";
+          }
+
+          if (studyPopupOpenFull) {
+            studyPopupOpenFull.textContent = isParallelVerse ? "Abrir diagramação na Bíblia" : "Ver diagramação completa";
+            studyPopupOpenFull.style.display = book ? "" : "none";
+          }
+
+          updateStudyPopupNavUI();
+          studyPopupBackdrop.classList.add("open");
+          studyPopupBackdrop.setAttribute("aria-hidden", "false");
+        }
+
+        function formatStudyPopupPayload(ctx) {
+          if (!ctx) return { plain: "", html: "" };
+          const refTitle = ctx.book ? `${ctx.book} ${ctx.chapter}:${ctx.verse}` : "Análise do Trecho";
+          const headerPlain = ctx.quote ? `${refTitle} — “${ctx.quote}”` : refTitle;
+          const plainParts = [headerPlain];
+          const htmlParts = [
+            `<p><strong>${escapeHtml(refTitle)}</strong>${ctx.quote ? ` — <em>“${escapeHtml(ctx.quote)}”</em>` : ""}</p>`
+          ];
+
+          const appendSection = (secTitle, sec) => {
+            if (!sec || (!sec.label && !sec.explanation)) return;
+            const lines = [secTitle];
+            if (sec.snippet) lines.push(`[ ${sec.snippet} ]`);
+            if (sec.label) lines.push(sec.label);
+            if (sec.explanation) lines.push(sec.explanation);
+            plainParts.push(lines.join("\n"));
+
+            let secHtml = `<p><strong>${escapeHtml(secTitle)}</strong>`;
+            if (sec.snippet) secHtml += `<br><em>[ ${escapeHtml(sec.snippet)} ]</em>`;
+            if (sec.label) secHtml += `<br><strong>${escapeHtml(sec.label)}</strong>`;
+            if (sec.explanation) secHtml += `<br>${escapeHtml(sec.explanation).replace(/\n/g, "<br>")}`;
+            secHtml += `</p>`;
+            htmlParts.push(secHtml);
+          };
+
+          appendSection("I. Diagramador Bíblico", ctx.sectionI);
+          appendSection("II. Fraseamento (Phrasing)", ctx.sectionII);
+
+          return {
+            plain: plainParts.join("\n\n"),
+            html: htmlParts.join("\n")
+          };
+        }
+
+        async function copyStudyPopupFormatted() {
+          const payload = formatStudyPopupPayload(popupContextVerse);
+          if (!payload.plain) return;
+
+          let copied = false;
+          if (navigator.clipboard && window.ClipboardItem && typeof navigator.clipboard.write === "function") {
+            try {
+              const item = new ClipboardItem({
+                "text/plain": new Blob([payload.plain], { type: "text/plain" }),
+                "text/html": new Blob([payload.html], { type: "text/html" })
+              });
+              await navigator.clipboard.write([item]);
+              copied = true;
+            } catch (_) {}
+          }
+
+          if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+              await navigator.clipboard.writeText(payload.plain);
+              copied = true;
+            } catch (_) {}
+          }
+
+          if (!copied) {
+            const ta = document.createElement("textarea");
+            ta.value = payload.plain;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { copied = document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+          }
+
+          if (copied) {
+            showToast("Conteúdo da análise copiado!");
+            if (studyPopupCopy) {
+              studyPopupCopy.classList.add("copied");
+              if (studyPopupCopyLabel) studyPopupCopyLabel.textContent = "Copiado!";
+              clearTimeout(popupCopyFeedbackTimer);
+              popupCopyFeedbackTimer = setTimeout(() => {
+                studyPopupCopy.classList.remove("copied");
+                if (studyPopupCopyLabel) studyPopupCopyLabel.textContent = "Copiar";
+              }, 1700);
+            }
+          }
+        }
+
+        function openStudySegmentPopup(verseEl, diagEl, phrasEl) {
+          popupNavList = collectNavigableStudySegments(verseEl);
+          const targetKey = buildStudySegmentKey(verseEl, diagEl, phrasEl);
+          popupNavIndex = popupNavList.findIndex(item => item.key === targetKey);
+          if (popupNavIndex === -1 && verseEl) {
+            popupNavList = [{ verseEl, diagEl, phrasEl, key: targetKey }];
+            popupNavIndex = 0;
+          }
+          renderStudySegmentPopupItem(verseEl, diagEl, phrasEl, false);
+        }
+
+        function stepStudySegmentPopup(delta) {
+          if (!popupNavList.length) return;
+          const nextIdx = popupNavIndex + delta;
+          if (nextIdx < 0 || nextIdx >= popupNavList.length) return;
+          popupNavIndex = nextIdx;
+          const item = popupNavList[popupNavIndex];
+          renderStudySegmentPopupItem(item.verseEl, item.diagEl, item.phrasEl, true);
+        }
+
+        if (studyPopupCopy) studyPopupCopy.addEventListener("click", copyStudyPopupFormatted);
+        if (studyPopupPrev) studyPopupPrev.addEventListener("click", () => stepStudySegmentPopup(-1));
+        if (studyPopupNext) studyPopupNext.addEventListener("click", () => stepStudySegmentPopup(1));
+        if (studyPopupClose) studyPopupClose.addEventListener("click", closeStudySegmentPopup);
+        if (studyPopupDone) studyPopupDone.addEventListener("click", closeStudySegmentPopup);
+        if (studyPopupBackdrop) {
+          studyPopupBackdrop.addEventListener("click", (e) => {
+            if (e.target === studyPopupBackdrop) closeStudySegmentPopup();
+          });
+        }
+        if (studyPopupOpenFull) {
+          studyPopupOpenFull.addEventListener("click", () => {
+            const ctx = popupContextVerse;
+            closeStudySegmentPopup();
+            if (!ctx || !ctx.book) return;
+            if (ctx.isParallelVerse) {
+              state.currentBook = ctx.book;
+              state.currentChapter = ctx.chapter;
+              state.targetVerse = ctx.verse;
+              state.openNoteForTarget = true;
+              ensureBibleTabActive();
+              renderCurrentChapter();
+            } else {
+              openNotesSidebar(ctx.book, ctx.chapter, ctx.verse, ctx.rawText);
+            }
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (!studyPopupBackdrop || !studyPopupBackdrop.classList.contains("open")) return;
+          if (e.key === "Escape") {
+            closeStudySegmentPopup();
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepStudySegmentPopup(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepStudySegmentPopup(1);
+          }
+        });
+
+        window.isStudyTouchDoubleTapHandled = function(e) {
+          if (Date.now() - lastStudyDoubleTapAt < 450) return true;
+          if (!isTabletOrMobileInteraction()) return false;
+          return Boolean(getActiveStudySegmentsFromTarget(e && e.target));
+        };
+
+        window.handleStudyDoubleTapOrClick = function(e, verseEl, onSingleTap) {
+          if (!isTabletOrMobileInteraction()) return false;
+          const segs = getActiveStudySegmentsFromTarget(e && e.target);
+          if (!segs) {
+            if (pendingTapState && pendingTapState.timer) {
+              clearTimeout(pendingTapState.timer);
+              pendingTapState = null;
+            }
+            return false;
+          }
+
+          const now = Date.now();
+          const cx = typeof e.clientX === "number" ? e.clientX : 0;
+          const cy = typeof e.clientY === "number" ? e.clientY : 0;
+
+          if (
+            pendingTapState &&
+            pendingTapState.verseEl === verseEl &&
+            (now - pendingTapState.time) <= 380 &&
+            Math.hypot(cx - pendingTapState.x, cy - pendingTapState.y) <= 56
+          ) {
+            clearTimeout(pendingTapState.timer);
+            pendingTapState = null;
+            lastStudyDoubleTapAt = now;
+            if (window.getSelection) {
+              try { window.getSelection().removeAllRanges(); } catch (_) {}
+            }
+            openStudySegmentPopup(verseEl, segs.diagEl, segs.phrasEl);
+            return true;
+          }
+
+          if (pendingTapState && pendingTapState.timer) {
+            clearTimeout(pendingTapState.timer);
+          }
+
+          const timer = setTimeout(() => {
+            pendingTapState = null;
+            if (typeof onSingleTap === "function") onSingleTap();
+          }, 330);
+
+          pendingTapState = {
+            time: now,
+            x: cx,
+            y: cy,
+            verseEl,
+            timer
+          };
+          return true;
+        };
+
         // Tooltip flutuante e destaque cruzado (Texto Bíblico <-> Painel de Estudo)
         const tooltip = document.getElementById("verse-study-tooltip");
         let activeHoverKey = "";
@@ -13286,6 +14051,9 @@
           if (!hostEl) return;
 
           hostEl.addEventListener("mouseover", (e) => {
+            if (lastPointerWasTouch || (window.matchMedia && window.matchMedia("(hover: none)").matches)) {
+              return;
+            }
             const diagEl = e.target.closest(".verse-diag");
             const phrasEl = e.target.closest(".verse-phras");
             if (!diagEl && !phrasEl) {
