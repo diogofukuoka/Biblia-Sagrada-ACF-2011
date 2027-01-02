@@ -3028,11 +3028,29 @@
     }
 
     @media (min-width: 769px) {
-      body.mode-parallel #top-picker-dropdown {
+      body.mode-parallel #top-picker-dropdown,
+      body.top-picker-over-popup #top-picker-dropdown {
         position: fixed;
         top: 72px;
         left: 50%;
       }
+    }
+
+    body.top-picker-over-popup header.app-header {
+      z-index: 100020;
+    }
+
+    body.top-picker-over-popup .top-picker-backdrop {
+      z-index: 100015;
+      background-color: rgba(15, 23, 42, 0.24);
+    }
+
+    body.top-picker-over-popup .top-picker-dropdown {
+      z-index: 100025;
+    }
+
+    body.top-picker-over-popup #target-window-select {
+      display: none !important;
     }
 
     .parallel-tab-panel {
@@ -4052,20 +4070,60 @@
       cursor: default;
     }
 
-    .study-seg-head-text {
+    .study-seg-ref-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       min-width: 0;
-      padding: 0 0.15rem;
+      max-width: 100%;
+      height: 34px;
+      padding: 0 0.6rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .study-seg-ref-btn:hover,
+    .study-seg-ref-btn[aria-expanded="true"] {
+      background-color: var(--ui-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .study-seg-ref-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .study-seg-ref {
       font-size: 0.94rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: inherit;
       line-height: 1.25;
       margin: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .study-seg-ref-chevron {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.18s ease, color 0.14s ease;
+    }
+
+    .study-seg-ref-btn:hover .study-seg-ref-chevron,
+    .study-seg-ref-btn[aria-expanded="true"] .study-seg-ref-chevron {
+      color: var(--accent);
+    }
+
+    .study-seg-ref-btn[aria-expanded="true"] .study-seg-ref-chevron {
+      transform: rotate(180deg);
     }
 
     .study-seg-quote {
@@ -5225,10 +5283,11 @@
           <button type="button" class="study-seg-verse-btn" id="study-seg-prev-verse" title="Versículo anterior" aria-label="Versículo anterior">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <div class="study-seg-head-text">
+          <button type="button" class="study-seg-ref-btn" id="study-seg-ref-btn" title="Clique para escolher Livro, Capítulo e Versículo" aria-haspopup="dialog" aria-expanded="false">
             <h3 class="study-seg-ref" id="study-seg-ref">Análise do Trecho</h3>
-            <div class="study-seg-quote" id="study-seg-quote"></div>
-          </div>
+            <svg class="study-seg-ref-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="study-seg-quote" id="study-seg-quote"></div>
           <button type="button" class="study-seg-verse-btn" id="study-seg-next-verse" title="Próximo versículo" aria-label="Próximo versículo">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </button>
@@ -10071,7 +10130,9 @@
         activeStep: 1, // 1: Livro, 2: Capítulo, 3: Versículo
         testamentFilter: "todos",
         searchQuery: "",
-        parallelTarget: null // null (aba Bíblia) | "left" | "right"
+        parallelTarget: null, // null (aba Bíblia) | "left" | "right"
+        fromPopup: false,
+        popupOnSelect: null
       };
 
       function syncParallelTriggerHighlight(activeSide) {
@@ -10084,14 +10145,24 @@
         });
       }
 
-      function openTopPicker(step = 1, parallelOpts = null) {
+      function openTopPicker(step = 1, pickerOpts = null) {
         if (typeof closeToolbarDropdown === "function") closeToolbarDropdown();
-        if (parallelOpts && parallelOpts.side) {
-          pickerState.parallelTarget = parallelOpts.side;
-          pickerState.selectedBook = getBookInfo(parallelOpts.book) || BIBLE_BOOKS[0];
-          pickerState.selectedChapter = parallelOpts.chapter || 1;
-          pickerState.selectedVerse = parallelOpts.verse || 1;
-          syncParallelTriggerHighlight(parallelOpts.side);
+        const isFromPopup = Boolean(pickerOpts && pickerOpts.fromPopup);
+        pickerState.fromPopup = isFromPopup;
+        pickerState.popupOnSelect = (pickerOpts && typeof pickerOpts.onSelect === "function") ? pickerOpts.onSelect : null;
+
+        if (pickerOpts && pickerOpts.side) {
+          pickerState.parallelTarget = pickerOpts.side;
+          pickerState.selectedBook = getBookInfo(pickerOpts.book) || BIBLE_BOOKS[0];
+          pickerState.selectedChapter = pickerOpts.chapter || 1;
+          pickerState.selectedVerse = pickerOpts.verse || 1;
+          syncParallelTriggerHighlight(isFromPopup ? null : pickerOpts.side);
+        } else if (pickerOpts && pickerOpts.book) {
+          pickerState.parallelTarget = null;
+          pickerState.selectedBook = getBookInfo(pickerOpts.book) || getBookInfo(state.currentBook) || BIBLE_BOOKS[18];
+          pickerState.selectedChapter = pickerOpts.chapter || 1;
+          pickerState.selectedVerse = pickerOpts.verse || 1;
+          syncParallelTriggerHighlight(null);
         } else {
           pickerState.parallelTarget = null;
           const curBookObj = getBookInfo(state.currentBook) || BIBLE_BOOKS[18];
@@ -10100,6 +10171,10 @@
           pickerState.selectedVerse = state.currentVerse || state.targetVerse || 1;
           syncParallelTriggerHighlight(null);
         }
+
+        document.body.classList.toggle("top-picker-over-popup", isFromPopup);
+        const popupRefBtn = document.getElementById("study-seg-ref-btn");
+        if (popupRefBtn) popupRefBtn.setAttribute("aria-expanded", isFromPopup ? "true" : "false");
 
         if (el.topSelector) el.topSelector.classList.add("active");
         if (el.topPickerDropdown) el.topPickerDropdown.classList.add("open");
@@ -10110,6 +10185,11 @@
 
       function closeTopPicker() {
         pickerState.parallelTarget = null;
+        pickerState.fromPopup = false;
+        pickerState.popupOnSelect = null;
+        document.body.classList.remove("top-picker-over-popup");
+        const popupRefBtn = document.getElementById("study-seg-ref-btn");
+        if (popupRefBtn) popupRefBtn.setAttribute("aria-expanded", "false");
         syncParallelTriggerHighlight(null);
         if (el.topSelector) el.topSelector.classList.remove("active");
         if (el.topPickerDropdown) el.topPickerDropdown.classList.remove("open");
@@ -10313,20 +10393,25 @@
 
       function applySelectionAndNavigate(bookName, chapterNum, verseNum) {
         const targetParallelSide = pickerState.parallelTarget;
+        const wasFromPopup = pickerState.fromPopup;
+        const popupOnSelect = pickerState.popupOnSelect;
         closeTopPicker();
 
         const targetV = parseInt(verseNum, 10) || 1;
         const targetC = parseInt(chapterNum, 10) || 1;
 
         if (targetParallelSide && typeof onParallelPickerSelect === "function") {
-          onParallelPickerSelect(targetParallelSide, bookName, targetC, targetV);
+          const maybePromise = onParallelPickerSelect(targetParallelSide, bookName, targetC, targetV);
+          if (popupOnSelect) {
+            Promise.resolve(maybePromise).then(() => popupOnSelect(bookName, targetC, targetV, targetParallelSide));
+          }
           return;
         }
 
         ensureBibleTabActive();
 
         const targetSelect = document.getElementById("target-window-select");
-        if (targetSelect && targetSelect.value === "secondary") {
+        if (!wasFromPopup && targetSelect && targetSelect.value === "secondary") {
           state.secondaryBook = bookName;
           state.secondaryChapter = targetC;
           state.secondaryVerse = targetV;
@@ -10377,18 +10462,22 @@
             void existingVEl.offsetWidth;
             existingVEl.classList.add("highlight-target");
 
-            if (window.innerWidth >= 768) {
+            if (!wasFromPopup && window.innerWidth >= 768) {
               const vText = existingVEl.querySelector(".verse-text")?.textContent || "";
               openNotesSidebar(canonicalBook, targetC, targetV, vText, { smooth: true });
             } else {
-              closeNotesSidebar();
+              if (!wasFromPopup) closeNotesSidebar();
               if (typeof centerBibleVerseInViewport === "function") {
                 centerBibleVerseInViewport(existingVEl, true);
               } else {
                 existingVEl.scrollIntoView({ behavior: "smooth", block: "center" });
               }
             }
-            showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
+            if (popupOnSelect) {
+              popupOnSelect(canonicalBook, targetC, targetV, null);
+            } else {
+              showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
+            }
             return;
           }
         }
@@ -10397,9 +10486,13 @@
         state.currentChapter = targetC;
         state.currentVerse = targetV;
         state.targetVerse = targetV;
-        state.openNoteForTarget = true; // Flag para abrir a janela de notas no desktop
-        renderCurrentChapter();
-        showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
+        state.openNoteForTarget = !wasFromPopup; // Flag para abrir a janela de notas no desktop
+        const renderPromise = renderCurrentChapter();
+        if (popupOnSelect) {
+          Promise.resolve(renderPromise).then(() => popupOnSelect(canonicalBook, targetC, targetV, null));
+        } else {
+          showToast(`Indo para ${canonicalBook} ${targetC}:${targetV}`);
+        }
       }
 
       function initTopPickerListeners() {
@@ -13751,7 +13844,7 @@
             verseEnd: 0,
             focusVerse: v
           };
-          loadAndRenderPane(side, { resetScroll: true, scrollToFocus: true });
+          return loadAndRenderPane(side, { resetScroll: true, scrollToFocus: true });
         };
 
         if (refs.btnSync) {
@@ -13898,6 +13991,7 @@
         // POP-UP POR TOQUE DUPLO RÁPIDO (TABLET E CELULAR — TÍTULOS I E II)
         // ======================================================================
         const studyPopupBackdrop = document.getElementById("study-segment-popup");
+        const studyPopupRefBtn = document.getElementById("study-seg-ref-btn");
         const studyPopupRef = document.getElementById("study-seg-ref");
         const studyPopupQuote = document.getElementById("study-seg-quote");
         const studyPopupPrevVerse = document.getElementById("study-seg-prev-verse");
@@ -14391,6 +14485,88 @@
             }
           });
         }
+        function openStudyPopupAtVerseReference(bookName, chapterNum, verseNum, parallelSide) {
+          const bookObj = getBookInfo(bookName);
+          const canonicalBook = bookObj ? bookObj.name : bookName;
+          const targetC = parseInt(chapterNum, 10) || 1;
+          const targetV = parseInt(verseNum, 10) || 1;
+
+          let targetVerseEl = null;
+          if (parallelSide) {
+            const paneArticle = document.getElementById(`parallel-article-${parallelSide}`);
+            if (paneArticle) {
+              targetVerseEl =
+                paneArticle.querySelector(`.parallel-verse[data-chapter="${targetC}"][data-p-verse="${targetV}"]`) ||
+                paneArticle.querySelector(`.parallel-verse[data-p-verse="${targetV}"]`) ||
+                paneArticle.querySelector(".parallel-verse");
+            }
+          } else {
+            if (typeof findMatchingBibleVerseEl === "function") {
+              targetVerseEl = findMatchingBibleVerseEl(canonicalBook, targetC, targetV);
+            }
+            if (!targetVerseEl) {
+              const reader = document.getElementById("bible-reader");
+              if (reader) {
+                targetVerseEl =
+                  reader.querySelector(`.verse-paragraph[data-chapter="${targetC}"][data-verse="${targetV}"]`) ||
+                  reader.querySelector(`.verse-paragraph[data-verse="${targetV}"]`) ||
+                  reader.querySelector(".verse-paragraph");
+              }
+            }
+          }
+
+          if (!targetVerseEl) return;
+
+          popupVerseList = collectNavigableVerses(targetVerseEl);
+          popupVerseIndex = popupVerseList.indexOf(targetVerseEl);
+          if (popupVerseIndex === -1) {
+            popupVerseList = [targetVerseEl];
+            popupVerseIndex = 0;
+          }
+          popupNavList = collectNavigableStudySegments(targetVerseEl);
+          const firstSegIdx = popupNavList.findIndex(item => item.verseEl === targetVerseEl);
+          if (firstSegIdx !== -1) {
+            popupNavIndex = firstSegIdx;
+            const item = popupNavList[firstSegIdx];
+            renderStudySegmentPopupItem(item.verseEl, item.diagEl, item.phrasEl, true);
+          } else {
+            popupNavIndex = -1;
+            renderStudySegmentPopupItem(targetVerseEl, null, null, true);
+          }
+        }
+
+        if (studyPopupRefBtn) {
+          studyPopupRefBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const currentVerseEl = popupVerseIndex >= 0 ? popupVerseList[popupVerseIndex] : null;
+            const ctx = popupContextVerse;
+            const curBook = (currentVerseEl && currentVerseEl.dataset.book) || (ctx && ctx.book) || state.currentBook;
+            const curChap = parseInt((currentVerseEl && currentVerseEl.dataset.chapter) || (ctx && ctx.chapter), 10) || state.currentChapter || 1;
+            const curVerse = parseInt((currentVerseEl && (currentVerseEl.dataset.verse || currentVerseEl.dataset.pVerse)) || (ctx && ctx.verse), 10) || 1;
+            const parallelSide = (currentVerseEl && currentVerseEl.dataset.pane) || null;
+
+            const isAlreadyOpenFromPopup = Boolean(
+              el.topPickerDropdown &&
+              el.topPickerDropdown.classList.contains("open") &&
+              pickerState.fromPopup
+            );
+            if (isAlreadyOpenFromPopup) {
+              closeTopPicker();
+              return;
+            }
+
+            openTopPicker(1, {
+              side: parallelSide,
+              book: curBook,
+              chapter: curChap,
+              verse: curVerse,
+              fromPopup: true,
+              onSelect: (selectedBook, selectedChapter, selectedVerse, selectedSide) => {
+                openStudyPopupAtVerseReference(selectedBook, selectedChapter, selectedVerse, selectedSide);
+              }
+            });
+          });
+        }
         if (studyPopupPrevVerse) studyPopupPrevVerse.addEventListener("click", () => stepStudyPopupVerse(-1));
         if (studyPopupNextVerse) studyPopupNextVerse.addEventListener("click", () => stepStudyPopupVerse(1));
         if (studyPopupCopy) studyPopupCopy.addEventListener("click", copyStudyPopupFormatted);
@@ -14422,6 +14598,7 @@
         }
         document.addEventListener("keydown", (e) => {
           if (!studyPopupBackdrop || !studyPopupBackdrop.classList.contains("open")) return;
+          if (el.topPickerDropdown && el.topPickerDropdown.classList.contains("open")) return;
           if (e.key === "Escape") {
             closeStudySegmentPopup();
           } else if (e.key === "ArrowLeft") {
