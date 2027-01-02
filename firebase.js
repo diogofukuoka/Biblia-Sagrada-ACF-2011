@@ -8,6 +8,7 @@ import {
   getDocFromServer,
   deleteDoc,
   getDocs,
+  getDocsFromServer,
   onSnapshot
 } from 'firebase/firestore';
 import {
@@ -110,5 +111,6 @@ window.firebaseApp = {
   getDocFromServer,
   deleteDoc,
   getDocs,
+  getDocsFromServer,
   onSnapshot
 };

@@ -6077,13 +6077,40 @@
         setTimeout(() => el.toast.classList.remove("show"), 2800);
       }
 
+      function normalizeBookLookupText(str) {
+        return String(str || "")
+          .normalize("NFC")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+      }
+
+      function stripBookDiacritics(str) {
+        return normalizeBookLookupText(str)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
       function getBookInfo(nameOrId) {
-        const clean = (nameOrId || "").toLowerCase().trim();
-        return BIBLE_BOOKS.find(b =>
+        const clean = normalizeBookLookupText(nameOrId);
+        if (!clean) return undefined;
+        const exact = BIBLE_BOOKS.find(b =>
           b.name.toLowerCase() === clean ||
           b.id.toLowerCase() === clean ||
           b.abbrev.toLowerCase() === clean
-        ) || BIBLE_BOOKS.find(b => b.name.toLowerCase().startsWith(clean));
+        );
+        if (exact) return exact;
+        const cleanNoAccent = stripBookDiacritics(clean);
+        const accentFree = BIBLE_BOOKS.find(b =>
+          stripBookDiacritics(b.name) === cleanNoAccent ||
+          stripBookDiacritics(b.id) === cleanNoAccent ||
+          stripBookDiacritics(b.abbrev) === cleanNoAccent
+        );
+        if (accentFree) return accentFree;
+        return BIBLE_BOOKS.find(b =>
+          b.name.toLowerCase().startsWith(clean) ||
+          stripBookDiacritics(b.name).startsWith(cleanNoAccent)
+        );
       }
 
       // ------------------------------------------------------------------------
@@ -6125,14 +6152,20 @@
 
       async function setCachedChapter(key, verses) {
         const db = await openDB();
-        if (!db) return;
-        try {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          store.put(verses, key);
-        } catch (e) {
-          console.warn("Erro ao salvar no cache IndexedDB:", e);
-        }
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            store.put(verses, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          } catch (e) {
+            console.warn("Erro ao salvar no cache IndexedDB:", e);
+            resolve(false);
+          }
+        });
       }
 
       /**
@@ -6308,14 +6341,15 @@
       }
 
       function createFeedCardElement(book, chapter, vNum, vText, isSecondary = false) {
-        const vKey = `${book}_${chapter}_${vNum}`;
-        const vNote = userNotes[vKey] || getLocalNote(vKey) || "";
+        const canonicalBook = (getBookInfo(book) && getBookInfo(book).name) || book;
+        const vKey = `${canonicalBook}_${parseInt(chapter, 10) || chapter}_${parseInt(vNum, 10) || vNum}`;
+        const vNote = (typeof getNoteHtmlForVerse === "function" ? getNoteHtmlForVerse(canonicalBook, chapter, vNum) : (userNotes[vKey] || getLocalNote(vKey) || ""));
         const hasNote = isNonEmptyNoteHtml(vNote);
 
         const item = document.createElement("div");
         item.className = `mobile-feed-item ${hasNote ? "has-saved-note" : ""}`.trim();
         item.id = isSecondary ? `mobile-feed-item-sec-${chapter}-${vNum}` : `mobile-feed-item-${chapter}-${vNum}`;
-        item.dataset.book = book;
+        item.dataset.book = canonicalBook;
         item.dataset.chapter = chapter;
         item.dataset.verse = vNum;
         if (onlyNotesFilterActive && !hasNote) {
@@ -6324,7 +6358,7 @@
 
         item.innerHTML = `
           <div class="mobile-feed-header-row">
-            <div class="mobile-feed-header" data-chapter="${chapter}" data-scroll-to="${vNum}" title="Rolar texto bíblico até este versículo">${book} ${chapter}:${vNum}</div>
+            <div class="mobile-feed-header" data-chapter="${chapter}" data-scroll-to="${vNum}" title="Rolar texto bíblico até este versículo">${canonicalBook} ${chapter}:${vNum}</div>
             <div class="feed-card-tools">
               <button type="button" class="btn-card-tool btn-card-format" title="Reaplicar formatação automática de Diagramação / Phrasing neste versículo">⚡ Formatar</button>
               <button type="button" class="btn-card-tool btn-card-copy" title="Copiar estudo deste versículo">Copiar</button>
@@ -6332,12 +6366,12 @@
             </div>
           </div>
           <div class="mobile-feed-text">${escapeHtml(vText)}</div>
-          <div class="mobile-feed-editor" contenteditable="true" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-verse="${vNum}" data-placeholder="Escreva seu comentário ou cole sua análise de fraseamento...">${vNote}</div>
+          <div class="mobile-feed-editor" contenteditable="true" data-book="${escapeHtml(canonicalBook)}" data-chapter="${chapter}" data-verse="${vNum}" data-user-dirty="0" data-placeholder="Escreva seu comentário ou cole sua análise de fraseamento...">${vNote}</div>
         `;
 
         // Clique no título da referência
         item.querySelector(".mobile-feed-header").addEventListener("click", () => {
-          const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
+          const formattedBook = canonicalBook.toLowerCase().replace(/\s+/g, '-');
           const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
           if (targetVEl && document.querySelector('main.reader-container').offsetParent !== null) {
             if (typeof centerBibleVerseInViewport === "function") {
@@ -6349,7 +6383,7 @@
             targetVEl.classList.add("active-note-verse");
             if (window.innerWidth <= 768) closeNotesSidebar();
           } else {
-            const bookObj = getBookInfo(book);
+            const bookObj = getBookInfo(canonicalBook);
             if (bookObj) {
               state.currentBook = bookObj.name;
               state.currentChapter = parseInt(chapter, 10);
@@ -6380,7 +6414,7 @@
               immediateCloud,
               silent: !!opts.silent,
               sourceEditor: editor,
-              book,
+              book: canonicalBook,
               chapter,
               verse: vNum,
               feedbackMsg: opts.feedbackMsg || ""
@@ -6388,6 +6422,7 @@
           } else if (immediateCloud && pendingOp) {
             triggerCloudSyncForKey(vKey, { showToastOnError: !opts.silent });
           }
+          editor.dataset.userDirty = "0";
           if (typeof decorateNoteEditorColors === "function") {
             decorateNoteEditorColors(editor);
           }
@@ -6403,9 +6438,10 @@
           }
           const formatted = formatCommentToHtml(currentRaw);
           editor.innerHTML = formatted;
+          editor.dataset.userDirty = "1";
           if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
           persistEditorNote(formatted, { immediateCloud: true });
-          showToast(`Diagramação formatada e salva em ${book} ${chapter}:${vNum}!`);
+          showToast(`Diagramação formatada e salva em ${canonicalBook} ${chapter}:${vNum}!`);
         });
 
         // Botão Copiar
@@ -6413,10 +6449,10 @@
           e.stopPropagation();
           const plainNote = (editor.innerText || editor.textContent || "").trim();
           const payload = plainNote
-            ? `${book} ${chapter}:${vNum} (ACF 2011)\n"${vText}"\n\nDiagramação / Estudo:\n${plainNote}`
-            : `${book} ${chapter}:${vNum} (ACF 2011)\n"${vText}"`;
+            ? `${canonicalBook} ${chapter}:${vNum} (ACF 2011)\n"${vText}"\n\nDiagramação / Estudo:\n${plainNote}`
+            : `${canonicalBook} ${chapter}:${vNum} (ACF 2011)\n"${vText}"`;
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(payload).then(() => showToast(`Estudo de ${book} ${chapter}:${vNum} copiado!`));
+            navigator.clipboard.writeText(payload).then(() => showToast(`Estudo de ${canonicalBook} ${chapter}:${vNum} copiado!`));
           } else {
             fallbackCopy(payload);
           }
@@ -6427,8 +6463,9 @@
           e.stopPropagation();
           if (!isNonEmptyNoteHtml(editor.innerHTML) && !isNonEmptyNoteHtml(userNotes[vKey])) return;
           editor.innerHTML = "";
+          editor.dataset.userDirty = "1";
           persistEditorNote("", { immediateCloud: true });
-          showToast(`Anotação de ${book} ${chapter}:${vNum} removida.`);
+          showToast(`Anotação de ${canonicalBook} ${chapter}:${vNum} removida.`);
         });
 
         editor.addEventListener("paste", (e) => {
@@ -6445,6 +6482,7 @@
           }
           if (!pastedText) {
             // Caso o navegador insira conteúdo por conta própria, garante salvamento imediato após o paste
+            editor.dataset.userDirty = "1";
             setTimeout(() => {
               if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
               persistEditorNote(editor.innerHTML, { immediateCloud: true });
@@ -6469,14 +6507,16 @@
           } else {
             document.execCommand("insertHTML", false, formattedHtml);
           }
+          editor.dataset.userDirty = "1";
           if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(editor);
-          persistEditorNote(editor.innerHTML, { immediateCloud: true, feedbackMsg: `Diagramação de ${book} ${chapter}:${vNum} salva!` });
+          persistEditorNote(editor.innerHTML, { immediateCloud: true, feedbackMsg: `Diagramação de ${canonicalBook} ${chapter}:${vNum} salva!` });
         });
 
         // Salvamento instantâneo local + sincronização em nuvem ao digitar/apagar/colar
         let liveHighlightTimer = null;
         editor.addEventListener("input", () => {
           clearTimeout(liveHighlightTimer);
+          editor.dataset.userDirty = "1";
           const strippedNow = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
           const isNowEmpty = !isNonEmptyNoteHtml(strippedNow);
           // Se o usuário apagou tudo (ex.: Ctrl+A + Delete), persiste imediatamente
@@ -6489,7 +6529,7 @@
             if (typeof decorateNoteEditorColors === "function") {
               decorateNoteEditorColors(editor);
             }
-            const formattedBook = book.toLowerCase().replace(/\s+/g, '-');
+            const formattedBook = canonicalBook.toLowerCase().replace(/\s+/g, '-');
             const targetVEl = document.getElementById(`verse-${formattedBook}-${chapter}-${vNum}`);
             if (targetVEl && typeof applyStudyHighlightsToVerseElement === "function") {
               applyStudyHighlightsToVerseElement(targetVEl, editor.innerHTML, true);
@@ -6499,11 +6539,15 @@
 
         editor.addEventListener("blur", () => {
           clearTimeout(liveHighlightTimer);
-          persistEditorNote(editor.innerHTML, { immediateCloud: true, silent: true });
+          if (editor.dataset.userDirty === "1") {
+            persistEditorNote(editor.innerHTML, { immediateCloud: true, silent: true });
+          } else if (typeof pendingCloudOps !== "undefined" && pendingCloudOps[vKey]) {
+            triggerCloudSyncForKey(vKey, { showToastOnError: false });
+          }
         });
 
         editor.addEventListener("focus", () => {
-          currentNoteContext = { book, chapter, verse: vNum, text: vText };
+          currentNoteContext = { book: canonicalBook, chapter, verse: vNum, text: vText };
           const container = item.closest(".mobile-notes-feed");
           if (container) {
             container.querySelectorAll(".mobile-feed-item.active-feed-card").forEach(c => c.classList.remove("active-feed-card"));
@@ -6832,20 +6876,87 @@
       // Cache em memória das anotações locais + fila persistente de sincronização em nuvem
       const PENDING_CLOUD_OPS_KEY = "acf_pending_cloud_ops";
       const CLOUD_SYNCED_FLAG_KEY = "acf_cloud_synced_v2";
+      const LOCAL_NOTES_META_KEY = "acf_user_notes_meta";
       let localNotesCache = null;
       let localNotesFlushTimer = null;
       let firebaseAuthReady = false;
       let hasReceivedCloudSnapshot = false;
+      let hasReceivedServerCloudSnapshot = false;
       let latestCloudNotes = {};
       const cloudWriteChains = new Map();
       const cloudDebounceTimers = new Map();
       let lastAuthReminderAt = 0;
 
+      function canonicalizeNoteKey(rawKey) {
+        if (!rawKey) return "";
+        const normalized = String(rawKey).normalize("NFC").trim();
+        const m = normalized.match(/^(.*)_(\d+)_(\d+)$/);
+        if (!m) return normalized;
+        const bookPart = m[1].replace(/\s+/g, " ").trim();
+        const bookObj = getBookInfo(bookPart);
+        const canonicalBook = bookObj ? bookObj.name : bookPart;
+        const ch = parseInt(m[2], 10);
+        const v = parseInt(m[3], 10);
+        if (!canonicalBook || !Number.isFinite(ch) || !Number.isFinite(v)) return normalized;
+        return `${canonicalBook}_${ch}_${v}`;
+      }
+
+      function normalizeNotesMap(rawMap) {
+        const out = {};
+        if (!rawMap || typeof rawMap !== "object") return out;
+        for (const [k, v] of Object.entries(rawMap)) {
+          if (!isNonEmptyNoteHtml(v)) continue;
+          const ck = canonicalizeNoteKey(k);
+          if (!ck) continue;
+          if (!out[ck] || ck === k) {
+            out[ck] = v;
+          }
+        }
+        return out;
+      }
+
+      function normalizePendingOpsMap(rawMap) {
+        const out = {};
+        if (!rawMap || typeof rawMap !== "object") return out;
+        for (const [k, op] of Object.entries(rawMap)) {
+          if (!op || typeof op !== "object") continue;
+          const ck = canonicalizeNoteKey(k);
+          if (!ck) continue;
+          if (!out[ck] || (op.updatedAt || 0) >= (out[ck].updatedAt || 0)) {
+            out[ck] = op;
+          }
+        }
+        return out;
+      }
+
+      function getNoteHtmlForVerse(book, chapter, verse) {
+        if (!book || !chapter || !verse) return "";
+        const ch = parseInt(chapter, 10);
+        const v = parseInt(verse, 10);
+        const directKey = `${book}_${ch}_${v}`;
+        if (userNotes && isNonEmptyNoteHtml(userNotes[directKey])) return userNotes[directKey];
+        const canonicalKey = canonicalizeNoteKey(directKey);
+        if (canonicalKey && canonicalKey !== directKey && userNotes && isNonEmptyNoteHtml(userNotes[canonicalKey])) {
+          return userNotes[canonicalKey];
+        }
+        return "";
+      }
+
+      function getLocalNotesMeta() {
+        try {
+          const raw = localStorage.getItem(LOCAL_NOTES_META_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return (parsed && typeof parsed === "object") ? parsed : { updatedAt: 0, count: 0 };
+        } catch (e) {
+          return { updatedAt: 0, count: 0 };
+        }
+      }
+
       function loadPendingCloudOps() {
         try {
           const raw = localStorage.getItem(PENDING_CLOUD_OPS_KEY);
           const parsed = raw ? JSON.parse(raw) : {};
-          return (parsed && typeof parsed === "object") ? parsed : {};
+          return normalizePendingOpsMap(parsed);
         } catch (e) {
           return {};
         }
@@ -6867,8 +6978,8 @@
         if (localNotesCache !== null) return localNotesCache;
         try {
           const raw = localStorage.getItem("acf_user_notes");
-          localNotesCache = raw ? JSON.parse(raw) : {};
-          if (!localNotesCache || typeof localNotesCache !== "object") localNotesCache = {};
+          const parsed = raw ? JSON.parse(raw) : {};
+          localNotesCache = normalizeNotesMap(parsed);
         } catch (e) {
           localNotesCache = {};
         }
@@ -6881,13 +6992,18 @@
           clearTimeout(localNotesFlushTimer);
           localNotesFlushTimer = null;
         }
+        const now = Date.now();
+        const snapshotCopy = Object.assign({}, localNotesCache);
+        const meta = { updatedAt: now, count: Object.keys(snapshotCopy).length };
         // Persiste assincronamente no IndexedDB (sem limite de 5MB e sem bloquear a interface)
         try {
-          setCachedChapter("__user_notes_backup__", localNotesCache);
+          setCachedChapter("__user_notes_backup__", snapshotCopy);
+          setCachedChapter("__user_notes_backup_meta__", meta);
         } catch (_) {}
         // Persiste sincronamente no localStorage para resistir a F5 imediato
         try {
-          localStorage.setItem("acf_user_notes", JSON.stringify(localNotesCache));
+          localStorage.setItem("acf_user_notes", JSON.stringify(snapshotCopy));
+          localStorage.setItem(LOCAL_NOTES_META_KEY, JSON.stringify(meta));
         } catch (e) {
           console.warn("LocalStorage cheio, anotações preservadas em memória/IndexedDB/Firebase:", e.message);
         }
@@ -6903,40 +7019,46 @@
 
       function getLocalNote(key) {
         const notes = getLocalNotes();
-        return notes[key] || "";
+        const ck = canonicalizeNoteKey(key);
+        return notes[ck] || notes[key] || "";
       }
 
       function saveLocalNote(key, text, immediate = false) {
         const notes = getLocalNotes();
-        notes[key] = text;
+        const ck = canonicalizeNoteKey(key);
+        notes[ck] = text;
         if (immediate) flushLocalNotes();
         else scheduleFlushLocalNotes();
       }
 
       function removeLocalNote(key, immediate = false) {
         const notes = getLocalNotes();
-        delete notes[key];
+        const ck = canonicalizeNoteKey(key);
+        delete notes[ck];
+        if (ck !== key) delete notes[key];
         if (immediate) flushLocalNotes();
         else scheduleFlushLocalNotes();
       }
 
       function setAllLocalNotes(notesObj, immediate = true) {
-        localNotesCache = Object.assign({}, notesObj || {});
+        localNotesCache = normalizeNotesMap(notesObj || {});
         if (immediate) flushLocalNotes();
         else scheduleFlushLocalNotes();
       }
 
       function syncOpenFeedEditorsForKey(vKey, htmlVal, sourceEditor = null) {
-        const m = String(vKey).match(/^(.*)_(\d+)_(\d+)$/);
+        const ck = canonicalizeNoteKey(vKey);
+        const m = String(ck).match(/^(.*)_(\d+)_(\d+)$/);
         if (!m) return;
         const book = m[1], chapter = m[2], vNum = m[3];
         document.querySelectorAll(`.mobile-feed-editor[data-book="${CSS.escape(book)}"][data-chapter="${chapter}"][data-verse="${vNum}"]`).forEach(ed => {
           if (ed === sourceEditor) return;
-          if (document.activeElement === ed) return;
+          if (document.activeElement === ed && ed.dataset.userDirty === "1") return;
           const curClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(ed.innerHTML).trim() : ed.innerHTML.trim();
           const targetClean = htmlVal || "";
           if (curClean !== targetClean) {
             ed.innerHTML = targetClean;
+            ed.dataset.userDirty = "0";
             if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(ed);
           }
           const parentCard = ed.closest(".mobile-feed-item");
@@ -6952,16 +7074,16 @@
 
       function syncAllOpenFeedEditorsFromUserNotes() {
         document.querySelectorAll(".mobile-feed-editor[data-book][data-chapter][data-verse]").forEach(ed => {
-          if (document.activeElement === ed) return;
+          if (document.activeElement === ed && ed.dataset.userDirty === "1") return;
           const book = ed.dataset.book;
           const chapter = ed.dataset.chapter;
           const vNum = ed.dataset.verse;
           if (!book || !chapter || !vNum) return;
-          const vKey = `${book}_${chapter}_${vNum}`;
-          const targetClean = (userNotes && isNonEmptyNoteHtml(userNotes[vKey])) ? userNotes[vKey] : "";
+          const targetClean = getNoteHtmlForVerse(book, chapter, vNum);
           const curClean = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(ed.innerHTML).trim() : ed.innerHTML.trim();
           if (curClean !== targetClean) {
             ed.innerHTML = targetClean;
+            ed.dataset.userDirty = "0";
             if (typeof decorateNoteEditorColors === "function") decorateNoteEditorColors(ed);
           }
           const parentCard = ed.closest(".mobile-feed-item");
@@ -6976,7 +7098,8 @@
       }
 
       function triggerCloudSyncForKey(vKey, opts = {}) {
-        const pending = pendingCloudOps[vKey];
+        const ck = canonicalizeNoteKey(vKey);
+        const pending = pendingCloudOps[ck];
         if (!pending) return Promise.resolve();
         if (!window.firebaseApp || !firebaseAuthReady) return Promise.resolve();
 
@@ -6988,27 +7111,27 @@
           return Promise.resolve();
         }
 
-        const prevChain = cloudWriteChains.get(vKey) || Promise.resolve();
+        const prevChain = cloudWriteChains.get(ck) || Promise.resolve();
         const nextChain = prevChain.catch(() => {}).then(async () => {
-          const latestOp = pendingCloudOps[vKey];
+          const latestOp = pendingCloudOps[ck];
           if (!latestOp || !isAdmin || !window.firebaseApp) return;
           const opTs = latestOp.updatedAt;
           const { db, doc, setDoc, deleteDoc, OperationType, handleFirestoreError } = window.firebaseApp;
-          const docPath = `comments/${vKey}`;
+          const docPath = `comments/${ck}`;
           try {
             if (latestOp.op === "set") {
-              await setDoc(doc(db, "comments", vKey), {
+              await setDoc(doc(db, "comments", ck), {
                 text: latestOp.text,
                 updatedAt: opTs
               });
-              latestCloudNotes[vKey] = latestOp.text;
+              latestCloudNotes[ck] = latestOp.text;
             } else {
-              await deleteDoc(doc(db, "comments", vKey));
-              delete latestCloudNotes[vKey];
+              await deleteDoc(doc(db, "comments", ck));
+              delete latestCloudNotes[ck];
             }
             // Só remove da fila pendente se nenhuma edição mais recente aconteceu durante o envio
-            if (pendingCloudOps[vKey] && pendingCloudOps[vKey].updatedAt === opTs) {
-              delete pendingCloudOps[vKey];
+            if (pendingCloudOps[ck] && pendingCloudOps[ck].updatedAt === opTs) {
+              delete pendingCloudOps[ck];
               savePendingCloudOpsNow();
             }
           } catch (err) {
@@ -7025,7 +7148,7 @@
             }
           }
         });
-        cloudWriteChains.set(vKey, nextChain);
+        cloudWriteChains.set(ck, nextChain);
         return nextChain;
       }
 
@@ -7047,16 +7170,17 @@
       }
 
       function queueVerseNoteMutation(vKey, cleanedHtml, opts = {}) {
+        const ck = canonicalizeNoteKey(vKey);
         const immediateCloud = opts.immediateCloud !== false;
         const now = Date.now();
         if (cleanedHtml) {
-          userNotes[vKey] = cleanedHtml;
-          saveLocalNote(vKey, cleanedHtml, true);
-          pendingCloudOps[vKey] = { op: "set", text: cleanedHtml, updatedAt: now };
+          userNotes[ck] = cleanedHtml;
+          saveLocalNote(ck, cleanedHtml, true);
+          pendingCloudOps[ck] = { op: "set", text: cleanedHtml, updatedAt: now };
         } else {
-          delete userNotes[vKey];
-          removeLocalNote(vKey, true);
-          pendingCloudOps[vKey] = { op: "delete", updatedAt: now };
+          delete userNotes[ck];
+          removeLocalNote(ck, true);
+          pendingCloudOps[ck] = { op: "delete", updatedAt: now };
         }
         savePendingCloudOpsNow();
 
@@ -7070,41 +7194,42 @@
             }
           }
         }
-        syncOpenFeedEditorsForKey(vKey, cleanedHtml, opts.sourceEditor || null);
+        syncOpenFeedEditorsForKey(ck, cleanedHtml, opts.sourceEditor || null);
         updateVerseNoteIndicators();
 
-        if (cloudDebounceTimers.has(vKey)) {
-          clearTimeout(cloudDebounceTimers.get(vKey));
-          cloudDebounceTimers.delete(vKey);
+        if (cloudDebounceTimers.has(ck)) {
+          clearTimeout(cloudDebounceTimers.get(ck));
+          cloudDebounceTimers.delete(ck);
         }
 
         if (immediateCloud) {
           if (opts.feedbackMsg && isAdmin) {
             showToast(opts.feedbackMsg);
           }
-          triggerCloudSyncForKey(vKey, { showToastOnError: !opts.silent });
+          triggerCloudSyncForKey(ck, { showToastOnError: !opts.silent });
         } else {
           const tm = setTimeout(() => {
-            cloudDebounceTimers.delete(vKey);
-            triggerCloudSyncForKey(vKey, { showToastOnError: false });
+            cloudDebounceTimers.delete(ck);
+            triggerCloudSyncForKey(ck, { showToastOnError: false });
           }, 900);
-          cloudDebounceTimers.set(vKey, tm);
+          cloudDebounceTimers.set(ck, tm);
         }
       }
 
       function flushActiveEditorBeforeUnload() {
         const active = document.activeElement;
-        if (active && active.classList && active.classList.contains("mobile-feed-editor")) {
+        if (active && active.classList && active.classList.contains("mobile-feed-editor") && active.dataset.userDirty === "1") {
           const book = active.dataset.book || (currentNoteContext && currentNoteContext.book);
           const chapter = active.dataset.chapter || (currentNoteContext && currentNoteContext.chapter);
           const verse = active.dataset.verse || (currentNoteContext && currentNoteContext.verse);
           if (book && chapter && verse) {
-            const vKey = `${book}_${chapter}_${verse}`;
+            const vKey = canonicalizeNoteKey(`${book}_${chapter}_${verse}`);
             const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(active.innerHTML) : active.innerHTML;
             const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
             if (cleaned !== (userNotes[vKey] || "")) {
               queueVerseNoteMutation(vKey, cleaned, { immediateCloud: true, silent: true, sourceEditor: active });
             }
+            active.dataset.userDirty = "0";
           }
         }
         flushLocalNotes();
@@ -7129,7 +7254,7 @@
         if (e.key === "acf_user_notes" || e.key === PENDING_CLOUD_OPS_KEY) {
           localNotesCache = null;
           pendingCloudOps = loadPendingCloudOps();
-          const refreshed = Object.assign({}, getLocalNotes());
+          const refreshed = normalizeNotesMap(getLocalNotes());
           for (const [k, entry] of Object.entries(pendingCloudOps)) {
             if (entry && entry.op === "delete") delete refreshed[k];
             else if (entry && entry.op === "set" && isNonEmptyNoteHtml(entry.text)) refreshed[k] = entry.text;
@@ -7140,42 +7265,73 @@
         }
       });
 
-      // Recupera fila/backup do IndexedDB em segundo plano apenas se o localStorage estiver vazio (sem ressuscitar notas excluídas)
-      Promise.all([
+      // Hidrata fila pendente e backup completo do IndexedDB (inclusive quando localStorage atingiu o limite de 5MB)
+      const idbHydrationReady = Promise.all([
         getCachedChapter("__pending_cloud_ops__").catch(() => null),
-        getCachedChapter("__user_notes_backup__").catch(() => null)
-      ]).then(([idbPending, idbNotes]) => {
+        getCachedChapter("__user_notes_backup__").catch(() => null),
+        getCachedChapter("__user_notes_backup_meta__").catch(() => null)
+      ]).then(([rawIdbPending, rawIdbNotes, idbMeta]) => {
         let changed = false;
-        if (idbPending && typeof idbPending === "object") {
-          for (const [k, op] of Object.entries(idbPending)) {
-            if (!op || !op.updatedAt) continue;
-            if (!pendingCloudOps[k] || pendingCloudOps[k].updatedAt < op.updatedAt) {
-              pendingCloudOps[k] = op;
-              changed = true;
-            }
+        const idbPending = normalizePendingOpsMap(rawIdbPending);
+        for (const [k, op] of Object.entries(idbPending)) {
+          if (!op || !op.updatedAt) continue;
+          if (!pendingCloudOps[k] || (pendingCloudOps[k].updatedAt || 0) < op.updatedAt) {
+            pendingCloudOps[k] = op;
+            changed = true;
           }
         }
-        const hadLocal = Object.keys(getLocalNotes()).length > 0;
-        if (!hadLocal && !hasReceivedCloudSnapshot && idbNotes && typeof idbNotes === "object") {
-          for (const [k, v] of Object.entries(idbNotes)) {
-            if (pendingCloudOps[k] && pendingCloudOps[k].op === "delete") continue;
-            if (!userNotes[k] && isNonEmptyNoteHtml(v)) {
-              userNotes[k] = v;
-              getLocalNotes()[k] = v;
-              changed = true;
+
+        const localNotes = getLocalNotes();
+        const localKeysCount = Object.keys(localNotes).length;
+        const localMeta = getLocalNotesMeta();
+        const normalizedIdb = normalizeNotesMap(rawIdbNotes);
+        const idbKeysCount = Object.keys(normalizedIdb).length;
+        const idbUpdatedAt = (idbMeta && typeof idbMeta.updatedAt === "number") ? idbMeta.updatedAt : 0;
+        const localUpdatedAt = (localMeta && typeof localMeta.updatedAt === "number") ? localMeta.updatedAt : 0;
+
+        // Se ainda não recebemos snapshot confirmado do servidor, restaura do IndexedDB caso localStorage esteja vazio, desatualizado ou truncado por cota
+        if (!hasReceivedServerCloudSnapshot && idbKeysCount > 0) {
+          const idbIsAuthoritativeLocal =
+            localKeysCount === 0 ||
+            (idbUpdatedAt > localUpdatedAt) ||
+            (localUpdatedAt === 0 && idbKeysCount > localKeysCount);
+
+          if (idbIsAuthoritativeLocal) {
+            const hydrated = Object.assign({}, localNotes);
+            for (const [k, v] of Object.entries(normalizedIdb)) {
+              if (pendingCloudOps[k] && pendingCloudOps[k].op === "delete") continue;
+              if (hydrated[k] !== v) {
+                hydrated[k] = v;
+                changed = true;
+              }
             }
+            // Se o IndexedDB tem timestamp mais novo (ex.: exclusão quando localStorage estava cheio), respeita o conjunto completo do IndexedDB
+            if (idbUpdatedAt > localUpdatedAt) {
+              for (const k of Object.keys(hydrated)) {
+                if (!normalizedIdb[k] && !(pendingCloudOps[k] && pendingCloudOps[k].op === "set")) {
+                  delete hydrated[k];
+                  changed = true;
+                }
+              }
+            }
+            localNotesCache = hydrated;
+            userNotes = Object.assign({}, hydrated);
           }
         }
+
         // Aplica eventuais pendências recuperadas do IndexedDB
         for (const [k, op] of Object.entries(pendingCloudOps)) {
           if (op.op === "delete" && userNotes[k]) {
             delete userNotes[k];
+            if (localNotesCache) delete localNotesCache[k];
             changed = true;
           } else if (op.op === "set" && isNonEmptyNoteHtml(op.text) && userNotes[k] !== op.text) {
             userNotes[k] = op.text;
+            if (localNotesCache) localNotesCache[k] = op.text;
             changed = true;
           }
         }
+
         if (changed) {
           syncAllOpenFeedEditorsFromUserNotes();
           updateVerseNoteIndicators();
@@ -7676,20 +7832,23 @@
           const c = p.dataset.chapter;
           const v = p.dataset.verse;
           if (b && c && v) {
-            const key = `${b}_${c}_${v}`;
-            const hasValid = Boolean(userNotes && isNonEmptyNoteHtml(userNotes[key]));
+            const noteHtml = getNoteHtmlForVerse(b, c, v);
+            const hasValid = Boolean(noteHtml);
             if (hasValid) {
               p.classList.add("has-note");
             } else {
               p.classList.remove("has-note");
             }
-            applyStudyHighlightsToVerseElement(p, hasValid ? userNotes[key] : "");
+            applyStudyHighlightsToVerseElement(p, hasValid ? noteHtml : "");
           }
         });
 
         const totalNotes = getValidUserNotesCount();
         const headerBadge = document.getElementById("header-notes-count-badge");
-        if (headerBadge) headerBadge.textContent = totalNotes;
+        if (headerBadge) {
+          headerBadge.textContent = totalNotes;
+          headerBadge.classList.toggle("visible", totalNotes > 0);
+        }
 
         const footerCounter = document.getElementById("footer-notes-counter");
         if (footerCounter) {
@@ -7702,10 +7861,32 @@
         if (typeof refreshParallelStudyHighlights === "function") {
           refreshParallelStudyHighlights();
         }
+
+        if (typeof updateBackupSummaryUI === "function") {
+          updateBackupSummaryUI();
+        }
+
+        const backupModal = document.getElementById("modal-backup");
+        if (backupModal && backupModal.classList.contains("open") && typeof renderBackupNotesIndex === "function") {
+          const filterEl = document.getElementById("backup-index-filter");
+          renderBackupNotesIndex(filterEl ? filterEl.value : "");
+        }
+
+        if (el.topPickerDropdown && el.topPickerDropdown.classList.contains("open") && typeof pickerState !== "undefined") {
+          const activeStep = pickerState.activeStep || 1;
+          const bookObj = pickerState.selectedBook || getBookInfo(state.currentBook) || BIBLE_BOOKS[0];
+          if (activeStep === 1 && typeof renderTopBooksList === "function") {
+            renderTopBooksList();
+          } else if (activeStep === 2 && bookObj && typeof renderTopChaptersGrid === "function") {
+            renderTopChaptersGrid(bookObj);
+          } else if (activeStep === 3 && bookObj && typeof renderTopVersesGrid === "function") {
+            renderTopVersesGrid(bookObj, pickerState.selectedChapter || 1);
+          }
+        }
       }
 
       // Inicializa com notas locais + eventuais operações pendentes de sincronização
-      userNotes = Object.assign({}, getLocalNotes());
+      userNotes = normalizeNotesMap(getLocalNotes());
       for (const [k, op] of Object.entries(pendingCloudOps)) {
         if (!op) continue;
         if (op.op === "delete") delete userNotes[k];
@@ -8117,22 +8298,61 @@
 
           // Sincronizar notas do Firestore em tempo real (entre dispositivos e após F5)
           const commentsRef = collection(db, "comments");
-          onSnapshot(commentsRef, (snapshot) => {
+          let cloudApplySeq = 0;
+          let serverFallbackTimer = null;
+          let serverVerifyInFlight = null;
+
+          const applyCloudSnapshot = async (snapshot, opts = {}) => {
+            const mySeq = ++cloudApplySeq;
+            const fromCache = Boolean(
+              opts.fromServer === false ||
+              (opts.fromServer !== true && snapshot && snapshot.metadata && snapshot.metadata.fromCache)
+            );
+            const fromServer = !fromCache;
+
             const cloudMap = {};
             snapshot.forEach(docSnap => {
               const data = docSnap.data();
               const cloudText = data && data.text;
               if (isNonEmptyNoteHtml(cloudText)) {
-                cloudMap[docSnap.id] = cloudText;
+                const ck = canonicalizeNoteKey(docSnap.id);
+                if (ck && (!cloudMap[ck] || ck === docSnap.id)) {
+                  cloudMap[ck] = cloudText;
+                }
               }
             });
+
+            // Aguarda hidratação do IndexedDB antes de reconciliar para nunca perder pendências ou backup local
+            await idbHydrationReady;
+            if (mySeq !== cloudApplySeq) return;
+
+            if (!fromServer) {
+              // Snapshot de cache local do SDK: faz apenas merge não-destrutivo sem apagar notas locais/IndexedDB
+              const merged = Object.assign({}, userNotes, cloudMap);
+              for (const [k, op] of Object.entries(pendingCloudOps)) {
+                if (!op) continue;
+                if (op.op === "delete") delete merged[k];
+                else if (op.op === "set" && isNonEmptyNoteHtml(op.text)) merged[k] = op.text;
+              }
+              hasReceivedCloudSnapshot = true;
+              userNotes = merged;
+              syncAllOpenFeedEditorsFromUserNotes();
+              updateVerseNoteIndicators();
+              return;
+            }
+
+            if (serverFallbackTimer) {
+              clearTimeout(serverFallbackTimer);
+              serverFallbackTimer = null;
+            }
+
             latestCloudNotes = cloudMap;
             const alreadySyncedBefore = localStorage.getItem(CLOUD_SYNCED_FLAG_KEY) === "1";
 
-            // A nuvem é a fonte de verdade para itens sincronizados (assim exclusões em um dispositivo refletem nos outros).
+            // A nuvem confirmada pelo servidor é a fonte de verdade para itens sincronizados.
             // Na primeira migração de um dispositivo com notas legadas locais ainda não enviadas, preserva-as na fila.
             const reconciled = Object.assign({}, cloudMap);
-            if (!alreadySyncedBefore && !hasReceivedCloudSnapshot) {
+            if (!alreadySyncedBefore && !hasReceivedServerCloudSnapshot) {
               const legacyLocal = getLocalNotes();
               for (const [k, v] of Object.entries(legacyLocal)) {
                 if (!reconciled[k] && isNonEmptyNoteHtml(v) && !pendingCloudOps[k]) {
@@ -8154,6 +8374,7 @@
             }
 
             hasReceivedCloudSnapshot = true;
+            hasReceivedServerCloudSnapshot = true;
             try { localStorage.setItem(CLOUD_SYNCED_FLAG_KEY, "1"); } catch (_) {}
 
             userNotes = reconciled;
@@ -8163,16 +8384,54 @@
             // Atualiza ao vivo tanto os destaques à esquerda quanto os editores abertos à direita
             syncAllOpenFeedEditorsFromUserNotes();
             updateVerseNoteIndicators();
-            if (typeof updateBackupSummaryUI === "function") updateBackupSummaryUI();
 
             if (isAdmin && Object.keys(pendingCloudOps).length > 0) {
               flushAllPendingCloudOps(false);
             }
+          };
+
+          const verifyCloudNotesFromServer = () => {
+            if (serverVerifyInFlight) return serverVerifyInFlight;
+            const fetcher = window.firebaseApp && (window.firebaseApp.getDocsFromServer || window.firebaseApp.getDocs);
+            if (typeof fetcher !== "function") return Promise.resolve();
+            serverVerifyInFlight = fetcher(commentsRef)
+              .then((snap) => applyCloudSnapshot(snap, { fromServer: true }))
+              .catch((err) => {
+                console.warn("Verificação direta no servidor Firestore indisponível:", err && err.message ? err.message : err);
+              })
+              .finally(() => {
+                serverVerifyInFlight = null;
+              });
+            return serverVerifyInFlight;
+          };
+
+          onSnapshot(commentsRef, { includeMetadataChanges: true }, (snapshot) => {
+            applyCloudSnapshot(snapshot);
           }, (err) => {
             if (typeof handleFirestoreError === "function") {
               handleFirestoreError(err, OperationType.LIST, "comments");
             } else {
               console.warn("Erro na sincronização Firestore:", err);
+            }
+            verifyCloudNotesFromServer();
+          });
+
+          // Garante leitura completa do servidor caso o stream inicial fique em cache ou demore após F5
+          serverFallbackTimer = setTimeout(() => {
+            serverFallbackTimer = null;
+            if (!hasReceivedServerCloudSnapshot) {
+              verifyCloudNotesFromServer();
+            }
+          }, 2500);
+
+          window.addEventListener("online", () => {
+            if (!hasReceivedServerCloudSnapshot) {
+              verifyCloudNotesFromServer();
+            }
+          });
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && !hasReceivedServerCloudSnapshot) {
+              verifyCloudNotesFromServer();
             }
           });
         } else {
@@ -8184,29 +8443,36 @@
       function appendNotesChapterToFeed(book, chapter, prepend = false, containerId = "mobile-notes-feed") {
         const mobileFeed = document.getElementById(containerId);
         if (!mobileFeed) return;
+        const canonicalBook = (getBookInfo(book) && getBookInfo(book).name) || book;
 
-        // Evita duplicar o mesmo capítulo no feed
+        // Evita duplicar o mesmo capítulo no feed (mas substitui wrapper vazio se houver)
         const existingWrap = mobileFeed.querySelector(`.notes-chapter-wrapper[data-chapter="${chapter}"]`);
-        if (existingWrap && existingWrap.dataset.book === book) return;
+        if (existingWrap && existingWrap.dataset.book === canonicalBook) {
+          if (existingWrap.children.length > 0) return;
+          existingWrap.remove();
+        }
+
+        let verseEls = document.querySelectorAll(`.verse-paragraph[data-book="${CSS.escape(canonicalBook)}"][data-chapter="${chapter}"]`);
+        if (verseEls.length === 0) {
+          verseEls = document.querySelectorAll(`.verse-paragraph[data-chapter="${chapter}"]`);
+        }
+        if (verseEls.length === 0) return;
 
         const isSecondary = containerId === "mobile-notes-feed-secondary";
         const wrap = document.createElement("div");
         wrap.className = "notes-chapter-wrapper";
-        wrap.dataset.book = book;
+        wrap.dataset.book = canonicalBook;
         wrap.dataset.chapter = chapter;
 
-        const verseEls = document.querySelectorAll(`.verse-paragraph[data-chapter="${chapter}"]`);
-        if (verseEls.length > 0) {
-          verseEls.forEach(vEl => {
-            const vNum = vEl.dataset.verse;
-            let vText = "";
-            const textSpan = vEl.querySelector(".verse-text");
-            if (textSpan) vText = textSpan.textContent;
+        verseEls.forEach(vEl => {
+          const vNum = vEl.dataset.verse;
+          let vText = "";
+          const textSpan = vEl.querySelector(".verse-text");
+          if (textSpan) vText = textSpan.textContent;
 
-            const feedItem = createFeedCardElement(book, chapter, vNum, vText, isSecondary);
-            wrap.appendChild(feedItem);
-          });
-        }
+          const feedItem = createFeedCardElement(canonicalBook, chapter, vNum, vText, isSecondary);
+          wrap.appendChild(feedItem);
+        });
 
         const topSentinel = document.getElementById(isSecondary ? "notes-sentinel-top-2" : "notes-sentinel-top");
         const bottomSentinel = document.getElementById(isSecondary ? "notes-sentinel-bottom-2" : "notes-sentinel-bottom");
@@ -8236,17 +8502,19 @@
         currentNoteContext = { book, chapter, verse, text };
 
         const editor = document.getElementById("mobile-note-editor");
+        const canonicalKey = canonicalizeNoteKey(key);
         editor.dataset.book = book;
         editor.dataset.chapter = chapter;
         editor.dataset.verse = verse;
-        editor.innerHTML = userNotes[key] || getLocalNote(key) || "";
+        editor.dataset.userDirty = "0";
+        editor.innerHTML = getNoteHtmlForVerse(book, chapter, verse) || getLocalNote(canonicalKey) || "";
         editor.setAttribute("contenteditable", "true");
 
         const saveMobileEditor = (immediateCloud = true, feedbackMsg = "") => {
           const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
           const cleaned = (!stripped || stripped.trim() === "<br>" || !isNonEmptyNoteHtml(stripped)) ? "" : stripped.trim();
-          if (cleaned !== (userNotes[key] || "")) {
-            queueVerseNoteMutation(key, cleaned, {
+          if (cleaned !== (userNotes[canonicalKey] || "")) {
+            queueVerseNoteMutation(canonicalKey, cleaned, {
               immediateCloud,
               silent: !immediateCloud,
               sourceEditor: editor,
@@ -8255,17 +8523,21 @@
               verse,
               feedbackMsg
             });
-          } else if (immediateCloud && pendingCloudOps[key]) {
-            triggerCloudSyncForKey(key, { showToastOnError: true });
+          } else if (immediateCloud && pendingCloudOps[canonicalKey]) {
+            triggerCloudSyncForKey(canonicalKey, { showToastOnError: true });
           }
+          editor.dataset.userDirty = "0";
         };
 
         editor.oninput = () => {
+          editor.dataset.userDirty = "1";
           const stripped = typeof stripTransientNoteClasses === "function" ? stripTransientNoteClasses(editor.innerHTML) : editor.innerHTML;
           saveMobileEditor(!isNonEmptyNoteHtml(stripped));
         };
         editor.onblur = () => {
-          saveMobileEditor(true);
+          if (editor.dataset.userDirty === "1") {
+            saveMobileEditor(true);
+          }
         };
         editor.onpaste = (e) => {
           const clipboardData = e.clipboardData || window.clipboardData;
@@ -8329,6 +8601,7 @@
       }
 
       function openNotesSidebar(book, chapter, verse, text, options = {}) {
+        book = (getBookInfo(book) && getBookInfo(book).name) || book;
         const verseNum = parseInt(verse, 10) || 1;
         const chapterNum = parseInt(chapter, 10) || 1;
         currentNoteContext = { book, chapter: chapterNum, verse: verseNum, text };
@@ -8534,7 +8807,7 @@
       }
 
       function getValidUserNotesEntries() {
-        const merged = Object.assign({}, getLocalNotes(), userNotes || {});
+        const merged = normalizeNotesMap(Object.assign({}, getLocalNotes(), userNotes || {}));
         const entries = [];
         const bookOrderMap = {};
         BIBLE_BOOKS.forEach((b, idx) => { bookOrderMap[b.name] = idx; });
@@ -8878,7 +9151,8 @@
             }
           }
 
-          const validKeys = Object.keys(notesToImport).filter(k => isNonEmptyNoteHtml(notesToImport[k]));
+          const normalizedImport = normalizeNotesMap(notesToImport);
+          const validKeys = Object.keys(normalizedImport);
           if (validKeys.length === 0) {
             showToast("Nenhuma diagramação válida encontrada neste arquivo JSON.");
             return;
@@ -8897,7 +9171,7 @@
           }
 
           validKeys.forEach(k => {
-            const rawVal = notesToImport[k];
+            const rawVal = normalizedImport[k];
             const formattedVal = (rawVal.includes("<div") || rawVal.includes("<span") || rawVal.includes("<em>"))
               ? rawVal
               : formatCommentToHtml(rawVal);
@@ -9584,8 +9858,7 @@
           p.dataset.verse = verseNum;
           p.dataset.chapter = chapterNum;
 
-          const key = `${bookName}_${chapterNum}_${verseNum}`;
-          const verseNoteHtml = (userNotes && isNonEmptyNoteHtml(userNotes[key])) ? userNotes[key] : "";
+          const verseNoteHtml = getNoteHtmlForVerse(bookName, chapterNum, verseNum);
           p.dataset.rawText = verseText;
           if (verseNoteHtml) {
             p.classList.add("has-note");
@@ -9768,6 +10041,7 @@
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
             appendNotesChapterToFeed(bookObj.name, nextChap, false, "mobile-notes-feed");
           }
+          updateVerseNoteIndicators();
         } catch (e) {
           console.error("Erro ao carregar próximo capítulo:", e);
         } finally {
@@ -9830,6 +10104,7 @@
           if (elNotesSidebar && elNotesSidebar.classList.contains("open")) {
             appendNotesChapterToFeed(bookObj.name, prevChap, true, "mobile-notes-feed");
           }
+          updateVerseNoteIndicators();
         } catch (e) {
           console.error("Erro ao carregar capítulo anterior:", e);
         } finally {
@@ -9892,6 +10167,8 @@
         const wrap = createChapterBlock(bookObj.name, targetChapter, verses, true);
         const bottomSentinel = document.getElementById("sentinel-bottom");
         el.verseContainer.insertBefore(wrap, bottomSentinel);
+        updateVerseNoteIndicators();
+        syncAllOpenFeedEditorsFromUserNotes();
 
         initScrollObservers();
         if (chapterObserver) {
@@ -10261,10 +10538,10 @@
         if (userNotes) {
           Object.keys(userNotes).forEach(key => {
             const rawNote = userNotes[key];
-            const textContent = (rawNote || "").replace(/<[^>]*>?/gm, '').trim();
-            if (textContent !== "") {
-               const match = key.match(/^(.*)_(\d+)_(\d+)$/);
-               if (match) booksWithNotes.add(match[1]);
+            if (isNonEmptyNoteHtml(rawNote)) {
+              const ck = canonicalizeNoteKey(key);
+              const match = ck.match(/^(.*)_(\d+)_(\d+)$/);
+              if (match) booksWithNotes.add(match[1]);
             }
           });
         }
@@ -10307,12 +10584,12 @@
         if (userNotes) {
           Object.keys(userNotes).forEach(key => {
             const rawNote = userNotes[key];
-            const textContent = (rawNote || "").replace(/<[^>]*>?/gm, '').trim();
-            if (textContent !== "") {
-               const match = key.match(/^(.*)_(\d+)_(\d+)$/);
-               if (match && match[1] === bookObj.name) {
-                 chaptersWithNotes.add(parseInt(match[2], 10));
-               }
+            if (isNonEmptyNoteHtml(rawNote)) {
+              const ck = canonicalizeNoteKey(key);
+              const match = ck.match(/^(.*)_(\d+)_(\d+)$/);
+              if (match && match[1] === bookObj.name) {
+                chaptersWithNotes.add(parseInt(match[2], 10));
+              }
             }
           });
         }
@@ -10361,12 +10638,12 @@
         if (userNotes) {
           Object.keys(userNotes).forEach(key => {
             const rawNote = userNotes[key];
-            const textContent = (rawNote || "").replace(/<[^>]*>?/gm, '').trim();
-            if (textContent !== "") {
-               const match = key.match(/^(.*)_(\d+)_(\d+)$/);
-               if (match && match[1] === bookObj.name && parseInt(match[2], 10) === chapterNum) {
-                 versesWithNotes.add(parseInt(match[3], 10));
-               }
+            if (isNonEmptyNoteHtml(rawNote)) {
+              const ck = canonicalizeNoteKey(key);
+              const match = ck.match(/^(.*)_(\d+)_(\d+)$/);
+              if (match && match[1] === bookObj.name && parseInt(match[2], 10) === chapterNum) {
+                versesWithNotes.add(parseInt(match[3], 10));
+              }
             }
           });
         }
@@ -13468,8 +13745,7 @@
           const terms = parseHighlightTerms(pState.highlight);
 
           const versesHtml = visible.map((v) => {
-            const noteKey = `${cfg.book}_${cfg.chapter}_${v.number}`;
-            const rawNote = userNotes && isNonEmptyNoteHtml(userNotes[noteKey]) ? userNotes[noteKey] : "";
+            const rawNote = getNoteHtmlForVerse(cfg.book, cfg.chapter, v.number);
             const built = buildAnnotatedVerseHtml(v.text, rawNote);
             const focusedClass = cfg.focusVerse === v.number ? " is-focused" : "";
             const hlClass = built.hasHighlights ? " has-study-highlights" : "";
