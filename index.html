@@ -14894,12 +14894,10 @@
 
         window.isStudyTouchDoubleTapHandled = function(e) {
           if (Date.now() - lastStudyDoubleTapAt < 450) return true;
-          if (!isTabletOrMobileInteraction()) return false;
           return Boolean(getActiveStudySegmentsFromTarget(e && e.target));
         };
 
         window.handleStudyDoubleTapOrClick = function(e, verseEl, onSingleTap) {
-          if (!isTabletOrMobileInteraction()) return false;
           const segs = getActiveStudySegmentsFromTarget(e && e.target);
           if (!segs) {
             if (pendingTapState && pendingTapState.timer) {
@@ -14913,30 +14911,51 @@
           const cx = typeof e.clientX === "number" ? e.clientX : 0;
           const cy = typeof e.clientY === "number" ? e.clientY : 0;
 
-          if (
+          const isRapidSecondClick = Boolean(
             pendingTapState &&
             pendingTapState.verseEl === verseEl &&
             (now - pendingTapState.time) <= 380 &&
             Math.hypot(cx - pendingTapState.x, cy - pendingTapState.y) <= 56
-          ) {
-            clearTimeout(pendingTapState.timer);
+          );
+          const isNativeDoubleClick = Boolean(!lastPointerWasTouch && e && e.detail >= 2);
+
+          if (isRapidSecondClick || isNativeDoubleClick) {
+            if (pendingTapState && pendingTapState.timer) {
+              clearTimeout(pendingTapState.timer);
+            }
             pendingTapState = null;
             lastStudyDoubleTapAt = now;
             if (window.getSelection) {
               try { window.getSelection().removeAllRanges(); } catch (_) {}
             }
+            if (typeof hideStudyTooltip === "function") {
+              hideStudyTooltip();
+            }
             openStudySegmentPopup(verseEl, segs.diagEl, segs.phrasEl);
             return true;
+          }
+
+          // No desktop, preserva seleção manual de texto (arrastar com o mouse) no primeiro clique
+          if (!lastPointerWasTouch && window.getSelection) {
+            const selStr = window.getSelection().toString();
+            if (selStr && selStr.trim().length > 0) {
+              if (pendingTapState && pendingTapState.timer) {
+                clearTimeout(pendingTapState.timer);
+                pendingTapState = null;
+              }
+              return false;
+            }
           }
 
           if (pendingTapState && pendingTapState.timer) {
             clearTimeout(pendingTapState.timer);
           }
 
+          const singleTapDelay = lastPointerWasTouch ? 330 : 280;
           const timer = setTimeout(() => {
             pendingTapState = null;
             if (typeof onSingleTap === "function") onSingleTap();
-          }, 330);
+          }, singleTapDelay);
 
           pendingTapState = {
             time: now,
